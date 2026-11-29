@@ -1346,7 +1346,7 @@ function nSheetHTML(st){
       '<div><div class="hd">LETTER</div><div class="num">'+n+'</div></div>'+
       '<div><div class="hd">DATE SENT</div><div class="cell">'+(r?'<strong>'+esc(r.date.split('-').reverse().join('/'))+'</strong><div class="top">'+esc(r.topic||'')+'</div>':'')+'</div></div>'+
       '<div><div class="hd">DATE PARENT CONTACT</div><div class="cell">'+contact.map(c=>'<div class="line"><span style="width:9mm">'+c.toUpperCase()+':</span><span class="fld" style="padding:0 1.5mm;line-height:4.4mm;font-size:8.5pt">'+(r&&r[c]?esc(r[c].split('-').reverse().join('/')):'')+'</span></div>').join('')+'</div></div>'+
-      '<div><div class="hd">SUPPORTS OFFERED</div>'+opts.map(o=>'<div class="opt"><span>'+o+'</span><span class="bx"></span></div>').join('')+'</div>'+
+      '<div><div class="hd">SUPPORTS OFFERED</div>'+opts.map(o=>'<div class="opt"><span>'+o+'</span><span class="bx">'+(r?'✓':'')+'</span></div>').join('')+'</div>'+
       '<div style="border-right:0"><div class="hd">RESOLVED</div><div class="yn">YES<span class="bx">'+(res?'✓':'')+'</span> NO<span class="bx">'+(r&&!res?'✓':'')+'</span></div></div>'+
     '</div>';
   }
