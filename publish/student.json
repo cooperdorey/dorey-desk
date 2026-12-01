@@ -4,5 +4,7 @@
   "answers": false,
   "drb": true,
   "tools": false,
-  "lessons": []
+  "lessons": [
+    "year-12/maths-advanced/02-integral-calculus"
+  ]
 }
