@@ -11,6 +11,7 @@ between cards (never through one):
 
     _site/pdf/<lesson id>.pdf           the lesson (solutions hidden), for writing on
     _site/pdf/<lesson id>-answers.pdf   the same cards with worked solutions shown
+    _site/pdf/<lesson id>-sheet.pdf     (lessons with Questions cards) the A4 practice sheet, and -sheet-answers.pdf
 
 --cache keeps finished PDFs between runs; a lesson is only rebuilt when its file, the
 site's styles/script or this script change. --only builds just the lessons whose id
@@ -112,7 +113,10 @@ PRINT_CSS = """
   :root{--card:"Palatino Linotype",Palatino,"Book Antiqua","URW Palladio L",P052,Georgia,serif}
   @page{size:%dpx %dpx;margin:%dpx}
   @page re{size:%dpx %dpx;margin:%dpx}
+  @page a4{size:210mm 297mm;margin:0}
   #printwrap.re{page:re}
+  #printwrap.a4{page:a4}
+  #printwrap.a4 .a4s{width:210mm;min-height:0;border:0;margin:0;zoom:1}
   @media print{
     body>*:not(#printwrap){display:none!important}
     html,body{background:#fff!important;margin:0}
@@ -134,6 +138,15 @@ BUILD_PRINT = """([pw, ph, answers, re]) => {
   s.removeAttribute('id'); s.style.zoom = ''; if (!re) s.classList.remove('one');
   w.append(s); document.body.append(w);
   s.querySelectorAll('.row').forEach(r => { if (r.getBoundingClientRect().height > ph) r.classList.add('tall') });
+}"""
+# The A4 practice sheet (Sheet button): title, Fact atoms and Questions tiers on A4 portrait
+BUILD_SHEET = """(answers) => {
+  document.getElementById('printwrap')?.remove();
+  const L = document.getElementById('lesson'), cs = getComputedStyle(L);
+  const w = document.createElement('div'); w.id = 'printwrap'; w.className = 'a4' + (answers ? ' sol' : '');
+  ['--card-head','--card-ink','--card-sub','--card-title'].forEach(v => w.style.setProperty(v, cs.getPropertyValue(v)));
+  const s = document.getElementById('sheet').cloneNode(true); s.removeAttribute('id'); s.style.zoom = '';
+  w.append(s); document.body.append(w);
 }"""
 MATH_FIX = """()=>document.querySelectorAll('#sheet msup').forEach(s=>{
                         const k=s.children;
@@ -175,6 +188,16 @@ if build:
                         place(lid, '-reteach' + sa, data=page.pdf(prefer_css_page_size=True, print_background=True))
                         if answers: sfx = ['', '-answers', '-reteach', '-reteach-answers']
                         page.evaluate("()=>document.getElementById('reBtn').click()")
+                    # A lesson with Questions cards also gets the A4 practice sheet (title, Fact atoms, questions)
+                    if page.evaluate("()=>!document.getElementById('sheetBtn').hidden"):
+                        page.evaluate("()=>document.getElementById('sheetBtn').click()")
+                        page.wait_for_function("()=>document.querySelector('#sheet.a4s')", timeout=20000)
+                        page.evaluate("()=>document.fonts.ready")
+                        page.evaluate(MATH_FIX)
+                        page.evaluate(BUILD_SHEET, answers)
+                        place(lid, '-sheet' + sa, data=page.pdf(prefer_css_page_size=True, print_background=True))
+                        if answers: sfx = sfx + ['-sheet', '-sheet-answers']
+                        page.evaluate("()=>document.getElementById('sheetBtn').click()")
                     if answers:
                         index[lid] = k; index[lid + '#sfx'] = sfx
                 except Exception as e:
