@@ -314,3 +314,20 @@ math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",math,serif}
 #presMap .dot.ido{background:#1F3A93}
 #presMap .dot.wedo{background:#2E9E4F}
 #pres .step.hid{visibility:hidden}
+
+/* Cover site: days away, then periods 1 to 6 */
+.year.day{min-height:170px}
+.year.day .big{font-size:40px}
+.year.day.alt{background:transparent;border-style:dashed}
+.periods{display:flex;flex-direction:column;gap:12px;margin-top:36px;max-width:760px}
+.period{position:relative;display:grid;grid-template-columns:48px 1fr;column-gap:16px;align-items:center;padding:16px 20px 16px 20px;
+  background:var(--sheet);border:1px solid var(--line);border-left:14px solid var(--course);border-radius:6px 14px 14px 6px;text-decoration:none;color:var(--ink)}
+.period b{grid-row:1/4;font-family:var(--card);font-size:40px;line-height:1;text-align:center}
+.period .pc{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+.period .pt{font-family:var(--card);font-size:20px;font-weight:700;line-height:1.25}
+.period .pt i{font-style:normal;color:var(--muted);font-weight:400}
+.period .pn{font-size:14px;color:var(--muted)}
+a.period:hover{border-color:var(--ink);border-left-color:var(--course)}
+.period.empty{background:transparent;border-left-color:var(--line);color:var(--muted);opacity:.6;min-height:64px}
+.period.empty .pe{grid-column:2;font-style:italic}
+.period.empty b{grid-row:1}

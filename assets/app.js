@@ -122,6 +122,7 @@ function route(){
   if (c) return showTopics(y, c);
   if (y) return showCourses(y);
   if (parts[0]==='lessons') return showYears();
+  if (M.site && M.site.days && parts[0]==='day') return showDay(parts[1]);
   if (!M.site && parts[0]==='generators') return showGenerators();
   if (!M.site && parts[0]==='classroom') return showClassroom();
   if (!M.site && parts[0]==='admin') return showAdmin();
@@ -145,7 +146,7 @@ async function loadGenerators(){
   return GENS;
 }
 async function showStart(){
-  if (M.site) return showYears();   // cover / student sites have lessons only
+  if (M.site) return M.site.days && M.site.days.length ? showDays() : showYears();   // cover / student sites have lessons only
   showHome(); crumbs([]); paint($('home'), null);
   $('prompt').textContent = 'What do you need?';
   $('promptSub').textContent = '';
@@ -263,6 +264,52 @@ function genFamily(short){const s=String(short).toUpperCase().replace(/\s+/g,' '
   if (/STD ?1|STANDARD ?1/.test(s)) return 5;
   if (/STD|STANDARD/.test(s)) return 4;
   return 6}
+
+// ---------- home: days away (cover site) ----------
+const dayDate = d => new Date(d + 'T12:00:00');
+const dayWord = d => dayDate(d).toLocaleDateString('en-AU',{weekday:'long'});
+const dayLong = d => dayDate(d).toLocaleDateString('en-AU',{day:'numeric',month:'long'});
+function upcomingDays(){
+  const n = new Date(), today = `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;
+  return M.site.days.filter(d => d.date >= today);
+}
+function showDays(){
+  showHome(); crumbs([{label:'Home'}]); paint($('home'), null);
+  $('prompt').textContent = 'Which day?';
+  $('promptSub').textContent = '';
+  const tiles = $('tiles'); tiles.className = 'tiles';
+  const items = upcomingDays().map(d=>{
+    const a = document.createElement('a'); a.className = 'year day'; a.href = '#day/' + d.date;
+    const n = d.periods.filter(Boolean).length;
+    a.innerHTML = `<span class="word">${esc(dayWord(d.date))}</span><span class="big">${esc(dayLong(d.date))}</span>
+      <span class="small">${plural(n,'lesson')}</span>`;
+    return a;
+  });
+  const all = document.createElement('a'); all.className = 'year day alt'; all.href = '#lessons';
+  all.innerHTML = `<span class="word">Or browse</span><span class="big">All lessons</span><span class="small">Every lesson on this site</span>`;
+  tiles.replaceChildren(...items, all);
+  document.title = 'Dorey Desk';
+}
+function showDay(date){
+  const d = M.site.days.find(x=>x.date===date);
+  if (!d) return showDays();
+  store('lc-day', date);
+  showHome(); crumbs([{label:'Home',href:'#'},{label:dayWord(date) + ' ' + dayLong(date)}]); paint($('home'), null);
+  $('prompt').textContent = dayWord(date);
+  $('promptSub').textContent = dayLong(date);
+  const tiles = $('tiles'); tiles.className = 'periods';
+  tiles.replaceChildren(...d.periods.map((id,i)=>{
+    const L = id && byId(id);
+    const a = document.createElement(L ? 'a' : 'div'); a.className = 'period' + (L ? '' : ' empty');
+    if (L){ a.href = '#' + id; paint(a, L.c) } else a.setAttribute('aria-disabled','true');
+    a.innerHTML = `<b>${i+1}</b>` + (L
+      ? `<span class="pc">${esc(L.c.short||L.c.name)}</span><span class="pt"><i>${esc(L.code)}</i> <span class="pm"></span></span><span class="pn">${esc(L.t.name)}</span>`
+      : `<span class="pe">No lesson</span>`);
+    if (L){ a.querySelector('.pm').textContent = L.title; math(a) }
+    return a;
+  }));
+  document.title = `${dayWord(date)} ${dayLong(date)} – Dorey Desk`;
+}
 
 // ---------- home: year ----------
 function showYears(){
@@ -403,7 +450,9 @@ function showDrb(y, c, t){
 // ---------- lesson view ----------
 function buildSide(L){
   const lesson = $('lesson'); paint(lesson, L.c);
-  $('sideCrumbs').innerHTML = `<a href="#${L.y.id}">${esc(L.y.name)}</a><a href="#${L.y.id}/${L.c.id}">${esc(L.c.short||L.c.name)}</a>`;
+  const day = M.site && M.site.days && recall('lc-day'), back = day && M.site.days.some(x=>x.date===day)
+    ? `<a href="#day/${esc(day)}">‹ ${esc(dayWord(day))}</a>` : '';
+  $('sideCrumbs').innerHTML = back + `<a href="#${L.y.id}">${esc(L.y.name)}</a><a href="#${L.y.id}/${L.c.id}">${esc(L.c.short||L.c.name)}</a>`;
   const topic = $('sideTopic'); topic.href = `#${L.y.id}/${L.c.id}`;
   topic.innerHTML = `${L.t.num ? esc(L.t.num)+' · ' : ''}${esc(L.t.name)}<small>Change topic</small>`;
   const drb = $('sideDrb'); drb.hidden = !L.t.drb; drb.href = `#${L.y.id}/${L.c.id}/${L.t.id}/drb`;

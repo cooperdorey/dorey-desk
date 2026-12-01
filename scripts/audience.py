@@ -8,14 +8,19 @@ Each audience has a file publish/<name>.json:
       "answers": true,              false removes every worked solution from the files and drops the answers PDFs
       "drb": true,                  include the Dorey's Resource Book of a topic that has a published lesson
       "tools": true,                include the interactive tools of such a topic
-      "lessons": ["year-11/maths-standard/01-formulas-and-equations/1.01", …]
+      "lessons": ["year-11/maths-standard/01-formulas-and-equations/1.01", …],
+      "days": [{"date": "2026-12-03", "periods": {"1": "<lesson entry>", "3": "<lesson entry>"}}]   (optional)
     }
+`days` turns the site's first page into the days the teacher is away: click a day, then see periods 1 to 6, each linking
+to its lesson (greyed out when a period has none). A lesson used in a day is published without also listing it in `lessons`.
+A period entry must match exactly one lesson (add a version, e.g. `….B`, to pin one).
 A lessons entry is a year, course, topic, lesson (`…/1.01` or its full id) or one version
 (`…/1.01-substituting-into-formulas.B`). Only what is listed is copied into the site.
 
     python3 scripts/audience.py list [name]              what each audience can see
     python3 scripts/audience.py add NAME ENTRY…           publish lessons to an audience
     python3 scripts/audience.py remove NAME ENTRY…        take them off again
+    python3 scripts/audience.py day NAME DATE P=ENTRY…    set a day's periods (e.g. day cover 2026-12-03 1=<entry> 4=<entry>); no P= removes the day
     python3 scripts/audience.py build SITE_DIR            (run by pages.yml after the PDFs) writes SITE_DIR/<path>/
 add / remove / list read manifest.json: run scripts/build_manifest.py first.
 """
@@ -51,9 +56,49 @@ def all_ids(M):
                     for v in (l.get('versions') or [l]):
                         yield v['id']
 
+def day_entries(cfg):
+    return [e for d in cfg.get('days', []) for e in d.get('periods', {}).values()]
+
+def lesson_ids_for(M, entry):
+    """Ids a period entry points at: one lesson (its base id, or a version id when the entry names one)."""
+    found = []
+    for y in M['years']:
+        for c in y['courses']:
+            for t in c['topics']:
+                for l in t['lessons']:
+                    vs = l.get('versions')
+                    ids = [v['id'] for v in vs] if vs else [l['id']]
+                    hit = [i for i in ids if matches(entry, i)]
+                    if hit:
+                        found.append(hit[0] if len(hit) == 1 and entry.strip('/') == hit[0] and vs else l['id'])
+    return found
+
+def build_days(M, cfg, name):
+    out = []
+    for d in cfg.get('days', []):
+        date = d.get('date', '')
+        if not re.fullmatch(r'\d{4}-\d\d-\d\d', date):
+            sys.exit(f'publish/{name}.json: day "{date}" must be YYYY-MM-DD')
+        periods = []
+        for n in range(1, 7):
+            e = d.get('periods', {}).get(str(n))
+            if not e:
+                periods.append(None)
+                continue
+            f = lesson_ids_for(M, e)
+            if len(f) != 1:
+                sys.exit(f'publish/{name}.json: {date} period {n}: "{e}" matches {len(f)} lessons (needs exactly one)')
+            periods.append(f[0])
+        bad = [k for k in d.get('periods', {}) if k not in '123456' or len(k) != 1]
+        if bad:
+            sys.exit(f'publish/{name}.json: {date}: periods are 1 to 6, not {", ".join(bad)}')
+        out.append({'date': date, 'periods': periods})
+    out.sort(key=lambda d: d['date'])
+    return out
+
 def check_entries(M, cfg, name):
     ids = list(all_ids(M))
-    bad = [e for e in cfg.get('lessons', []) if not any(matches(e, i) for i in ids)]
+    bad = [e for e in cfg.get('lessons', []) + day_entries(cfg) if not any(matches(e, i) for i in ids)]
     if bad:
         sys.exit(f'publish/{name}.json: nothing matches ' + ', '.join(bad))
 
@@ -79,7 +124,9 @@ def strip_answers(text):
 
 def build_site(M, cfg, name, site):
     check_entries(M, cfg, name)
-    allow = lambda lid: any(matches(e, lid) for e in cfg.get('lessons', []))
+    entries = cfg.get('lessons', []) + day_entries(cfg)
+    allow = lambda lid: any(matches(e, lid) for e in entries)
+    days = build_days(M, cfg, name)
     answers = cfg.get('answers', True)
     dest = os.path.join(site, cfg['path'])
     if os.path.exists(dest):
@@ -147,6 +194,8 @@ def build_site(M, cfg, name, site):
             os.makedirs(os.path.dirname(out), exist_ok=True)
             shutil.copyfile(src, out)
     site_info = {'name': name, 'title': cfg.get('title', ''), 'answers': answers}
+    if days:
+        site_info['days'] = days
     with open(os.path.join(dest, 'manifest.json'), 'w', encoding='utf-8') as fh:
         json.dump({'site': site_info, 'years': years}, fh, ensure_ascii=False, indent=1)
     n = sum(len(t['lessons']) for y in years for c in y['courses'] for t in c['topics'])
@@ -175,6 +224,30 @@ def cmd_list(name=None):
         for i in all_ids(M):
             if any(matches(e, i) for e in cfg.get('lessons', [])):
                 print('   ', i)
+
+def cmd_day(name, date, pairs):
+    M = load_manifest(os.path.join(ROOT, 'manifest.json'))
+    f = os.path.join(PUB, name + '.json')
+    if not os.path.exists(f):
+        sys.exit(f'no publish/{name}.json')
+    with open(f, encoding='utf-8') as fh:
+        cfg = json.load(fh)
+    periods = {}
+    for pr in pairs:
+        k, _, e = pr.partition('=')
+        if not e:
+            sys.exit(f'"{pr}" should look like 2=<lesson entry>')
+        periods[k] = e.strip('/')
+    days = [d for d in cfg.get('days', []) if d['date'] != date]
+    if periods:
+        days.append({'date': date, 'periods': dict(sorted(periods.items()))})
+    cfg['days'] = sorted(days, key=lambda d: d['date'])
+    build_days(M, cfg, name)   # validates dates, periods and entries
+    check_entries(M, cfg, name)
+    with open(f, 'w', encoding='utf-8') as fh:
+        json.dump(cfg, fh, indent=2, ensure_ascii=False)
+        fh.write('\n')
+    print(f'{name}: {date} ' + (f'{len(periods)} periods' if periods else 'removed'))
 
 def cmd_edit(add, name, entries):
     M = load_manifest(os.path.join(ROOT, 'manifest.json'))
@@ -207,6 +280,8 @@ if __name__ == '__main__':
         cmd_build(a[1])
     elif a[:1] == ['list']:
         cmd_list(a[1] if len(a) > 1 else None)
+    elif a[:1] == ['day'] and len(a) >= 3:
+        cmd_day(a[1], a[2], a[3:])
     elif a[:1] in (['add'], ['remove']) and len(a) >= 3:
         cmd_edit(a[0] == 'add', a[1], a[2:])
     else:
