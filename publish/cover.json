@@ -16,21 +16,20 @@
     {
       "date": "2026-12-03",
       "periods": {
-        "2": "year-12/maths-advanced/02-integral-calculus/2.08",
         "6": "year-12/maths-standard-1/03-right-angled-triangles/3.01"
       }
     },
     {
       "date": "2026-12-04",
       "periods": {
-        "2": "year-12/maths-advanced/02-integral-calculus/2.09",
+        "2": "year-12/maths-advanced/02-integral-calculus/2.08",
         "6": "year-12/maths-standard-1/03-right-angled-triangles/3.02"
       }
     },
     {
       "date": "2026-12-07",
       "periods": {
-        "2": "year-12/maths-advanced/02-integral-calculus/2.10",
+        "2": "year-12/maths-advanced/02-integral-calculus/2.09",
         "6": "year-12/maths-standard-1/03-right-angled-triangles/3.03"
       }
     }
