@@ -143,8 +143,9 @@ def build_site(M, cfg, name, site):
     for p in sorted(set(pdfs)):
         src = os.path.join(site, 'pdf', p + '.pdf')
         if os.path.exists(src):
-            os.makedirs(os.path.join(dest, 'pdf'), exist_ok=True)
-            shutil.copyfile(src, os.path.join(dest, 'pdf', p + '.pdf'))
+            out = os.path.join(dest, 'pdf', p + '.pdf')
+            os.makedirs(os.path.dirname(out), exist_ok=True)
+            shutil.copyfile(src, out)
     site_info = {'name': name, 'title': cfg.get('title', ''), 'answers': answers}
     with open(os.path.join(dest, 'manifest.json'), 'w', encoding='utf-8') as fh:
         json.dump({'site': site_info, 'years': years}, fh, ensure_ascii=False, indent=1)
