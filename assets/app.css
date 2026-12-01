@@ -376,3 +376,6 @@ html[data-site]::before{content:"";position:fixed;top:0;left:0;right:0;height:6p
 #sheet.a4s .katex,#printwrap .a4s .katex{font-size:1em}
 .qs .pt{padding-left:14px}
 .qs .mk{font-style:normal;font-size:.8em;color:#666;white-space:nowrap}
+/* Conceptual and Revision: longer, multi-part questions get two columns */
+.a4s .a4-tier.wide .qs{grid-template-columns:repeat(2,1fr);gap:0 28px}
+:is(#deck.sol-mode,#printwrap.sol) .a4s .a4-tier.wide .qs{grid-template-columns:1fr}
