@@ -114,10 +114,10 @@ PRINT_CSS = """
   @page{size:%dpx %dpx;margin:%dpx}
   @page re{size:%dpx %dpx;margin:%dpx}
   .katex{font-size:1.05em}
-  @page a4{size:210mm 297mm;margin:0}
+  @page a4{size:210mm 297mm;margin:12mm 0}
   #printwrap.re{page:re}
   #printwrap.a4{page:a4}
-  #printwrap.a4 .a4s{width:210mm;min-height:0;border:0;margin:0;zoom:1}
+  #printwrap.a4 .a4s{width:210mm;min-height:0;border:0;margin:0;zoom:1;padding:0 10mm;box-sizing:border-box}
   @media print{
     body>*:not(#printwrap){display:none!important}
     html,body{background:#fff!important;margin:0}
