@@ -47,6 +47,7 @@ jobs:
           key: lesson-pdfs-${{ github.sha }}
           restore-keys: lesson-pdfs-
       - name: Build lesson PDFs
+        if: false  # TEMP: PDFs skipped, restore after
         continue-on-error: true
         run: |
           sudo apt-get install -y -q fonts-urw-base35 > /dev/null
