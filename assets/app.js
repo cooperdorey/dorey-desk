@@ -23,7 +23,7 @@ function isQ(label){return /^questions/i.test(label)}
 function isRight(label){return /\b(we do|your turn)\b/i.test(label)}
 function math(el){
   if (typeof renderMathInElement !== 'function') return;
-  renderMathInElement(el,{delimiters:[{left:'$',right:'$',display:false}],output:'mathml',throwOnError:false});
+  renderMathInElement(el,{delimiters:[{left:'$',right:'$',display:false}],output:window.MATH_OUT||'mathml',throwOnError:false});
   evenBrackets(el);
 }
 // \left( … \right) brackets stretch to the tallest thing inside, so a power inside makes
