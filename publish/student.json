@@ -5,12 +5,15 @@
   "drb": true,
   "tools": false,
   "lessons": [
+    "year-12/maths-advanced/01-differential-calculus",
     "year-12/maths-advanced/02-integral-calculus/2.01",
     "year-12/maths-advanced/02-integral-calculus/2.02",
     "year-12/maths-advanced/02-integral-calculus/2.03",
     "year-12/maths-advanced/02-integral-calculus/2.04",
     "year-12/maths-advanced/02-integral-calculus/2.05",
     "year-12/maths-advanced/02-integral-calculus/2.06",
-    "year-12/maths-advanced/02-integral-calculus/2.07"
+    "year-12/maths-advanced/02-integral-calculus/2.07",
+    "year-12/maths-standard-1/01-ratios-and-rates",
+    "year-12/maths-standard-1/02-probability"
   ]
 }
