@@ -4,5 +4,12 @@
   "answers": true,
   "drb": true,
   "tools": true,
-  "lessons": []
+  "lessons": [
+    "year-12/maths-advanced/02-integral-calculus/2.08",
+    "year-12/maths-advanced/02-integral-calculus/2.09",
+    "year-12/maths-advanced/02-integral-calculus/2.10",
+    "year-12/maths-standard-1/03-right-angled-triangles/3.01",
+    "year-12/maths-standard-1/03-right-angled-triangles/3.02",
+    "year-12/maths-standard-1/03-right-angled-triangles/3.03"
+  ]
 }
