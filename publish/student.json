@@ -1,7 +1,7 @@
 {
   "path": "students-309532b8",
   "title": "Student lessons",
-  "answers": false,
+  "answers": true,
   "drb": true,
   "tools": false,
   "lessons": [
