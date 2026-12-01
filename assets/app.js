@@ -601,7 +601,7 @@ function renderSheet(data){
     page.append(f);
   }
   data.cards.filter(c => isQ(labelOf(c))).forEach(c => {
-    const sec = document.createElement('section'); sec.className = 'a4-tier';
+    const sec = document.createElement('section'); sec.className = 'a4-tier' + (/^questions\s*(conceptual|revision)/i.test(labelOf(c)) ? ' wide' : '');
     const h = document.createElement('h3'); h.textContent = labelOf(c).replace(/^questions\s*/i, '') || 'Questions';
     sec.append(h); const q = c.querySelector('.qs'); if (q) sec.append(q.cloneNode(true)); page.append(sec);
   });
