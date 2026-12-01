@@ -374,3 +374,5 @@ html[data-site]::before{content:"";position:fixed;top:0;left:0;right:0;height:6p
 :is(#deck.sol-mode,#printwrap.sol) .a4s .qs .q{display:grid;grid-template-columns:44% 1fr;gap:0 14px;align-items:start;padding:3px 0;border-top:1px dotted #ddd}
 :is(#deck.sol-mode,#printwrap.sol) .a4s .qs .ws{margin-top:0}
 #sheet.a4s .katex,#printwrap .a4s .katex{font-size:1em}
+.qs .pt{padding-left:14px}
+.qs .mk{font-style:normal;font-size:.8em;color:#666;white-space:nowrap}

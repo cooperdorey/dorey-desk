@@ -32,6 +32,7 @@ We Do levels) live in the Lesson Creator project; this file covers the repo form
   Questions button (Present only): cards whose label starts `Questions` (e.g. `Questions Tier 2`, one DRB tier each, the tier's questions as
   `<div class="qs"><div class="q"><div class="qt"><span class="qn">196.</span> …</div><div class="ws">…</div></div>…</div>`) are hidden from the lesson view and the PDFs.
   A `<!-- for: 2,3 -->` comment above the card lists the We Do slides that show a Questions button (Q key; Next steps through that We Do's tiers, then returns to the lesson).
+  `Questions Conceptual` and `Questions Revision` cards (a multi-part question uses `<div class="pt">(a) … <em class="mk">(2 marks)</em></div>` lines inside `.qt`) have no `for:`, so they appear on the A4 sheet only, after the numbered tiers.
   The slide is a wide card (1440px, large type, questions side by side); Show answers puts each question's solution beside it. Put them last in the lesson file (after any Re-teach cards).
   Sheet button (lessons with Questions cards): an A4 practice sheet built from the lesson file, with no DRB: the title, the Fact atoms (their `.rule` boxes) and each Questions tier as a row of three questions;
   with Show answers the questions go down the page with the worked solution beside each (about 2 pages). `build_pdfs.py` prints it as `pdf/<id>-sheet.pdf` and `-sheet-answers.pdf` (A4 portrait). A prototype on 12 ADV 2.08.
