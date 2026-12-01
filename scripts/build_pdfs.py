@@ -113,6 +113,7 @@ PRINT_CSS = """
   :root{--card:"Palatino Linotype",Palatino,"Book Antiqua","URW Palladio L",P052,Georgia,serif}
   @page{size:%dpx %dpx;margin:%dpx}
   @page re{size:%dpx %dpx;margin:%dpx}
+  .katex{font-size:1.05em}
   @page a4{size:210mm 297mm;margin:0}
   #printwrap.re{page:re}
   #printwrap.a4{page:a4}
@@ -161,7 +162,10 @@ if build:
         page = browser.new_page(viewport={'width': 2200, 'height': 1400})
         page.goto(f'http://127.0.0.1:{port}/index.html#lessons')
         page.wait_for_selector('#home:not([hidden]), #home', timeout=15000)
+        # Every PDF is typeset with KaTeX's own TeX output (Computer Modern, vendored) instead of the browser's MathML
+        page.evaluate("() => { window.MATH_OUT = 'html' }")
         page.add_style_tag(content=PRINT_CSS)
+        page.add_style_tag(url=f'http://127.0.0.1:{port}/assets/vendor/katex.min.css')
         for answers in (False, True):
             if answers:
                 page.evaluate("()=>{ if(!showSol) document.getElementById('ansBtn').click() }")

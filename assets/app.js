@@ -21,9 +21,30 @@ function isRe(label){return /^re-teach/i.test(label)}
 // Questions cards (label starts "Questions") are Present-only: one DRB tier each, shown by the Questions button on the We Do slides named in their `for:` comment
 function isQ(label){return /^questions/i.test(label)}
 function isRight(label){return /\b(we do|your turn)\b/i.test(label)}
+// TeX output (PDFs) stretches every \left( \right) to the tallest thing inside; keep that only for pairs that hold a fraction, as the MathML path does
+function plainPairs(seg){
+  const re = /\\(left|right)\s*([(\[|])?([)\]|])?/g, st = [], cut = [];
+  let m;
+  while ((m = re.exec(seg))){
+    if (m[1] === 'left') st.push({a: m.index, b: m.index + m[0].length});
+    else { const o = st.pop(); if (!o) continue;
+      if (!/\\[dt]?frac/.test(seg.slice(o.b, m.index))) cut.push([o, {a: m.index, b: m.index + m[0].length}]); }
+  }
+  let out = seg;
+  cut.flatMap(([o, c]) => [[o.a, o.b, '(' ], [c.a, c.b, ')']]).sort((x, y) => y[0] - x[0]).forEach(([a, b]) => { out = out.slice(0, a) + out.slice(a, b).replace(/\\(left|right)\s*/, '') + out.slice(b) });
+  return out;
+}
+function plainBrackets(el){
+  const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  for (let n = w.nextNode(); n; n = w.nextNode()){
+    if (!n.data.includes('\\left')) continue;
+    n.data = n.data.split('$').map((seg, i) => i % 2 ? plainPairs(seg) : seg).join('$');
+  }
+}
 function math(el){
   if (typeof renderMathInElement !== 'function') return;
-  renderMathInElement(el,{delimiters:[{left:'$',right:'$',display:false}],output:'mathml',throwOnError:false});
+  if (window.MATH_OUT === 'html') plainBrackets(el);
+  renderMathInElement(el,{delimiters:[{left:'$',right:'$',display:false}],output:window.MATH_OUT||'mathml',throwOnError:false});
   evenBrackets(el);
 }
 // \left( … \right) brackets stretch to the tallest thing inside, so a power inside makes

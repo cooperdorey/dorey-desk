@@ -357,19 +357,20 @@ html[data-site] .wordmark::after,html[data-site] .side-home::after{content:var(-
 html[data-site]::before{content:"";position:fixed;top:0;left:0;right:0;height:6px;background:var(--brand);z-index:40}
 
 /* Sheet: the lesson's A4 practice sheet (title, Fact atoms, Questions tiers); printed by build_pdfs.py as -sheet.pdf */
-.sheet.a4s{width:794px;min-height:1123px;box-sizing:border-box;margin:0 auto;padding:34px 44px 30px;background:#fff;color:#1a1a1a;font-family:var(--card);border:1px solid #d9d9d9}
+.sheet.a4s{width:794px;min-height:1123px;box-sizing:border-box;margin:0 auto;padding:28px 38px 24px;background:#fff;color:#1a1a1a;font-family:var(--card);border:1px solid #d9d9d9}
 .a4s .a4-head{text-align:center;border-bottom:2px solid var(--card-head,#8B1A1A);padding-bottom:10px;margin-bottom:14px}
 .a4s .a4-head small{display:block;font:13px "Segoe UI",Arial,sans-serif;color:#666;letter-spacing:.04em}
 .a4s .a4-head h2{margin:4px 0 0;font-size:27px;color:var(--card-title,#8B1A1A);text-wrap:balance}
 .a4s .a4-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-bottom:14px}
 .a4s .rule{margin:0;padding:8px 16px;font-size:15px;line-height:1.6}
 .a4s .rule .m{font-size:16px;margin:6px 0}
-.a4s .a4-tier{margin-bottom:10px;break-inside:avoid}
+.a4s .a4-tier{margin-bottom:6px;break-inside:avoid}
 .a4s .a4-tier h3{margin:0 0 2px;font:700 12.5px "Segoe UI",Arial,sans-serif;color:var(--card-head,#8B1A1A);border-bottom:1px solid #ccc;padding-bottom:2px;letter-spacing:.03em;text-transform:uppercase}
-.a4s .qs{display:grid;grid-template-columns:repeat(3,1fr);gap:0 20px;font-size:14.5px;line-height:1.7}
-.a4s .qs .qt{padding:3px 0}
+.a4s .qs{display:grid;grid-template-columns:repeat(3,1fr);gap:0 16px;font-size:14px;line-height:1.55}
+.a4s .qs .qt{padding:2px 0}
 .a4s .qs .ws{font-size:13px;line-height:1.7;margin-top:2px}
 /* with worked solutions the questions go down the page, question left, solution right */
 :is(#deck.sol-mode,#printwrap.sol) .a4s .qs{grid-template-columns:1fr;gap:0}
 :is(#deck.sol-mode,#printwrap.sol) .a4s .qs .q{display:grid;grid-template-columns:44% 1fr;gap:0 14px;align-items:start;padding:3px 0;border-top:1px dotted #ddd}
 :is(#deck.sol-mode,#printwrap.sol) .a4s .qs .ws{margin-top:0}
+#sheet.a4s .katex,#printwrap .a4s .katex{font-size:1em}

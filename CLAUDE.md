@@ -40,7 +40,9 @@ We Do levels) live in the Lesson Creator project; this file covers the repo form
   prints the rendered cards as vector PDFs on A4-landscape-shaped pages at natural size; rows never split unless
   taller than a page, cards never split) into `pdf/<lesson id>.pdf` and `pdf/<lesson id>-answers.pdf`,
   cached in `.pdf-cache` so only changed lessons rebuild; the step is `continue-on-error`. The lesson view's
-  Download PDF button links to them. Chromium draws a superscript prime (f') tiny, so the script sets primes inline.
+  Download PDF button links to them. Every PDF (lesson, answers, re-teach, sheet) is typeset with KaTeX's own TeX output (Computer Modern) instead of the browser's MathML, so the formulas look like LaTeX:
+  the script sets `window.MATH_OUT='html'` (read by `math()` in app.js) and loads the vendored `assets/vendor/katex.min.css` and `assets/vendor/fonts/*.woff2` (only the PDF build loads them; the site itself, Present and copy-to-OneNote stay MathML).
+  In that mode `plainBrackets` drops `\left`/`\right` from pairs that hold no fraction, matching the MathML path.
 - Classroom tools: one self-contained page per tool in `classroom/`, registered in
   `classroom/classroom.json`. The seating chart is an SVG room plan (29 desks) where an uploaded .xlsx/.csv class list is placed onto desks (the tracker's `classes.csv` is recognised by its `class` column: a class picker appears, students with `left` set are skipped, and the class code becomes the plan name; the parsed file is held in memory only; a seated student can be locked (padlock, saved with the plan, left out of the PDF), and Shuffle the rest randomly re-seats everyone unlocked, seated or in the list, across the unlocked desks) and
   exported as an A4 PDF; uploaded files are read locally, and saved plans live in the browser's `localStorage` only (listed in a left side panel), never sent anywhere. Never put student names, rosters or exported seating files in this public repo, and
