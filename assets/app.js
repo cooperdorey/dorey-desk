@@ -47,7 +47,7 @@ function inkFor(hex){const c=rgb(hex);if(!c)return '#FFFFFF';
   const L=c.map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});
   return (.2126*L[0]+.7152*L[1]+.0722*L[2]) > .36 ? '#13202B' : '#FFFFFF'}
 function tint(hex,amt){const c=rgb(hex);if(!c)return '';
-  const dark=matchMedia('(prefers-color-scheme: dark)').matches, base=dark?[32,36,43]:[255,255,255];
+  const dark=document.documentElement.dataset.theme!=='light' && matchMedia('(prefers-color-scheme: dark)').matches, base=dark?[32,36,43]:[255,255,255];
   return '#'+c.map((v,i)=>Math.round(base[i]+(v-base[i])*amt).toString(16).padStart(2,'0')).join('')}
 function lum(c){const L=c.map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*L[0]+.7152*L[1]+.0722*L[2]}
 // the course colour, darkened just enough to read as text on a white card
@@ -72,6 +72,14 @@ async function loadManifest(){
   const r = await fetch('manifest.json',{cache:'no-store'});
   if (!r.ok) throw new Error('manifest');
   M = await r.json(); LIST = []; BASE = {};
+  if (M.site){   // cover / student copy: a badge beside the name, an accent colour and a stripe, so it is never mistaken for the teacher's site
+    const root = document.documentElement, label = M.site.label || M.site.name;
+    root.dataset.site = M.site.name; if (M.site.theme === 'light') root.dataset.theme = 'light'; root.style.setProperty('--site-label', JSON.stringify(label));
+    if (M.site.colour){ root.style.setProperty('--brand', M.site.colour); root.style.setProperty('--brand-ink', inkFor(M.site.colour)) }
+    const t = document.querySelector('title');
+    new MutationObserver(()=>{ if (!document.title.endsWith(' · ' + label)) document.title += ' · ' + label }).observe(t, {childList:true});
+    document.title += ' · ' + label;
+  }
   M.years.forEach(y=>y.courses.forEach(c=>c.topics.forEach(t=>{
     t.key = `${y.id}/${c.id}/${t.id}`;
     t.lessons.forEach(l=>{

@@ -1,6 +1,9 @@
 {
   "path": "students-309532b8",
   "title": "Student lessons",
+  "label": "Student",
+  "colour": "#7C3AED",
+  "theme": "light",
   "answers": true,
   "drb": true,
   "tools": false,

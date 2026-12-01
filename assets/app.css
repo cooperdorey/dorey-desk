@@ -14,7 +14,7 @@
   /* names kept for the card styles below */
   --bg:var(--paper); --fg:var(--ink); --panel:var(--sheet); --accent:var(--brand); --accent-ink:var(--brand-ink);
 }
-@media (prefers-color-scheme: dark){:root{
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --paper:#16191E; --sheet:#20242B; --ink:#ECEEF1; --muted:#A5ACB7; --line:#343A43;
   --brand:#5FCFC2; --brand-ink:#062A26; color-scheme:dark}}
 *{box-sizing:border-box}
@@ -274,9 +274,10 @@ math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",math,serif}
 
 /* dark mode: dark course colours are kept for fills, not for text */
 @media (prefers-color-scheme: dark){
-  .topic .num,.page[aria-current="page"] b{color:var(--ink)}
-  .topic::before,.topic{border-top-color:var(--course)}
+  :root:not([data-theme="light"]) .topic .num,:root:not([data-theme="light"]) .page[aria-current="page"] b{color:var(--ink)}
+  :root:not([data-theme="light"]) .topic::before,:root:not([data-theme="light"]) .topic{border-top-color:var(--course)}
 }
+:root[data-theme="light"]{color-scheme:light}
 
 /* phones: keep the sticky lesson bar short */
 @media (max-width:600px){
@@ -331,3 +332,8 @@ a.period:hover{border-color:var(--ink);border-left-color:var(--course)}
 .period.empty{background:transparent;border-left-color:var(--line);color:var(--muted);opacity:.6;min-height:64px}
 .period.empty .pe{grid-column:2;font-style:italic}
 .period.empty b{grid-row:1}
+
+/* Cover / student sites: badge beside the name and a stripe across the top */
+html[data-site] .wordmark::after,html[data-site] .side-home::after{content:var(--site-label);margin-left:10px;padding:3px 9px;border-radius:99px;
+  background:var(--brand);color:var(--brand-ink);font:700 11px var(--ui);letter-spacing:.08em;text-transform:uppercase;vertical-align:middle}
+html[data-site]::before{content:"";position:fixed;top:0;left:0;right:0;height:6px;background:var(--brand);z-index:40}

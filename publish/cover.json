@@ -1,6 +1,8 @@
 {
   "path": "cover-8cc7e354",
   "title": "Cover lessons",
+  "label": "Cover",
+  "colour": "#E8590C",
   "answers": true,
   "drb": true,
   "tools": true,

@@ -5,6 +5,9 @@ Each audience has a file publish/<name>.json:
     {
       "path": "cover",              folder the site is served from (…/dorey-desk/<path>/); use an unguessable name
       "title": "Cover lessons",
+      "label": "Cover",              badge shown beside the Dorey Desk name (default: the file name, capitalised)
+      "theme": "light",              always light, even on a device set to dark mode (omit to follow the device)
+      "colour": "#E8590C",           accent colour of the whole site, so it is never mistaken for another version
       "answers": true,              false removes every worked solution from the files and drops the answers PDFs
       "drb": true,                  include the Dorey's Resource Book of a topic that has a published lesson
       "tools": true,                include the interactive tools of such a topic
@@ -193,7 +196,8 @@ def build_site(M, cfg, name, site):
             out = os.path.join(dest, 'pdf', p + '.pdf')
             os.makedirs(os.path.dirname(out), exist_ok=True)
             shutil.copyfile(src, out)
-    site_info = {'name': name, 'title': cfg.get('title', ''), 'answers': answers}
+    site_info = {'name': name, 'title': cfg.get('title', ''), 'answers': answers,
+                 'label': cfg.get('label', name.capitalize()), 'colour': cfg.get('colour', ''), 'theme': cfg.get('theme', '')}
     if days:
         site_info['days'] = days
     with open(os.path.join(dest, 'manifest.json'), 'w', encoding='utf-8') as fh:
