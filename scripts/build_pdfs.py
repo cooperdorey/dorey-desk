@@ -113,6 +113,7 @@ PRINT_CSS = """
   :root{--card:"Palatino Linotype",Palatino,"Book Antiqua","URW Palladio L",P052,Georgia,serif}
   @page{size:%dpx %dpx;margin:%dpx}
   @page re{size:%dpx %dpx;margin:%dpx}
+  .katex{font-size:1.05em}
   @page a4{size:210mm 297mm;margin:0}
   #printwrap.re{page:re}
   #printwrap.a4{page:a4}
@@ -161,7 +162,10 @@ if build:
         page = browser.new_page(viewport={'width': 2200, 'height': 1400})
         page.goto(f'http://127.0.0.1:{port}/index.html#lessons')
         page.wait_for_selector('#home:not([hidden]), #home', timeout=15000)
+        # Every PDF is typeset with KaTeX's own TeX output (Computer Modern, vendored) instead of the browser's MathML
+        page.evaluate("() => { window.MATH_OUT = 'html' }")
         page.add_style_tag(content=PRINT_CSS)
+        page.add_style_tag(url=f'http://127.0.0.1:{port}/assets/vendor/katex.min.css')
         for answers in (False, True):
             if answers:
                 page.evaluate("()=>{ if(!showSol) document.getElementById('ansBtn').click() }")
@@ -190,9 +194,6 @@ if build:
                         page.evaluate("()=>document.getElementById('reBtn').click()")
                     # A lesson with Questions cards also gets the A4 practice sheet (title, Fact atoms, questions)
                     if page.evaluate("()=>!document.getElementById('sheetBtn').hidden"):
-                        # the sheet is typeset with KaTeX's own TeX output and Computer Modern fonts (vendored), not the browser's MathML
-                        kcss = page.add_style_tag(url=f'http://127.0.0.1:{port}/assets/vendor/katex.min.css')
-                        page.evaluate("()=>{ window.MATH_OUT = 'html' }")
                         page.evaluate("()=>document.getElementById('sheetBtn').click()")
                         page.wait_for_function("()=>document.querySelector('#sheet.a4s')", timeout=20000)
                         page.evaluate("()=>document.fonts.ready")
@@ -200,8 +201,6 @@ if build:
                         page.evaluate(BUILD_SHEET, answers)
                         place(lid, '-sheet' + sa, data=page.pdf(prefer_css_page_size=True, print_background=True))
                         if answers: sfx = sfx + ['-sheet', '-sheet-answers']
-                        page.evaluate("()=>{ window.MATH_OUT = undefined }")
-                        kcss.evaluate('e => e.remove()')
                         page.evaluate("()=>document.getElementById('sheetBtn').click()")
                     if answers:
                         index[lid] = k; index[lid + '#sfx'] = sfx
