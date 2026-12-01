@@ -17,6 +17,10 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CF_PROJECT: ${{ vars.CF_PAGES_PROJECT || 'dorey-desk-students' }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -51,7 +55,17 @@ jobs:
           python3 scripts/build_pdfs.py _site --cache .pdf-cache
       # Cover-teacher and student copies of the site (publish/*.json), built from the finished site and PDFs
       - name: Build audience sites
-        run: python3 scripts/audience.py build _site
+        run: python3 scripts/audience.py build _site --external _external
+      # A site with "host": "cloudflare" in publish/*.json is not part of the GitHub Pages site: it goes to Cloudflare Pages
+      # behind a password (cloudflare/functions). Needs the repo secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID; skipped without them.
+      - name: Deploy student site to Cloudflare Pages
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: |
+          if [ ! -d _external/student ]; then echo "No Cloudflare site configured"; exit 0; fi
+          rm -rf _cf && mkdir -p _cf/public && cp -r _external/student/. _cf/public/ && cp -r cloudflare/functions _cf/functions
+          cd _cf
+          npx --yes wrangler@3 pages project create "$CF_PROJECT" --production-branch=main || true
+          npx --yes wrangler@3 pages deploy public --project-name="$CF_PROJECT" --branch=main --commit-dirty=true
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

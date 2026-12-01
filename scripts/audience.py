@@ -11,6 +11,7 @@ Each audience has a file publish/<name>.json:
       "answers": true,              false removes every worked solution from the files and drops the answers PDFs
       "drb": true,                  include the Dorey's Resource Book of a topic that has a published lesson
       "tools": true,                include the interactive tools of such a topic
+      "host": "github",              "cloudflare" builds the site into an external folder instead (password protected, see cloudflare/)
       "lessons": ["year-11/maths-standard/01-formulas-and-equations/1.01", …],
       "days": [{"date": "2026-12-03", "periods": {"1": "<lesson entry>", "3": "<lesson entry>"}}]   (optional)
     }
@@ -24,7 +25,8 @@ A lessons entry is a year, course, topic, lesson (`…/1.01` or its full id) or 
     python3 scripts/audience.py add NAME ENTRY…           publish lessons to an audience
     python3 scripts/audience.py remove NAME ENTRY…        take them off again
     python3 scripts/audience.py day NAME DATE P=ENTRY…    set a day's periods (e.g. day cover 2026-12-03 1=<entry> 4=<entry>); no P= removes the day
-    python3 scripts/audience.py build SITE_DIR            (run by pages.yml after the PDFs) writes SITE_DIR/<path>/
+    python3 scripts/audience.py build SITE_DIR [--external DIR]   (run by pages.yml after the PDFs) writes SITE_DIR/<path>/,
+                                                           or DIR/<name>/ for a site with "host": "cloudflare"
 add / remove / list read manifest.json: run scripts/build_manifest.py first.
 """
 import json, os, re, shutil, sys
@@ -125,13 +127,16 @@ def strip_answers(text):
     out.append(text[pos:])
     return ''.join(out)
 
-def build_site(M, cfg, name, site):
+def build_site(M, cfg, name, site, external=None):
     check_entries(M, cfg, name)
     entries = cfg.get('lessons', []) + day_entries(cfg)
     allow = lambda lid: any(matches(e, lid) for e in entries)
     days = build_days(M, cfg, name)
     answers = cfg.get('answers', True)
-    dest = os.path.join(site, cfg['path'])
+    ext = cfg.get('host') == 'cloudflare'
+    if ext and not external:
+        sys.exit(f'publish/{name}.json: host "cloudflare" needs build SITE --external DIR')
+    dest = os.path.join(external, name) if ext else os.path.join(site, cfg['path'])
     if os.path.exists(dest):
         shutil.rmtree(dest)
     years, files, pdfs = [], [], []
@@ -203,20 +208,28 @@ def build_site(M, cfg, name, site):
     with open(os.path.join(dest, 'manifest.json'), 'w', encoding='utf-8') as fh:
         json.dump({'site': site_info, 'years': years}, fh, ensure_ascii=False, indent=1)
     n = sum(len(t['lessons']) for y in years for c in y['courses'] for t in c['topics'])
-    print(f'{name}: /{cfg["path"]}/ with {n} lessons' + ('' if answers else ', answers removed'))
+    if ext:
+        with open(os.path.join(dest, 'robots.txt'), 'w') as fh:
+            fh.write('User-agent: *\nDisallow: /\n')
+    print(f'{name}: ' + (f'{dest} (Cloudflare)' if ext else f'/{cfg["path"]}/') + f' with {n} lessons' + ('' if answers else ', answers removed'))
     return n
 
-def cmd_build(site):
+def cmd_build(site, external=None):
     M = load_manifest(os.path.join(site, 'manifest.json'))
     paths = {}
+    if external and os.path.exists(external):
+        shutil.rmtree(external)
     for name, cfg in configs().items():
         p = cfg.get('path', '')
+        if cfg.get('host') == 'cloudflare':
+            build_site(M, cfg, name, site, external)
+            continue
         if not re.fullmatch(r'[\w-]{3,}', p) or p in ('lessons', 'assets', 'pdf', 'generators', 'classroom', 'admin'):
             sys.exit(f'publish/{name}.json: "path" must be a new folder name (letters, digits, - _)')
         if p in paths:
             sys.exit(f'publish/{name}.json: path "{p}" is also used by {paths[p]}')
         paths[p] = name
-        build_site(M, cfg, name, site)
+        build_site(M, cfg, name, site, external)
 
 def cmd_list(name=None):
     M = load_manifest(os.path.join(ROOT, 'manifest.json'))
@@ -280,8 +293,8 @@ def cmd_edit(add, name, entries):
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    if a[:1] == ['build'] and len(a) == 2:
-        cmd_build(a[1])
+    if a[:1] == ['build'] and len(a) in (2, 4) and (len(a) == 2 or a[2] == '--external'):
+        cmd_build(a[1], a[3] if len(a) == 4 else None)
     elif a[:1] == ['list']:
         cmd_list(a[1] if len(a) > 1 else None)
     elif a[:1] == ['day'] and len(a) >= 3:
