@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+"""Audience sites: cut-down copies of Dorey Desk for a cover teacher or for students.
+
+Each audience has a file publish/<name>.json:
+    {
+      "path": "cover",              folder the site is served from (…/dorey-desk/<path>/); use an unguessable name
+      "title": "Cover lessons",
+      "answers": true,              false removes every worked solution from the files and drops the answers PDFs
+      "drb": true,                  include the Dorey's Resource Book of a topic that has a published lesson
+      "tools": true,                include the interactive tools of such a topic
+      "lessons": ["year-11/maths-standard/01-formulas-and-equations/1.01", …]
+    }
+A lessons entry is a year, course, topic, lesson (`…/1.01` or its full id) or one version
+(`…/1.01-substituting-into-formulas.B`). Only what is listed is copied into the site.
+
+    python3 scripts/audience.py list [name]              what each audience can see
+    python3 scripts/audience.py add NAME ENTRY…           publish lessons to an audience
+    python3 scripts/audience.py remove NAME ENTRY…        take them off again
+    python3 scripts/audience.py build SITE_DIR            (run by pages.yml after the PDFs) writes SITE_DIR/<path>/
+add / remove / list read manifest.json: run scripts/build_manifest.py first.
+"""
+import json, os, re, shutil, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PUB = os.path.join(ROOT, 'publish')
+
+def load_manifest(path):
+    if not os.path.exists(path):
+        sys.exit(f'{path} not found: run scripts/build_manifest.py first')
+    with open(path, encoding='utf-8') as fh:
+        return json.load(fh)
+
+def configs():
+    out = {}
+    if os.path.isdir(PUB):
+        for f in sorted(os.listdir(PUB)):
+            if f.endswith('.json'):
+                with open(os.path.join(PUB, f), encoding='utf-8') as fh:
+                    out[f[:-5]] = json.load(fh)
+    return out
+
+def matches(entry, lid):
+    e = entry.strip('/')
+    return lid == e or lid.startswith(e + '/') or lid.startswith(e + '-') or lid.startswith(e + '.')
+
+def all_ids(M):
+    for y in M['years']:
+        for c in y['courses']:
+            for t in c['topics']:
+                for l in t['lessons']:
+                    for v in (l.get('versions') or [l]):
+                        yield v['id']
+
+def check_entries(M, cfg, name):
+    ids = list(all_ids(M))
+    bad = [e for e in cfg.get('lessons', []) if not any(matches(e, i) for i in ids)]
+    if bad:
+        sys.exit(f'publish/{name}.json: nothing matches ' + ', '.join(bad))
+
+def strip_answers(text):
+    """Remove every <div class="ws">…</div> (nested divs counted) and any separate solutions section."""
+    text = re.split(r'<!--\s*solutions\s*-->', text, flags=re.I)[0]
+    out, pos = [], 0
+    for m in re.finditer(r'<div\s+class="ws"[^>]*>', text):
+        if m.start() < pos:
+            continue
+        depth, i = 1, m.end()
+        for t in re.finditer(r'<div\b|</div>', text[i:]):
+            depth += 1 if t.group() != '</div>' else -1
+            if depth == 0:
+                i += t.end()
+                break
+        else:
+            sys.exit('unbalanced <div class="ws">')
+        out.append(text[pos:m.start()])
+        pos = i
+    out.append(text[pos:])
+    return ''.join(out)
+
+def build_site(M, cfg, name, site):
+    check_entries(M, cfg, name)
+    allow = lambda lid: any(matches(e, lid) for e in cfg.get('lessons', []))
+    answers = cfg.get('answers', True)
+    dest = os.path.join(site, cfg['path'])
+    if os.path.exists(dest):
+        shutil.rmtree(dest)
+    years, files, pdfs = [], [], []
+    for y in M['years']:
+        courses = []
+        for c in y['courses']:
+            topics = []
+            for t in c['topics']:
+                lessons = []
+                for l in t['lessons']:
+                    vs = l.get('versions')
+                    keep = [v for v in vs if allow(v['id'])] if vs else ([l] if allow(l['id']) else [])
+                    if not keep:
+                        continue
+                    nl = dict(l)
+                    if vs:
+                        nl['versions'] = keep
+                        nl['path'], nl['cards'] = keep[0]['path'], keep[0]['cards']
+                    lessons.append(nl)
+                    for v in keep:
+                        files.append(v['path'])
+                        pdfs += [v['id'], v['id'] + '-reteach'] + ([v['id'] + '-answers', v['id'] + '-reteach-answers'] if answers else [])
+                if not lessons:
+                    continue
+                nt = dict(t, lessons=lessons)
+                tdir = os.path.dirname(lessons[0]['path'])
+                if cfg.get('drb', True) and t.get('drb'):
+                    d = t['drb']
+                    files += [d['path']] + [x['path'] for x in d.get('extras', [])]
+                else:
+                    nt['drb'] = None
+                if cfg.get('tools', True) and t.get('tools'):
+                    files += [x['path'] for x in t['tools']]
+                else:
+                    nt['tools'] = []
+                topics.append(nt)
+            if topics:
+                courses.append(dict(c, topics=topics))
+        if courses:
+            years.append(dict(y, courses=courses))
+    if not files:
+        print(f'{name}: no lessons listed, site not built')
+        return 0
+    os.makedirs(dest)
+    for rel in ('index.html', 'favicon.ico'):
+        shutil.copyfile(os.path.join(site, rel), os.path.join(dest, rel))
+    shutil.copytree(os.path.join(site, 'assets'), os.path.join(dest, 'assets'))
+    for rel in sorted(set(files)):
+        src = os.path.join(site, rel)
+        out = os.path.join(dest, rel)
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        if rel.endswith('.html') and not answers and rel.startswith('lessons/') and '/tools/' not in rel:
+            with open(src, encoding='utf-8') as fh:
+                text = strip_answers(fh.read())
+            with open(out, 'w', encoding='utf-8') as fh:
+                fh.write(text)
+        else:
+            shutil.copyfile(src, out)
+    for p in sorted(set(pdfs)):
+        src = os.path.join(site, 'pdf', p + '.pdf')
+        if os.path.exists(src):
+            os.makedirs(os.path.join(dest, 'pdf'), exist_ok=True)
+            shutil.copyfile(src, os.path.join(dest, 'pdf', p + '.pdf'))
+    site_info = {'name': name, 'title': cfg.get('title', ''), 'answers': answers}
+    with open(os.path.join(dest, 'manifest.json'), 'w', encoding='utf-8') as fh:
+        json.dump({'site': site_info, 'years': years}, fh, ensure_ascii=False, indent=1)
+    n = sum(len(t['lessons']) for y in years for c in y['courses'] for t in c['topics'])
+    print(f'{name}: /{cfg["path"]}/ with {n} lessons' + ('' if answers else ', answers removed'))
+    return n
+
+def cmd_build(site):
+    M = load_manifest(os.path.join(site, 'manifest.json'))
+    paths = {}
+    for name, cfg in configs().items():
+        p = cfg.get('path', '')
+        if not re.fullmatch(r'[\w-]{3,}', p) or p in ('lessons', 'assets', 'pdf', 'generators', 'classroom', 'admin'):
+            sys.exit(f'publish/{name}.json: "path" must be a new folder name (letters, digits, - _)')
+        if p in paths:
+            sys.exit(f'publish/{name}.json: path "{p}" is also used by {paths[p]}')
+        paths[p] = name
+        build_site(M, cfg, name, site)
+
+def cmd_list(name=None):
+    M = load_manifest(os.path.join(ROOT, 'manifest.json'))
+    for n, cfg in configs().items():
+        if name and n != name:
+            continue
+        check_entries(M, cfg, n)
+        print(f'{n}  (/{cfg["path"]}/, answers {"on" if cfg.get("answers", True) else "off"})')
+        for i in all_ids(M):
+            if any(matches(e, i) for e in cfg.get('lessons', [])):
+                print('   ', i)
+
+def cmd_edit(add, name, entries):
+    M = load_manifest(os.path.join(ROOT, 'manifest.json'))
+    f = os.path.join(PUB, name + '.json')
+    if not os.path.exists(f):
+        sys.exit(f'no publish/{name}.json')
+    with open(f, encoding='utf-8') as fh:
+        cfg = json.load(fh)
+    ids = list(all_ids(M))
+    cur = cfg.setdefault('lessons', [])
+    for e in entries:
+        e = e.strip('/')
+        if add and not any(matches(e, i) for i in ids):
+            sys.exit(f'nothing matches {e}')
+        if add and e not in cur:
+            cur.append(e)
+        if not add:
+            if e not in cur:
+                sys.exit(f'{e} is not listed in {name}: remove only takes the entries as listed (see list)')
+            cur.remove(e)
+    cur.sort()
+    with open(f, 'w', encoding='utf-8') as fh:
+        json.dump(cfg, fh, indent=2, ensure_ascii=False)
+        fh.write('\n')
+    print(f'{name}: {len(cur)} entries')
+
+if __name__ == '__main__':
+    a = sys.argv[1:]
+    if a[:1] == ['build'] and len(a) == 2:
+        cmd_build(a[1])
+    elif a[:1] == ['list']:
+        cmd_list(a[1] if len(a) > 1 else None)
+    elif a[:1] in (['add'], ['remove']) and len(a) >= 3:
+        cmd_edit(a[0] == 'add', a[1], a[2:])
+    else:
+        sys.exit(__doc__)

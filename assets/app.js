@@ -122,9 +122,9 @@ function route(){
   if (c) return showTopics(y, c);
   if (y) return showCourses(y);
   if (parts[0]==='lessons') return showYears();
-  if (parts[0]==='generators') return showGenerators();
-  if (parts[0]==='classroom') return showClassroom();
-  if (parts[0]==='admin') return showAdmin();
+  if (!M.site && parts[0]==='generators') return showGenerators();
+  if (!M.site && parts[0]==='classroom') return showClassroom();
+  if (!M.site && parts[0]==='admin') return showAdmin();
   showStart();
 }
 function showHome(){ $('lesson').hidden = true; $('drb').hidden = true; $('tools').hidden = true; $('home').hidden = false; $('status').hidden = true; window.scrollTo(0,0) }
@@ -145,6 +145,7 @@ async function loadGenerators(){
   return GENS;
 }
 async function showStart(){
+  if (M.site) return showYears();   // cover / student sites have lessons only
   showHome(); crumbs([]); paint($('home'), null);
   $('prompt').textContent = 'What do you need?';
   $('promptSub').textContent = '';
@@ -444,6 +445,7 @@ function withCopy(card){
   b.addEventListener('click',()=>copyNode(c,'Card copied')); c.append(b); return c;
 }
 async function openLesson(L){
+  if (M.site && M.site.answers===false){ showSol = false; $('ansBtn').hidden = true; $('pAns').hidden = true }
   if (!current || current.id !== L.id) showRe = false;
   current = L;
   $('home').hidden = true; $('drb').hidden = true; $('tools').hidden = true; $('status').hidden = true; $('lesson').hidden = false;
@@ -666,7 +668,7 @@ window.addEventListener('keydown', e=>{
   if (['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){ e.preventDefault(); presNext(); }
   else if (['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){ e.preventDefault(); presBack(); }
   else if (e.key==='Escape') presExit();
-  else if (e.key==='a' || e.key==='A') $('pAns').click();
+  else if ((e.key==='a' || e.key==='A') && !$('pAns').hidden) $('pAns').click();
   else if ((e.key==='r' || e.key==='R') && !$('pRe').hidden) presRe();
 });
 window.addEventListener('resize', ()=>{ if (P && !$('pres').hidden) presDraw(); });

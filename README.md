@@ -176,3 +176,9 @@ python3 -m http.server
 ```
 
 then open http://localhost:8000.
+
+## Cover and student sites
+
+`publish/cover.json` and `publish/student.json` list the lessons each audience can see; every push to main
+rebuilds those sites at `/<path>/` (the `path` in each file). Publish or withdraw lessons with
+`python3 scripts/audience.py add|remove|list <cover|student> [entries]`, then commit and push.

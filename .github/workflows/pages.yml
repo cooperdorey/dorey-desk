@@ -49,6 +49,9 @@ jobs:
           pip install -q playwright
           python -m playwright install --with-deps chromium > /dev/null
           python3 scripts/build_pdfs.py _site --cache .pdf-cache
+      # Cover-teacher and student copies of the site (publish/*.json), built from the finished site and PDFs
+      - name: Build audience sites
+        run: python3 scripts/audience.py build _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
