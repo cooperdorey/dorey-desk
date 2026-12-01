@@ -18,6 +18,8 @@ const cache = new Map();
 // ---------- helpers ----------
 function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2200)}
 function isRe(label){return /^re-teach/i.test(label)}
+// Questions cards (label starts "Questions") are Present-only: one DRB tier each, shown by the Questions button on the We Do slides named in their `for:` comment
+function isQ(label){return /^questions/i.test(label)}
 function isRight(label){return /\b(we do|your turn)\b/i.test(label)}
 function math(el){
   if (typeof renderMathInElement !== 'function') return;
@@ -484,10 +486,10 @@ async function fetchLesson(L){
   let text = await r.text();
   text = text.replace(/^﻿?---[\s\S]*?\n---\s*\n/, '');
   const [main, sols] = text.split(/<!--\s*solutions\s*-->/i);
-  const parse = h => { const t=document.createElement('template'); t.innerHTML=h||''; const out=[]; let atom='';
+  const parse = h => { const t=document.createElement('template'); t.innerHTML=h||''; const out=[]; let atom='', forWd='';
     t.content.childNodes.forEach(n=>{
-      if (n.nodeType===8){ const m=/atom:\s*([^|\s]+)/.exec(n.data); atom=m?m[1]:''; }
-      else if (n.nodeType===1 && n.classList.contains('c')){ if (atom) n.dataset.atom=atom; if (L.version){ const h=n.querySelector('.h'); if (h){ const b=document.createElement('i'); b.className='vbadge v-'+L.version; b.textContent=L.version; b.title='Version '+L.version; h.append(b) } } out.push(n); atom=''; }
+      if (n.nodeType===8){ const m=/atom:\s*([^|\s]+)/.exec(n.data); atom=m?m[1]:''; const f=/for:\s*([\d,\s]+)/.exec(n.data); forWd=f?f[1].replace(/\s/g,''):''; }
+      else if (n.nodeType===1 && n.classList.contains('c')){ if (atom) n.dataset.atom=atom; if (forWd) n.dataset.forwd=forWd; if (L.version){ const h=n.querySelector('.h'); if (h){ const b=document.createElement('i'); b.className='vbadge v-'+L.version; b.textContent=L.version; b.title='Version '+L.version; h.append(b) } } out.push(n); atom=''; forWd=''; }
     }); return out; };
   const out = {cards: parse(main), solutions: sols ? parse(sols) : null};
   cache.set(L.id, out); return out;
@@ -534,7 +536,7 @@ async function openLesson(L){
   const reBtn = $('reBtn'); reBtn.hidden = !hasRe;
   reBtn.setAttribute('aria-pressed', showRe); reBtn.classList.toggle('solid', showRe);
   reBtn.textContent = showRe ? 'Show lesson' : 'Re-teach cards';
-  const pick = a => a.filter(c => isRe(labelOf(c)) === showRe);
+  const pick = a => a.filter(c => !isQ(labelOf(c)) && isRe(labelOf(c)) === showRe);
   const list = pick(showSol && data.solutions ? data.solutions : data.cards);
   deck.classList.toggle('sol-mode', showSol);
   $('lmeta').textContent = showSol ? `Worked solutions · ${plural(list.length,'card')}` : showRe ? `Re-teach · ${plural(list.length,'card')}` : `${plural(pick(data.cards).length,'card')} · practice cards sit in the right column`;
@@ -643,8 +645,8 @@ function presMap(){
 async function startPresent(){
   if (!current) return;
   const data = await fetchLesson(current);
-  const main = data.cards.filter(c=>!isRe(labelOf(c))), re = data.cards.filter(c=>isRe(labelOf(c)));
-  P = {rows: presRows(main), re, i:0, sub:null, ans:false};
+  const main = data.cards.filter(c=>!isRe(labelOf(c)) && !isQ(labelOf(c))), re = data.cards.filter(c=>isRe(labelOf(c))), qs = data.cards.filter(c=>isQ(labelOf(c)));
+  P = {rows: presRows(main), re, qs, i:0, sub:null, ans:false};
   // the overlay sits outside the lesson view, so give it the course's card colours too
   const cs = getComputedStyle($('lesson'));
   ['--card-head','--card-ink','--card-sub','--card-title'].forEach(v => $('pres').style.setProperty(v, cs.getPropertyValue(v)));
@@ -656,19 +658,19 @@ function presApply(){
   const st = $('presStage').querySelectorAll('.step');
   st.forEach((e,i)=>e.classList.toggle('hid', i >= P.k));
   const base = P.sub ? P.reList.length : P.rows.length;
-  $('pPos').textContent = (P.sub ? `Re-teach ${P.si + 1} of ${P.reList.length}` : `${P.i + 1} / ${P.rows.length}`) + (P.n ? ` · step ${P.k}/${P.n}` : '');
+  $('pPos').textContent = (P.sub ? `${P.subName} ${P.si + 1} of ${P.reList.length}` : `${P.i + 1} / ${P.rows.length}`) + (P.n ? ` · step ${P.k}/${P.n}` : '');
 }
 // scale the slide to fill the stage in its current state (answers hidden or shown)
 function presFit(){
   const stage = $('presStage'), sheet = stage.querySelector('.sheet'); if (!sheet) return;
   sheet.style.zoom = 1;
-  const z = Math.min(stage.clientWidth / 760, stage.clientHeight / sheet.offsetHeight, 2.4) * 0.97;
+  const z = Math.min(stage.clientWidth / sheet.offsetWidth, stage.clientHeight / sheet.offsetHeight, 2.4) * 0.97;
   sheet.style.zoom = z.toFixed(4);
 }
 function presDraw(full){
   const stage = $('presStage');
   const cards = P.sub || P.rows[P.i].cards;
-  const sheet = document.createElement('div'); sheet.className = 'sheet one';
+  const sheet = document.createElement('div'); sheet.className = 'sheet one' + (P.sub && P.subName === 'Questions' ? ' wideq' : '');
   const row = document.createElement('div'); row.className = 'row'; const l = document.createElement('div'); row.append(l); sheet.append(row);
   cards.forEach(c=>l.append(c.cloneNode(true)));
   stage.replaceChildren(sheet); math(sheet); presMap();
@@ -680,7 +682,8 @@ function presDraw(full){
   const warm = !P.sub && cards.some(c=>/^(warm-up|we do)/i.test(labelOf(c)));
   $('pRe').hidden = !(warm && P.re.length) && !P.sub;
   $('pRe').textContent = P.sub ? 'Back to lesson' : 'Re-teach';
-  $('pNext').textContent = P.sub && P.si < P.reList.length - 1 ? 'Next re-teach' : (P.i >= P.rows.length - 1 && !P.sub ? 'Finish' : 'Next');
+  $('pQs').hidden = !presQList().length;
+  $('pNext').textContent = P.sub && P.si < P.reList.length - 1 ? 'Next ' + P.subName.toLowerCase() : (P.i >= P.rows.length - 1 && !P.sub ? 'Finish' : 'Next');
 }
 function presNext(){
   if (!P) return;
@@ -698,6 +701,16 @@ function presBack(){
   else if (P.i > 0) P.i--;
   presDraw(true);
 }
+// the Questions cards for the We Do on this slide (a card lists the We Dos it serves in its `for:` comment)
+function presQList(){
+  if (!P || P.sub) return [];
+  const m = /^we do\s*(\d+)/i.exec(labelOf(P.rows[P.i].cards[0]));
+  return m ? P.qs.filter(c=>(c.dataset.forwd||'').split(',').includes(m[1])) : [];
+}
+function presQs(){
+  const list = presQList(); if (!list.length) return;
+  P.reList = list; P.subName = 'Questions'; P.si = 0; P.sub = [list[0]]; presDraw();
+}
 function presRe(){
   if (!P) return;
   if (P.sub){ P.sub = null; return presDraw(); }
@@ -705,7 +718,7 @@ function presRe(){
   const atoms = P.rows[P.i].cards.map(c=>c.dataset.atom).filter(Boolean);
   let list = atoms.length ? P.re.filter(c=>atoms.includes(c.dataset.atom)) : [];
   if (!list.length) list = P.re;
-  P.reList = list; P.si = 0; P.sub = [list[0]]; presDraw();
+  P.reList = list; P.subName = 'Re-teach'; P.si = 0; P.sub = [list[0]]; presDraw();
 }
 function presExit(){
   $('pres').hidden = true; P = null;
@@ -715,6 +728,7 @@ $('presBtn').addEventListener('click', startPresent);
 $('pNext').addEventListener('click', presNext);
 $('pBack').addEventListener('click', presBack);
 $('pRe').addEventListener('click', presRe);
+$('pQs').addEventListener('click', presQs);
 $('pExit').addEventListener('click', presExit);
 $('pAns').addEventListener('click', ()=>{
   const on = $('pres').classList.toggle('ans'); $('pAns').textContent = on ? 'Hide answers' : 'Show answers';
@@ -727,5 +741,6 @@ window.addEventListener('keydown', e=>{
   else if (e.key==='Escape') presExit();
   else if ((e.key==='a' || e.key==='A') && !$('pAns').hidden) $('pAns').click();
   else if ((e.key==='r' || e.key==='R') && !$('pRe').hidden) presRe();
+  else if ((e.key==='q' || e.key==='Q') && !$('pQs').hidden) presQs();
 });
 window.addEventListener('resize', ()=>{ if (P && !$('pres').hidden) presDraw(); });

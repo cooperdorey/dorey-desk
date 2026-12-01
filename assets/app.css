@@ -300,6 +300,19 @@ math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",math,serif}
 #presStage{flex:1;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#f4f4f4}
 #presStage .sheet{flex:none;transform-origin:center center}
 #pres:not(.ans) .ws{display:none}
+/* Questions slide: a wide card, the tier's questions side by side, large type for the back of the room */
+.sheet.one.wideq{width:1440px}
+.sheet.one.wideq .row{grid-template-columns:1440px}
+.wideq .b{padding:34px 40px 40px}
+.qs{display:grid;grid-template-columns:repeat(3,1fr);gap:0 40px;font-size:36px;line-height:1.85}
+.qs .q{min-width:0}
+.qs .qn{font-weight:700;color:var(--card-head,#8B1A1A)}
+.qs .ws{font-size:27px;line-height:1.75}
+/* answers showing: each question becomes a row, question left, worked solution right, so long lines fit */
+#pres.ans .qs{grid-template-columns:1fr;gap:0}
+#pres.ans .qs .q{display:grid;grid-template-columns:38% 1fr;gap:0 36px;align-items:start;padding:10px 0;border-top:1px solid #e3e3e3}
+#pres.ans .qs .q:first-child{border-top:0}
+#pres.ans .qs .ws{margin-top:0}
 #presBar{display:flex;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid #ddd;background:#fff}
 #presBar .btn{font-size:22px;padding:14px 28px}
 #presBar #pPos{flex:1;text-align:center;font-size:18px;color:#555}

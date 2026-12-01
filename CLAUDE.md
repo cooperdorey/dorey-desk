@@ -29,6 +29,10 @@ We Do levels) live in the Lesson Creator project; this file covers the repo form
 - Present mode (lesson view's Present button): full screen, one card per slide scaled to fill the screen as it is showing (answers hidden = larger; Show answers rescales it to fit), so a We Do stays hidden during its I Do, with a clickable dot map bottom right; Next / Back, Show answers
   and, on a Warm-up or We Do, Re-teach (shows that atom's Re-teach cards, matched by the `atom:` id in the metadata comment above each card,
   else every Re-teach card; Next returns to the lesson). Keys: arrows, space, Esc, A (answers), R (re-teach).
+  Questions button (Present only): cards whose label starts `Questions` (e.g. `Questions Tier 2`, one DRB tier each, the tier's questions as
+  `<div class="qs"><div class="q"><div class="qt"><span class="qn">196.</span> …</div><div class="ws">…</div></div>…</div>`) are hidden from the lesson view and the PDFs.
+  A `<!-- for: 2,3 -->` comment above the card lists the We Do slides that show a Questions button (Q key; Next steps through that We Do's tiers, then returns to the lesson).
+  The slide is a wide card (1440px, large type, questions side by side); Show answers puts each question's solution beside it. Put them last in the lesson file (after any Re-teach cards).
   Elements with class `step` (the examples in a Category model) appear one per forward click in Present mode and all at once elsewhere.
 - Lesson PDFs: `pages.yml` runs `scripts/build_pdfs.py _site` after collecting the site (headless Chromium
   prints the rendered cards as vector PDFs on A4-landscape-shaped pages at natural size; rows never split unless
