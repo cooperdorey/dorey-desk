@@ -379,3 +379,7 @@ html[data-site]::before{content:"";position:fixed;top:0;left:0;right:0;height:6p
 /* Conceptual and Revision: longer, multi-part questions get two columns */
 .a4s .a4-tier.wide .qs{grid-template-columns:repeat(2,1fr);gap:0 28px}
 :is(#deck.sol-mode,#printwrap.sol) .a4s .a4-tier.wide .qs{grid-template-columns:1fr}
+/* a tier stays whole on one page: heading with its questions, never split across a page break */
+.a4s .a4-tier{break-inside:avoid;page-break-inside:avoid}
+.a4s .a4-tier h3{break-after:avoid;page-break-after:avoid}
+.a4s .qs .q{break-inside:avoid;page-break-inside:avoid}
