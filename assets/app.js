@@ -12,7 +12,7 @@
 //             #year-12/…/1.01-…      → that lesson
 'use strict';
 const $ = id => document.getElementById(id);
-let M = null, LIST = [], BASE = {}, current = null, showSol = false, showRe = false, toastT = null;
+let M = null, LIST = [], BASE = {}, current = null, showSol = false, showRe = false, showSheet = false, toastT = null;
 const cache = new Map();
 
 // ---------- helpers ----------
@@ -505,7 +505,7 @@ function withCopy(card){
 }
 async function openLesson(L){
   if (M.site && M.site.answers===false){ showSol = false; $('ansBtn').hidden = true; $('pAns').hidden = true }
-  if (!current || current.id !== L.id) showRe = false;
+  if (!current || current.id !== L.id) showRe = showSheet = false;
   current = L;
   $('home').hidden = true; $('drb').hidden = true; $('tools').hidden = true; $('status').hidden = true; $('lesson').hidden = false;
   buildSide(L); remember(L);
@@ -521,10 +521,10 @@ async function openLesson(L){
   document.title = `${L.code}${L.version ? ' ('+verLabel(L.c, L.version)+')' : ''} ${L.title.replace(/\$/g,'')} – Dorey Desk`;
   // Every lesson has PDFs built on publish (scripts/build_pdfs.py): pdf/<id>.pdf and pdf/<id>-answers.pdf
   const pdf = $('pdfBtn'), vname = L.version ? ' (' + verLabel(L.c, L.version) + ')' : '';
-  const sfx = (showRe ? '-reteach' : '') + (showSol ? '-answers' : '');
+  const sfx = (showSheet ? '-sheet' : showRe ? '-reteach' : '') + (showSol ? '-answers' : '');
   pdf.href = 'pdf/' + L.id + sfx + '.pdf';
-  pdf.download = `${L.code}${vname} ${L.title.replace(/\$/g,'')}${showRe ? ' - re-teach' : ''}${showSol ? ' - answers' : ''}.pdf`;
-  pdf.textContent = (showRe ? 'Download re-teach ' : 'Download ') + (showSol ? 'answers PDF' : 'PDF');
+  pdf.download = `${L.code}${vname} ${L.title.replace(/\$/g,'')}${showSheet ? ' - sheet' : showRe ? ' - re-teach' : ''}${showSol ? ' - answers' : ''}.pdf`;
+  pdf.textContent = (showSheet ? 'Download sheet ' : showRe ? 'Download re-teach ' : 'Download ') + (showSol ? 'answers PDF' : 'PDF');
   const deck = $('deck');
   deck.replaceChildren(Object.assign(document.createElement('p'),{className:'status',textContent:'Loading…'}));
   let data;
@@ -536,6 +536,13 @@ async function openLesson(L){
   const reBtn = $('reBtn'); reBtn.hidden = !hasRe;
   reBtn.setAttribute('aria-pressed', showRe); reBtn.classList.toggle('solid', showRe);
   reBtn.textContent = showRe ? 'Show lesson' : 'Re-teach cards';
+  // Sheet: an A4 page of the title, the Fact atoms and the Questions tiers (the lesson's practice sheet)
+  const hasQ = data.cards.some(c => isQ(labelOf(c)));
+  if (!hasQ) showSheet = false;
+  const shBtn = $('sheetBtn'); shBtn.hidden = !hasQ;
+  shBtn.setAttribute('aria-pressed', showSheet); shBtn.classList.toggle('solid', showSheet);
+  shBtn.textContent = showSheet ? 'Show lesson' : 'Sheet';
+  if (showSheet){ renderSheet(data); return }
   const pick = a => a.filter(c => !isQ(labelOf(c)) && isRe(labelOf(c)) === showRe);
   const list = pick(showSol && data.solutions ? data.solutions : data.cards);
   deck.classList.toggle('sol-mode', showSol);
@@ -555,6 +562,32 @@ async function openLesson(L){
   fit();
 }
 
+function renderSheet(data){
+  const deck = $('deck'), cardsOf = k => data.cards.filter(c => labelOf(c).trim().toLowerCase() === k);
+  deck.classList.toggle('sol-mode', showSol);
+  const page = document.createElement('div'); page.className = 'sheet a4s'; page.id = 'sheet';
+  const t = data.cards.find(c => /^title|^year /i.test(labelOf(c)));
+  if (t){
+    const h = document.createElement('div'); h.className = 'a4-head';
+    const course = document.createElement('small'); course.textContent = labelOf(t);
+    const ti = t.querySelector('.title'), name = document.createElement('h2'); name.textContent = ti ? ti.textContent : current.title;
+    h.append(course, name); page.append(h);
+  }
+  const facts = cardsOf('fact');
+  if (facts.length){
+    const f = document.createElement('div'); f.className = 'a4-facts';
+    facts.forEach(c => { const r = c.querySelector('.rule'); f.append((r || c.querySelector('.b')).cloneNode(true)) });
+    page.append(f);
+  }
+  data.cards.filter(c => isQ(labelOf(c))).forEach(c => {
+    const sec = document.createElement('section'); sec.className = 'a4-tier';
+    const h = document.createElement('h3'); h.textContent = labelOf(c).replace(/^questions\s*/i, '') || 'Questions';
+    sec.append(h); const q = c.querySelector('.qs'); if (q) sec.append(q.cloneNode(true)); page.append(sec);
+  });
+  deck.replaceChildren(page); $('lmeta').textContent = showSol ? 'Sheet with worked solutions' : 'Sheet · A4';
+  math(deck); fit();
+}
+
 // Keep the two-column layout at the cards' real size and scale the whole sheet to the space
 // available. Only very narrow screens (phones) drop to one column.
 function fit(){
@@ -563,7 +596,8 @@ function fit(){
   const avail = deck.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   const one = avail < 700 || showRe;
   sheet.classList.toggle('one', one);
-  const z = Math.min(1, avail / (one ? 760 : 1560));
+  const a4 = sheet.classList.contains('a4s');
+  const z = Math.min(1, avail / (a4 ? 794 : one ? 760 : 1560));
   sheet.style.zoom = z < 1 ? z.toFixed(4) : '';
 }
 new ResizeObserver(()=>fit()).observe($('deck'));
@@ -589,6 +623,7 @@ $('allBtn').addEventListener('click',()=>{
   const z=sheet.style.zoom; sheet.style.zoom='';           // copy at full size
   copyNode(sheet,'All cards copied', ()=>{ sheet.style.zoom=z });
 });
+$('sheetBtn').addEventListener('click',()=>{ showSheet=!showSheet; if (current) openLesson(current) });
 $('reBtn').addEventListener('click',()=>{ showRe=!showRe; if (current) openLesson(current) });
 $('ansBtn').addEventListener('click',e=>{
   showSol=!showSol; const b=e.currentTarget;
