@@ -403,3 +403,15 @@ html[data-site]::before{content:"";position:fixed;top:0;left:0;right:0;height:6p
 #pres:not(.ans) .qs.c2 .qt .fig,#pres:not(.ans) .qs.c2 .qt .figs,#pres:not(.ans) .qs.c3 .qt .fig,#pres:not(.ans) .qs.c3 .qt .figs{float:none;margin:6px 0}
 #pres:not(.ans) .qs.c2 .fig svg,#pres:not(.ans) .qs.c3 .fig svg{width:190px}
 #pres:not(.ans) .qs.c2 .figs,#pres:not(.ans) .qs.c3 .figs{display:flex;flex-wrap:wrap;gap:8px}
+
+/* solutions-only sheet (booklet): numbered solutions in two columns, no questions */
+#printwrap .a4s.solonly{column-count:2;column-gap:7mm;font-size:12px;line-height:1.5}
+.solonly .a4-head{column-span:all}
+.solonly .a4-tier{margin-bottom:4px;break-inside:auto}
+.solonly .a4-tier h3{break-after:avoid;margin-top:6px}
+.solonly .qs{display:block}
+.solonly .q{display:block;break-inside:avoid;margin:0 0 4px;padding:0}
+.solonly .q b{color:var(--card-head,#8B1A1A)}
+.solonly .sw{display:inline}
+.solonly .sw{color:#1a1a1a;font-size:12px}
+.solonly .ws{display:block}

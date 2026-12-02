@@ -149,6 +149,23 @@ BUILD_SHEET = """(answers) => {
   const s = document.getElementById('sheet').cloneNode(true); s.removeAttribute('id'); s.style.zoom = '';
   w.append(s); document.body.append(w);
 }"""
+# The compact solutions-only version of the sheet (for the back of a booklet): numbered worked solutions in two columns,
+# without the questions
+BUILD_SOLS = """() => {
+  document.getElementById('printwrap')?.remove();
+  const L = document.getElementById('lesson'), cs = getComputedStyle(L);
+  const w = document.createElement('div'); w.id = 'printwrap'; w.className = 'a4 sol';
+  ['--card-head','--card-ink','--card-sub','--card-title'].forEach(v => w.style.setProperty(v, cs.getPropertyValue(v)));
+  const s = document.getElementById('sheet').cloneNode(true); s.removeAttribute('id'); s.style.zoom = ''; s.classList.add('solonly');
+  s.querySelectorAll('.a4-facts').forEach(e => e.remove());
+  const sm = s.querySelector('.a4-head small'); if (sm) sm.textContent = sm.textContent + ' · Solutions';
+  s.querySelectorAll('.q').forEach(q => {
+    const n = q.querySelector('.qn'), ws = q.querySelector('.ws');
+    q.replaceChildren(); if (n) { const b = document.createElement('b'); b.textContent = n.textContent + ' '; q.append(b) }
+    if (ws) { const d = document.createElement('div'); d.className = 'sw'; d.innerHTML = ws.innerHTML; q.append(d) }
+  });
+  w.append(s); document.body.append(w);
+}"""
 MATH_FIX = """()=>document.querySelectorAll('#sheet msup').forEach(s=>{
                         const k=s.children;
                         if (k.length===2 && /^[\\u2032\\u2033\\u2034']+$/.test(k[1].textContent.trim())){
@@ -216,7 +233,11 @@ if build:
                                 else: hi = mid
                             data = best
                         place(lid, '-sheet' + sa, data=data)
-                        if answers: sfx = sfx + ['-sheet', '-sheet-answers']
+                        if answers:
+                            sfx = sfx + ['-sheet', '-sheet-answers']
+                            page.evaluate(BUILD_SOLS)
+                            place(lid, '-sheet-solutions', data=page.pdf(prefer_css_page_size=True, print_background=True))
+                            sfx = sfx + ['-sheet-solutions']
                         page.evaluate("()=>document.getElementById('sheetBtn').click()")
                     if answers:
                         index[lid] = k; index[lid + '#sfx'] = sfx
