@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Compile a topic's lesson sheets into one booklet PDF: cover, contents, every lesson's practice sheet,
-then the worked solutions at the back.
+then the worked solutions at the back (the compact -sheet-solutions.pdf, else the answers sheet).
 
     python3 scripts/build_booklet.py SITE [--topic year-12/maths-advanced/02-integral-calculus] [--out FILE]
     python3 scripts/build_booklet.py SITE --all [--out-dir DIR]
@@ -98,7 +98,7 @@ def make_booklet(course, topic, out, browser):
     lessons = []
     for l in topic['lessons']:
         for v in (l.get('versions') or [l]):
-            q, s = pdf_of(v['id'], '-sheet'), pdf_of(v['id'], '-sheet-answers')
+            q, s = pdf_of(v['id'], '-sheet'), (pdf_of(v['id'], '-sheet-solutions') or pdf_of(v['id'], '-sheet-answers'))
             if q and s:
                 lessons.append({'code': l['code'], 'title': l['title'], 'q': q, 's': s, 'nq': page_count(q), 'ns': page_count(s)})
                 break
