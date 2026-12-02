@@ -330,7 +330,8 @@ math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",math,serif}
 #presMap .dot.title{background:#999}
 #presMap .dot.warm{background:#E0A100}
 #presMap .dot.atom{background:#0F766E}
-#presMap .dot.ido{background:#1F3A93}
+#presMap .dot.fact{background:#1F3A93}
+#presMap .dot.ido{background:#F5C400}
 #presMap .dot.wedo{background:#2E9E4F}
 #pres .step.hid{visibility:hidden}
 
