@@ -387,7 +387,8 @@ html[data-site]::before{content:"";position:fixed;top:0;left:0;right:0;height:6p
 .qs .figs{display:block}
 .qs .fig{margin:4px 0}
 .qs .fig svg{max-width:100%;height:auto;display:block}
-.a4s .qs .fig svg{width:min(100%,128px)}
+.a4s .qs .fig svg{width:min(100%,calc(124px*var(--sc,1)))}
 #pres .qs .q .qt .fig,#pres .qs .q .qt .figs{float:right;margin:0 0 0 24px}
 #pres .qs .fig svg{width:340px}
 #pres.ans .qs .q .qt .fig svg{width:260px}
+.a4s .a4-facts .fig svg{width:230px;max-width:100%;height:auto}
