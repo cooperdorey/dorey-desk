@@ -1,0 +1,40 @@
+# Questions cards and sheets: the tools
+
+A lesson's practice questions live in its HTML file as hidden `Questions …` cards (format and rules are in
+the repo's `CLAUDE.md`, section "Questions button / Sheet button"). These two scripts write them.
+
+## `addq.py LESSON.html SPEC.py`
+Appends the Questions cards to a lesson file, numbered 1…N through the lesson. Refuses to run if the file
+already has Questions cards (strip from the `<!-- Questions cards: …` comment to the end of the file first).
+
+`SPEC.py` is plain Python. It defines:
+
+| name | meaning |
+|---|---|
+| `EP` | the card span text, e.g. `'Episode 7 · Trigonometric functions'` |
+| `TIERS` | list of `(for_we_dos, [(prompt, solution), …])`, one entry per DRB-style tier; `for_we_dos` is the We Do slide(s) that show the tier in Present, e.g. `'2'` or `'2,3'` |
+| `CONC`, `REV` | lists of `(prompt, solution)` for the Conceptual and Revision cards (sheet only) |
+
+Prompts and solutions are HTML with `$…$` maths. Use `\lt` for less-than (a bare `<` breaks the HTML),
+`<div class="pt">(a) … <em class="mk">(2 marks)</em></div>` for parts, and `<br>` between solution lines.
+Aim for at least 5 questions per tier, easiest to hardest, with a `ws` solution for each.
+
+## `figs.py` (diagrams so a sheet stands on its own)
+Import inside a spec: `from figs import plot, plotY, figs, sector`.
+
+- `plot(fn, a, b, shade=True, strips=None, xr=None, yr=None, marks=None)` graph of `y = fn(x)` with the region to
+  the x-axis on `[a, b]` shaded (blue above, red below). `marks` = x tick labels (default `a` and `b`; `[]` for none).
+- `plotY(g, y1, y2)` region between the curve `x = g(y)` and the y-axis.
+- `figs(*items, labels=False)` several figures stacked in one question (`labels=True` adds (a), (b)… captions).
+- `sector()` the sector diagram.
+
+Append the returned string to a prompt: `'Find the area…' + plot(lambda x: x*x, 0, 2)`.
+
+## Checking
+Every answer must be checked numerically (sympy) before the cards are published. See `examples/` for a spec
+without diagrams (`trig-no-diagrams.py`) and one with them (`areas-with-diagrams.py`).
+
+```bash
+python3 scripts/questions/addq.py lessons/year-12/maths-advanced/02-integral-calculus/2.07-….html my_spec.py
+python3 scripts/build_manifest.py
+```
