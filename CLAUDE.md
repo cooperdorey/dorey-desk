@@ -32,11 +32,12 @@ We Do levels) live in the Lesson Creator project; this file covers the repo form
   Questions button (Present only): cards whose label starts `Questions` (e.g. `Questions Tier 2`, one DRB tier each, the tier's questions as
   `<div class="qs"><div class="q"><div class="qt"><span class="qn">196.</span> …</div><div class="ws">…</div></div>…</div>`) are hidden from the lesson view and the PDFs.
   A `<!-- for: 2,3 -->` comment above the card lists the We Do slides that show a Questions button (Q key; Next steps through that We Do's tiers, then returns to the lesson).
+  A question can carry a diagram (`<div class="fig"><svg…></div>`, or several in `<div class="figs">`, inside `.qt`) so the sheet stands on its own; it sits below the question on the sheet and beside it in Present. Never write a bare `<` in maths (HTML reads `<x` as a tag): use `\lt`.
   Questions are numbered 1, 2, 3… through the lesson (Tier 1 first, then Conceptual and Revision), not by DRB number; aim for at least 5 per numbered tier.
   `Questions Conceptual` and `Questions Revision` cards (a multi-part question uses `<div class="pt">(a) … <em class="mk">(2 marks)</em></div>` lines inside `.qt`) have no `for:`, so they appear on the A4 sheet only, after the numbered tiers.
-  The slide is a wide card (1440px, large type, questions side by side); Show answers puts each question's solution beside it. Put them last in the lesson file (after any Re-teach cards).
+  The slide is a wide card (1440px, large type); a tall tier (parts, diagrams) tries 1, 2 or 3 columns and keeps the one that scales largest (`presQLayout`); Show answers puts each question's solution beside it. Put them last in the lesson file (after any Re-teach cards).
   Sheet button (lessons with Questions cards): an A4 practice sheet built from the lesson file, with no DRB: the title, the Fact atoms (their `.rule` boxes) and each Questions tier as a row of three questions;
-  with Show answers the questions go down the page with the worked solution beside each (about 2 pages). `build_pdfs.py` prints it as `pdf/<id>-sheet.pdf` and `-sheet-answers.pdf` (A4 portrait). A prototype on 12 ADV 2.08.
+  with Show answers the questions go down the page with the worked solution beside each (about 2 pages). A sheet that runs past one page grows its type and spacing (`--sc`, `--sp`) as far as the page count allows, so the pages are used and questions have room to breathe. `build_pdfs.py` prints it as `pdf/<id>-sheet.pdf` and `-sheet-answers.pdf` (A4 portrait). A prototype on 12 ADV 2.08.
   Elements with class `step` (the examples in a Category model) appear one per forward click in Present mode and all at once elsewhere.
 - Lesson PDFs: `pages.yml` runs `scripts/build_pdfs.py _site` after collecting the site (headless Chromium
   prints the rendered cards as vector PDFs on A4-landscape-shaped pages at natural size; rows never split unless

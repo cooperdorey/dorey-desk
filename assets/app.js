@@ -716,6 +716,17 @@ function presApply(){
   const base = P.sub ? P.reList.length : P.rows.length;
   $('pPos').textContent = (P.sub ? `${P.subName} ${P.si + 1} of ${P.reList.length}` : `${P.i + 1} / ${P.rows.length}`) + (P.n ? ` · step ${P.k}/${P.n}` : '');
 }
+// A Questions slide with many lines (parts, diagrams) tries 1, 2 or 3 columns and keeps the one that scales largest
+function presQLayout(sheet){
+  const qs = sheet.querySelector('.qs'), stage = $('presStage'); if (!qs) return;
+  let best = '', bz = 0;
+  ['', 'c2', 'c3'].forEach(c => {
+    qs.className = 'qs ' + c; sheet.style.zoom = 1;
+    const z = Math.min(stage.clientWidth / sheet.offsetWidth, stage.clientHeight / sheet.offsetHeight, 2.4);
+    if (z > bz * 1.04) { bz = z; best = c; }
+  });
+  qs.className = 'qs ' + best;
+}
 // scale the slide to fill the stage in its current state (answers hidden or shown)
 function presFit(){
   const stage = $('presStage'), sheet = stage.querySelector('.sheet'); if (!sheet) return;
@@ -731,6 +742,7 @@ function presDraw(full){
   cards.forEach(c=>l.append(c.cloneNode(true)));
   stage.replaceChildren(sheet); math(sheet); presMap();
   // size for what is showing now (answers hidden = bigger); Show answers / Hide answers refit it
+  if (P.sub && P.subName === 'Questions') presQLayout(sheet);
   presFit();
   // examples marked class="step" appear one at a time (e.g. the N P P P N of a Category model); going Back onto a card shows them all
   P.n = sheet.querySelectorAll('.step').length; P.k = P.n ? (full ? P.n : 1) : 0;
