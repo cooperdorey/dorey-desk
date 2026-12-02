@@ -685,6 +685,7 @@ let P = null;
 function presRows(cards){ return cards.map(c=>({cards:[c]})) }
 function presKind(label){
   if (/^warm-up/i.test(label)) return 'warm';
+  if (/^fact/i.test(label)) return 'fact';
   if (/^i do/i.test(label)) return 'ido';
   if (/^we do/i.test(label)) return 'wedo';
   if (/^title|^year /i.test(label)) return 'title';
