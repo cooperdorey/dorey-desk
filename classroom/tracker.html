@@ -122,6 +122,7 @@ td.n,th.n{text-align:right}
 .rgrid .rmk{width:60px;text-align:center;padding:4px 4px}
 .rgrid .rmk.over{border-color:var(--bad);color:var(--bad)}
 .rgrid .rp{display:block;font-size:11px;color:var(--muted);min-height:15px}
+.rgrid .rz{min-height:0}
 .rgrid .rdel{padding:0 6px;font-size:12px;margin-left:3px}
 .rgrid td.ravg{font-weight:700;min-width:62px}
 .rgrid .rrow th{font-weight:500;color:var(--muted);font-size:12px}
@@ -1137,7 +1138,7 @@ function drawResults(kind){
     head+=row('Course SD (marks)',items.map(it=>'<th><input type="text" inputmode="decimal" autocomplete="off" class="rnum" data-f="csd" data-item="'+esc(it.item)+'" value="'+esc(it.csd)+'" aria-label="Course standard deviation"></th>').join(''),'rrow');
   }
   const body=students.map(s=>'<tr><td class="st">'+esc(fullName(s))+'</td>'+items.map(it=>
-    '<td class="rc" data-id="'+esc(s.id)+'" data-item="'+esc(it.item)+'"><input type="text" inputmode="decimal" autocomplete="off" class="rmk" value="'+esc(getRes(kind,cls,it.item,s.id))+'" data-id="'+esc(s.id)+'" data-item="'+esc(it.item)+'" aria-label="'+esc(fullName(s))+' '+esc(it.name)+'"><span class="rp"></span></td>').join('')+
+    '<td class="rc" data-id="'+esc(s.id)+'" data-item="'+esc(it.item)+'"><input type="text" inputmode="decimal" autocomplete="off" class="rmk" value="'+esc(getRes(kind,cls,it.item,s.id))+'" data-id="'+esc(s.id)+'" data-item="'+esc(it.item)+'" aria-label="'+esc(fullName(s))+' '+esc(it.name)+'"><span class="rp"></span>'+(K.course?'<span class="rp rz"></span>':'')+'</td>').join('')+
     '<td class="ravg" data-id="'+esc(s.id)+'"></td></tr>').join('');
   const sumRow=(label,key,end)=>'<tr><th class="st">'+label+'</th>'+items.map(it=>'<td data-s="'+key+'" data-item="'+esc(it.item)+'"></td>').join('')+'<td data-s="'+key+'-all">'+(end||'')+'</td></tr>';
   let foot=sumRow('Class average (marks)','cm')+(K.course?sumRow('Class SD (marks)','csd'):'')+sumRow('Class average (%)','cp');
@@ -1164,6 +1165,13 @@ function calcResults(kind){
       if(p!=null)pctByStudent.get(s.id).push(p);
       if(td){
         td.querySelector('.rp').textContent=fmtP(p,0);
+        const zs=td.querySelector('.rz');
+        if(zs){
+          const km=numOrNull(it.cmean),ks=numOrNull(it.csd);
+          const z=(m!=null&&km!=null&&ks!=null&&ks>0)?(m-km)/ks:null;
+          zs.textContent=z==null?'':'z '+(z>0?'+':'')+(Math.round(z*100)/100).toFixed(2);
+          zs.title='Z-score relative to the course average and SD';
+        }
         td.style.background=pctBg(p);
         td.querySelector('.rmk').classList.toggle('over',m!=null&&okOut&&m>out);
       }
