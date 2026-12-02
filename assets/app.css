@@ -393,3 +393,5 @@ html[data-site]::before{content:"";position:fixed;top:0;left:0;right:0;height:6p
 #pres.ans .qs .q .qt .fig svg{width:260px}
 .a4s .a4-facts .fig svg{width:230px;max-width:100%;height:auto}
 .qs .fl{font-size:.8em;color:#555;margin-top:2px}
+.qs table.tb{border-collapse:collapse;font-size:.85em;margin:4px 0}
+.qs table.tb td{border:1px solid #888;padding:1px 6px;text-align:center}
