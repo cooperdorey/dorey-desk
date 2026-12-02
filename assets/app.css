@@ -383,3 +383,11 @@ html[data-site]::before{content:"";position:fixed;top:0;left:0;right:0;height:6p
 .a4s .a4-tier{break-inside:avoid;page-break-inside:avoid}
 .a4s .a4-tier h3{break-after:avoid;page-break-after:avoid}
 .a4s .qs .q{break-inside:avoid;page-break-inside:avoid}
+/* figures inside a question: below the text on the sheet, beside it in Present */
+.qs .figs{display:block}
+.qs .fig{margin:4px 0}
+.qs .fig svg{max-width:100%;height:auto;display:block}
+.a4s .qs .fig svg{width:min(100%,128px)}
+#pres .qs .q .qt .fig,#pres .qs .q .qt .figs{float:right;margin:0 0 0 24px}
+#pres .qs .fig svg{width:340px}
+#pres.ans .qs .q .qt .fig svg{width:260px}
