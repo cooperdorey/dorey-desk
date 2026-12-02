@@ -19,7 +19,7 @@ contains TEXT (for testing). Needs: pip install playwright, a Chromium
 (python -m playwright install chromium, or set CHROME_PATH) and a Palatino-style font
 (apt install fonts-urw-base35) so the cards match the site.
 """
-import argparse, functools, hashlib, http.server, json, os, shutil, socketserver, sys, threading
+import argparse, functools, hashlib, http.server, json, os, re, shutil, socketserver, sys, threading
 from playwright.sync_api import sync_playwright
 
 ap = argparse.ArgumentParser()
@@ -155,6 +155,9 @@ MATH_FIX = """()=>document.querySelectorAll('#sheet msup').forEach(s=>{
                           const r=document.createElementNS('http://www.w3.org/1998/Math/MathML','mrow');
                           r.append(k[0],k[1]); s.replaceWith(r);
                         }})"""
+def count_pages(pdf_bytes):
+    return len(re.findall(rb'/Type\s*/Page[^s]', pdf_bytes))
+
 failed = []
 if build:
     with sync_playwright() as p:
@@ -199,7 +202,20 @@ if build:
                         page.evaluate("()=>document.fonts.ready")
                         page.evaluate(MATH_FIX)
                         page.evaluate(BUILD_SHEET, answers)
-                        place(lid, '-sheet' + sa, data=page.pdf(prefer_css_page_size=True, print_background=True))
+                        data = page.pdf(prefer_css_page_size=True, print_background=True)
+                        # A sheet that runs to two or more pages uses the whole of them: grow the type and the spacing
+                        # (questions get room to breathe) as far as the page count allows
+                        n = count_pages(data)
+                        if n > 1:
+                            lo, hi, best = 1.0, 1.6, data
+                            for _ in range(7):
+                                mid = (lo + hi) / 2
+                                page.evaluate("m => { const w = document.getElementById('printwrap'); w.style.setProperty('--sc', 1 + (m - 1) * 0.45); w.style.setProperty('--sp', m * m) }", mid)
+                                d = page.pdf(prefer_css_page_size=True, print_background=True)
+                                if count_pages(d) == n: lo, best = mid, d
+                                else: hi = mid
+                            data = best
+                        place(lid, '-sheet' + sa, data=data)
                         if answers: sfx = sfx + ['-sheet', '-sheet-answers']
                         page.evaluate("()=>document.getElementById('sheetBtn').click()")
                     if answers:

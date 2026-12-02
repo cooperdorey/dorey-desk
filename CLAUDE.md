@@ -36,7 +36,7 @@ We Do levels) live in the Lesson Creator project; this file covers the repo form
   `Questions Conceptual` and `Questions Revision` cards (a multi-part question uses `<div class="pt">(a) … <em class="mk">(2 marks)</em></div>` lines inside `.qt`) have no `for:`, so they appear on the A4 sheet only, after the numbered tiers.
   The slide is a wide card (1440px, large type, questions side by side); Show answers puts each question's solution beside it. Put them last in the lesson file (after any Re-teach cards).
   Sheet button (lessons with Questions cards): an A4 practice sheet built from the lesson file, with no DRB: the title, the Fact atoms (their `.rule` boxes) and each Questions tier as a row of three questions;
-  with Show answers the questions go down the page with the worked solution beside each (about 2 pages). `build_pdfs.py` prints it as `pdf/<id>-sheet.pdf` and `-sheet-answers.pdf` (A4 portrait). A prototype on 12 ADV 2.08.
+  with Show answers the questions go down the page with the worked solution beside each (about 2 pages). A sheet that runs past one page grows its type and spacing (`--sc`, `--sp`) as far as the page count allows, so the pages are used and questions have room to breathe. `build_pdfs.py` prints it as `pdf/<id>-sheet.pdf` and `-sheet-answers.pdf` (A4 portrait). A prototype on 12 ADV 2.08.
   Elements with class `step` (the examples in a Category model) appear one per forward click in Present mode and all at once elsewhere.
 - Lesson PDFs: `pages.yml` runs `scripts/build_pdfs.py _site` after collecting the site (headless Chromium
   prints the rendered cards as vector PDFs on A4-landscape-shaped pages at natural size; rows never split unless
