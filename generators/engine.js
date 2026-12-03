@@ -107,19 +107,20 @@ function gExp(R){const a=R.nz(-8,8),k=R.nz(-5,5);
   sol:[`$$\\int_0^1 ${f}\\,dx = \\left[${term(c,`e^{${kx}}`,true)}\\right]_0^1$$`,`$$= ${term(c,`\\left(${ek} - e^{0}\\right)`,true)}$$`,`$$= ${res}$$`],ans:`$${res}$`}}
 
 function gLog(R){
- if(R.next()<0.5){const k=R.int(1,9),a=R.nz(-6,6),b=R.nz(-9,9);const L=lin(a,b);const res=term(F(k,a),`\\ln\\left|${L}\\right|`,true)+' + C';
-  return{q:`Find $\\displaystyle\\int\\frac{${k}}{${L}}\\,dx$.`,
-   sol:[`Using $\\displaystyle\\int\\frac{1}{ax+b}\\,dx = \\frac{1}{a}\\ln|ax+b| + C$:`,`$$\\int\\frac{${k}}{${L}}\\,dx = ${res}$$`],ans:`$${res}$`}}
+ if(R.next()<0.5){const k=R.int(1,9),a=R.nz(-6,6),b=R.nz(-9,9);const L=lin(a,b),pos=a<0&&b<0,Lp=pos?lin(-a,-b):L,ln=X=>tD(F(k,a),`\\ln\\left|${X}\\right|`,true)+' + c',res=ln(Lp);
+  const sol=[`Using $\\displaystyle\\int\\dfrac{1}{ax+b}\\,dx = \\dfrac{1}{a}\\ln|ax+b| + c$:`,`$$\\int\\dfrac{${k}}{${L}}\\,dx = ${ln(L)}$$`];
+  if(pos)sol.push(`Since $\\left|${L}\\right| = \\left|${Lp}\\right|$:`,`$$= ${res}$$`);
+  return{q:`Find $\\displaystyle\\int\\dfrac{${k}}{${L}}\\,dx$.`,sol,ans:`$${res}$`}}
  const m=R.int(1,5),b=R.int(-6,6),c=R.nz(-9,9);const f=poly([[1,'x^{2}'],[b,'x'],[c,'']]),df=lin(2,b),num=lin(2*m,m*b);
- const res=term(m,`\\ln\\left|${f}\\right|`,true)+' + C';
- return{q:`Find $\\displaystyle\\int\\frac{${num}}{${f}}\\,dx$.`,
+ const res=term(m,`\\ln\\left|${f}\\right|`,true)+' + c';
+ return{q:`Find $\\displaystyle\\int\\dfrac{${num}}{${f}}\\,dx$.`,
   sol:[`The derivative of the denominator is $${df}$, so the numerator is ${m===1?'exactly the derivative':`$${m}$ times the derivative`}.`,
-   `Using $\\displaystyle\\int\\frac{f'(x)}{f(x)}\\,dx = \\ln|f(x)| + C$:`,`$$\\int\\frac{${num}}{${f}}\\,dx = ${res}$$`],ans:`$${res}$`}}
+   `Using $\\displaystyle\\int\\dfrac{f'(x)}{f(x)}\\,dx = \\ln|f(x)| + c$:`,`$$\\int\\dfrac{${num}}{${f}}\\,dx = ${res}$$`],ans:`$${res}$`}}
 
 function gTrig(R){const fn=R.pick(['sin','cos','sec']),a=R.nz(-6,6),k=R.int(1,6),arg=k===1?'x':`${k}x`;
- const f=term(a,fn==='sec'?`\\sec^2 ${arg}`:`\\${fn} ${arg}`,true);
- const rule={sin:`\\int\\sin ax\\,dx = -\\frac{1}{a}\\cos ax + C`,cos:`\\int\\cos ax\\,dx = \\frac{1}{a}\\sin ax + C`,sec:`\\int\\sec^2 ax\\,dx = \\frac{1}{a}\\tan ax + C`}[fn];
- const res=(fn==='sin'?term(F(-a,k),`\\cos ${arg}`,true):fn==='cos'?term(F(a,k),`\\sin ${arg}`,true):term(F(a,k),`\\tan ${arg}`,true))+' + C';
+ const f=term(a,fn==='sec'?`\\sec^{2}${arg}`:`\\${fn} ${arg}`,true);
+ const rule={sin:`\\int\\sin ax\\,dx = -\\dfrac{1}{a}\\cos ax + c`,cos:`\\int\\cos ax\\,dx = \\dfrac{1}{a}\\sin ax + c`,sec:`\\int\\sec^{2}ax\\,dx = \\dfrac{1}{a}\\tan ax + c`}[fn];
+ const res=(fn==='sin'?tD(F(-a,k),`\\cos ${arg}`,true):fn==='cos'?tD(F(a,k),`\\sin ${arg}`,true):tD(F(a,k),`\\tan ${arg}`,true))+' + c';
  return{q:`Find $\\displaystyle\\int ${f}\\,dx$.`,sol:[`Using $\\displaystyle ${rule}$:`,`$$\\int ${f}\\,dx = ${res}$$`],ans:`$${res}$`}}
 
 function gArea(R){const k=R.pick([1,-1,2,-2,3]),p=R.int(-4,3),q=p+R.int(1,5);const cs=[k*p*q,-k*(p+q),k];
@@ -1327,6 +1328,283 @@ function gIcInitExp(R){const k=R.pick([-5,-4,-3,-2,2,3,4,5]),m=R.pick([-9,-8,-7,
   chk:{f:t=>m*Math.exp(k*t)+c,df:t=>A*Math.exp(k*t),x0:0,y0:P0}}}
 
 
+// ================= YEAR 12: INTEGRAL CALCULUS (week 9 banks: lessons 2.06 to 2.09) =================
+// Helpers shared with hsc-bank.js (the HSC entries call these with options for the paper's structure).
+const piD=f=>piTex(f).replace(/\\frac/g,'\\dfrac');                       // a multiple of pi, display size
+const limT=f=>{f=Fr.of(f);return f.isZero()?'0':piTex(f)};               // a multiple of pi as a limit of integration
+const angT9=f=>{f=Fr.of(f);return f.isZero()?' 0':f.n<0?wrap(piD(f)):' '+piD(f)};   // \sin + angT9(r) gives \sin 0, \sin \dfrac{\pi}{2}, \sin\left(-\dfrac{\pi}{6}\right)
+const wrapNeg=s=>s.startsWith('-')?wrap(s):s;
+const decT=f=>{f=Fr.of(f);let d=f.d;while(d%2===0)d/=2;while(d%5===0)d/=5;return d===1?String(Number(f.val().toFixed(6))):dT(f)};
+// exact numbers r + s*sqrt(m)
+function exactVal(fn,r){r=Fr.of(r);const th=Math.PI*r.val(),v=fn==='sin'?Math.sin(th):fn==='cos'?Math.cos(th):Math.tan(th);
+ for(const [c,m] of [[F(0),1],[F(1,2),1],[F(1,2),2],[F(1,2),3],[F(1),1],[F(1,3),3],[F(1),3]])for(const s of [1,-1])
+  if(Math.abs(s*c.val()*Math.sqrt(m)-v)<1e-9)return m===1?{r:c.mul(s),s:F(0),m:1}:{r:F(0),s:c.mul(s),m};
+ throw Error('no exact value for '+fn+' '+r.tex())}
+const exMul=(E,c)=>({r:E.r.mul(c),s:E.s.mul(c),m:E.m});
+function exAdd(A,B){if(!A.s.isZero()&&!B.s.isZero()&&A.m!==B.m)return null;const m=A.s.isZero()?B.m:A.m;return{r:A.r.add(B.r),s:A.s.add(B.s),m}}
+const exVal=E=>E.r.val()+E.s.val()*Math.sqrt(E.m);
+function exTex(E){const a=E.r,b=E.s;if(b.isZero())return dT(a);const s=`\\sqrt{${E.m}}`,co=q=>Math.abs(q)===1?'':Math.abs(q);
+ const D=lcm(a.d,b.d),P=a.n*D/a.d,Q=b.n*D/b.d;let neg=false,num;
+ if(P===0){num=co(Q)+s;neg=Q<0}
+ else if(P<0&&Q<0){num=`${-P} + ${co(Q)}${s}`;neg=true}
+ else if(P<0)num=`${co(Q)}${s} - ${-P}`;
+ else num=`${P}${Q<0?' - ':' + '}${co(Q)}${s}`;
+ if(D===1)return neg?(P===0?'-'+num:`-(${num})`):num;
+ return(neg?'-':'')+`\\dfrac{${num}}{${D}}`}
+
+// 2.06: f'/f with the numerator off by a constant. o.hsc: the 2020 Q17 shape (indefinite, kx over c + ax^2).
+function logfpQ(R,o={}){let n,a,c,k,K,def,p,q,ord,D;
+ for(let t=0;;t++){
+  n=o.hsc?2:R.pick([2,2,3]);a=o.hsc?R.pick([1,1,2,3]):R.pick([1,1,2,3]);k=R.int(1,9);
+  def=o.hsc?false:R.next()<0.34;
+  c=o.hsc?R.int(2,9):def?(R.next()<0.25?-R.int(1,9):R.int(1,9)):R.nz(-9,9);
+  K=F(k,n*a);if(K.isInt()&&(o.hsc||R.next()<0.85)&&t<200)continue;                      // mostly a constant to fix
+  ord=c>0&&(o.hsc||R.next()<0.35);
+  D=x=>a*x**n+c;
+  if(def){p=R.pick([0,0,1]);q=p+R.int(1,2);if(D(p)<=0||D(q)>90)continue}
+  if(k===1&&a===1&&((n===2&&(c===4||c===1))||(n===3&&c===5)))continue;           // HSC 2020 Q17, 2.06 I Do and We Do 3
+  if(n===2&&a===1&&k===2&&c===1)continue;
+  if(gcd(gcd(a,Math.abs(c)),k)>1)continue;                                       // no common factor top and bottom
+  break}
+ const xn=`${coefTex(a)}${xp(n)}`,den=ord?`${c} + ${xn}`:poly([[a,xp(n)],[c,'']]),num=`${k===1?'':k}${xp(n-1)}`,fp=`${n*a}${xp(n-1)}`,pos=n===2&&c>0;
+ const L=pos?`\\ln(${den})`:`\\ln\\left|${den}\\right|`,res=tD(K,L,true),integ=`\\dfrac{${num}}{${den}}`;
+ const sol=[`$f(x)=${den}$, so $f'(x)=${fp}$.`];
+ if(!def){
+  if(K.n===1&&K.d===1)sol.push(`The numerator is $f'(x)$.`,`$\\int${integ}\\,dx=${res} + c$`);
+  else sol.push(`$\\int${integ}\\,dx=${dT(K)}\\int\\dfrac{${fp}}{${den}}\\,dx$`,`$=${res} + c$`);
+  if(pos)sol.push(`The modulus is not needed because $${den}\\gt 0$.`);
+  return{q:`Find $\\displaystyle\\int${integ}\\,dx$.`,sol,ans:`$${res} + c$`,
+   chk:{f:x=>K.val()*Math.log(Math.abs(D(x))),df:x=>k*x**(n-1)/D(x)}}}
+ const Dp=D(p),Dq=D(q),ratio=F(Dq,Dp),rT=ratio.isInt()?' '+ratio.n:dT(ratio),out=tD(K,`\\ln${rT}`,true);
+ sol.push(K.n===1&&K.d===1?`The numerator is $f'(x)$.`:`$\\int_{${p}}^{${q}}${integ}\\,dx=${dT(K)}\\int_{${p}}^{${q}}\\dfrac{${fp}}{${den}}\\,dx$`,
+  `$${K.n===1&&K.d===1?`\\int_{${p}}^{${q}}${integ}\\,dx`:''}=\\left[${res}\\right]_{${p}}^{${q}}$`,
+  `$=${tD(K,`\\ln ${Dq}`,true)}${tD(K.neg(),`\\ln ${Dp}`,false)}$`,`$=${out}$`);
+ return{q:`Evaluate $\\displaystyle\\int_{${p}}^{${q}}${integ}\\,dx$, leaving your answer in exact form.`,sol,ans:`$${out}$`,
+  chk:{g:x=>k*x**(n-1)/D(x),lo:p,hi:q,val:K.val()*Math.log(Dq/Dp)}}}
+function gIcLogFp(R){return logfpQ(R)}
+
+// 2.07: definite integrals of k sin, k cos, k sec^2 at exact-value angles. o.hsc: lower limit 0, k = 1, no shift.
+const TD_XS=[[0,1],[1,6],[1,4],[1,3],[1,2],[2,3],[3,4],[1,1],[3,2],[2,1]].map(([n,d])=>F(n,d));
+function trigdefQ(R,o={}){
+ for(let t=0;t<2000;t++){
+  const fn=R.pick(['sin','cos','sec']),a=R.pick([F(1),F(2),F(3),F(1,2)]),k=o.hsc?1:R.pick([1,1,2,3,4,6]);
+  const shift=!o.hsc&&fn!=='sec'&&a.n===1&&a.d===1&&R.next()<0.3?R.pick([F(-1,6),F(1,6),F(-1,4),F(1,3)]):F(0);
+  const inner=x=>a.mul(x).add(shift),okA=th=>[1,2,3,4,6].includes(th.d)&&(fn!=='sec'||Math.abs(th.val())<=1/3+1e-9);
+  const xs=TD_XS.filter(x=>okA(inner(x)));if(xs.length<2)continue;
+  const lo=o.hsc?F(0):R.pick(xs),hi=R.pick(xs);if(!okA(inner(lo))||hi.val()<=lo.val())continue;
+  if(fn==='sec'&&a.n===1&&a.d===1&&k===1&&lo.isZero()&&hi.n===1&&hi.d===4)continue;                   // HSC 2020 Q13
+  if(fn==='sin'&&a.n===1&&a.d===2&&k===1&&lo.isZero()&&hi.n===1&&hi.d===1)continue;                   // 2.07 We Do 2
+  const G={sin:'cos',cos:'sin',sec:'tan'}[fn],C=F(fn==='sin'?-k:k).div(a);
+  const vq=exMul(exactVal(G,inner(hi)),C),vp=exMul(exactVal(G,inner(lo)),C),val=exAdd(vq,exMul(vp,-1));
+  if(!val)continue;const v=exVal(val);if(Math.abs(v)<1e-9||Math.abs(v-1)<1e-9||val.r.d>12||val.s.d>12)continue;
+  const arg=!shift.isZero()?`\\left(x${shift.n<0?' - ':' + '}${piD(shift.abs())}\\right)`:a.d===2?'\\dfrac{x}{2}':lin(a.n,0);
+  const fpart=(f,g)=>`\\${f}${g.startsWith('\\')?'':' '}${g}`,integ=`${coefTex(k)}${fpart(fn==='sec'?'sec^{2}':fn,arg)}`;
+  const prim=tD(C,fpart(G,arg),true),L=limT(lo),H=limT(hi),at=x=>tD(C,`\\${G}${angT9(inner(x))}`,true);
+  const sol=[`$\\int_{${L}}^{${H}}${integ}\\,dx=\\left[${prim}\\right]_{${L}}^{${H}}$`,`$=${at(hi)} - ${wrapNeg(at(lo))}$`];
+  const l3=vp.r.isZero()&&vp.s.isZero()?exTex(vq):`${exTex(vq)} - ${wrapNeg(exTex(vp))}`,out=exTex(val);
+  sol.push(`$=${l3}$`);if(l3!==out)sol.push(`$=${out}$`);
+  const f=x=>{const th=a.val()*x+shift.val()*Math.PI;return k*(fn==='sin'?Math.sin(th):fn==='cos'?Math.cos(th):1/Math.cos(th)**2)};
+  return{q:`Evaluate $\\displaystyle\\int_{${L}}^{${H}}${integ}\\,dx$.`,sol,ans:`$${out}$`,
+   chk:{g:f,lo:lo.val()*Math.PI,hi:hi.val()*Math.PI,val:v}}}
+ throw Error('trigdefQ: no question')}
+function gIcTrigDef(R){return trigdefQ(R)}
+
+// 2.07: rate of change dx/dt = A sin kt (or A cos kt) with a value at t = 0. o.swing: the 2023 Q26(a) shape (released from rest).
+const RATE_K=[[F(2),0],[F(3),0],[F(4),0],[F(1,2),0],[F(1,2),1],[F(1,3),1],[F(1,4),1],[F(3,4),1],[F(5,4),1],[F(1),1],[F(2),1],[F(1,6),1]];
+const RATE_R=[F(2),F(3),F(4),F(5),F(1,2),F(3,2),F(5,2),F(6,5),F(4,5),F(2,5),F(3,5),F(8,5)];
+const RATE_CTX=[
+ {v:'h',s:'The depth of water at a jetty is $h$ metres, $t$ hours after midnight.'},
+ {v:'x',s:'A sensor tracks a pendulum. Let $x(t)$ be the horizontal distance, in metres, from the sensor to the bob at $t$ seconds.'},
+ {v:'y',s:'A buoy rises and falls with the waves. Its height above the sea floor is $y$ metres at $t$ seconds.'}];
+function ktTex(kc,pi){if(!pi)return kc.isInt()?`${kc.n}t`:`\\dfrac{${kc.n===1?'':kc.n}t}{${kc.d}}`;
+ return kc.isInt()?`${kc.n===1?'':kc.n}\\pi t`:`\\dfrac{${kc.n===1?'':kc.n}\\pi t}{${kc.d}}`}
+function trigrateQ(R,o={}){let kc,pi,r,s,cosF,C,A;
+ for(let t=0;;t++){[kc,pi]=R.pick(RATE_K);r=R.pick(RATE_R);s=o.swing?-1:R.pick([1,-1]);cosF=!o.swing&&R.next()<0.3;
+  A=r.mul(kc).mul(s);const Ad=A.abs().d;if(Ad>6||(!pi&&Ad!==1&&decT(A).includes('frac')))continue;
+  C=R.int(6,15);
+  if(o.swing&&kc.n===5&&kc.d===4&&pi&&r.n===6&&r.d===5&&C===10)continue;            // HSC 2023 Q26(a) and 2.07 We Do 4
+  break}
+ const ctx=o.swing?null:R.pick(RATE_CTX),v=o.swing?'x':ctx.v,kt=ktTex(kc,pi);
+ let At;if(pi){const c=A.abs(),sg=A.n<0?'-':'';At=c.n===1&&c.d===1?sg+'\\pi':decT(c).includes('frac')?`${sg}\\dfrac{${c.n}\\pi}{${c.d}}`:`${sg}${decT(c)}\\pi`}else At=decT(A);
+ const invK=pi?`\\dfrac{${kc.d}}{${kc.n===1?'':kc.n}\\pi}`:kc.isInt()?`\\dfrac{1}{${kc.n}}`:kc.n===1?String(kc.d):`\\dfrac{${kc.d}}{${kc.n}}`;
+ const kv=kc.val()*(pi?Math.PI:1),Av=A.val()*(pi?Math.PI:1),sr=r.mul(s);
+ const v0=cosF?F(C):F(C).sub(sr),v0T=decT(v0),fn=cosF?'cos':'sin';
+ const stem=o.swing?`A camera films the motion of a swing in a park. Let $x(t)$ be the horizontal distance, in metres, from the camera to the seat of the swing at $t$ seconds. The seat is released from rest at a horizontal distance of $${v0T}$ m from the camera. The rate of change of $x$ can be modelled by the equation $\\dfrac{dx}{dt}=${At}\\sin ${kt}$. Find an expression for $x(t)$.`
+  :`${ctx.s} The rate of change of $${v}$ is modelled by $\\dfrac{d${v}}{dt}=${At}\\${fn} ${kt}$. When $t=0$, $${v}=${v0T}$. Find an expression for $${v}(t)$.`;
+ const pc=cosF?sr:sr.neg(),pf=cosF?'sin':'cos',ans=`${v}(t)=${C}${tD(pc,`\\${pf} ${kt}`,false)}`;
+ const sol=[`$${v}(t)=\\int ${At}\\${fn} ${kt}\\,dt$`,
+  `$=${At}\\times ${cosF?wrapNeg(invK):wrap('-'+invK)}\\${pf} ${kt} + c$`,`$=${tD(pc,`\\${pf} ${kt}`,true)} + c$`,
+  cosF?`When $t=0$: $${tD(pc,'\\sin 0',true)} + c=${v0T}$, so $c=${C}$.`:`When $t=0$: $${dT(pc)} + c=${v0T}$, so $c=${C}$.`,`$${ans}$`];
+ return{q:stem,sol,ans:`$${ans}$`,
+  chk:{f:t=>C+pc.val()*(cosF?Math.sin(kv*t):Math.cos(kv*t)),df:t=>Av*(cosF?Math.cos(kv*t):Math.sin(kv*t)),x0:0,y0:v0.val()}}}
+function gIcTrigRate(R){return trigrateQ(R)}
+
+// 2.08: differentiate, then integrate (indefinite).
+// (ax^2 + b)^n, then the integral of m x (ax^2 + b)^(n-1). o.hsc: the 2022 Q18 shape (y = ..., m = 1, "Hence, or otherwise").
+function hencePowQ(R,o={}){let a,b,n,m;
+ do{a=R.pick([1,1,2,3]);b=R.nz(-9,9);n=R.int(3,5);m=o.hsc?1:R.pick([1,1,2,3,4,5,6])}while((a===1&&b===1&&n===4)||m===2*a*n||gcd(a,b)>1);
+ const g=poly([[a,'x^{2}'],[b,'']]),Fx=`(${g})^{${n}}`,lo=`(${g})^{${n-1}}`,K=F(m,2*a*n),integ=`${coefTex(m)}x${lo}`,res=tD(K,Fx,true),d=`${2*a*n}x${lo}`;
+ const sol=[`Chain rule: $\\dfrac{d}{dx}${Fx}=${n}${lo}\\times ${2*a}x$`,`$=${d}$`,
+  `The integrand is $${dT(K)}$ times this derivative.`,`$\\int ${integ}\\,dx=${res} + c$`];
+ const q=o.hsc?`Differentiate $y=${Fx}$. Hence, or otherwise, find $\\displaystyle\\int ${integ}\\,dx$.`:`Differentiate $${Fx}$. Hence find $\\displaystyle\\int ${integ}\\,dx$.`;
+ const gv=x=>a*x*x+b;
+ return{q,sol,ans:`$${d}$; $\\;${res} + c$`,
+  chk:{f:x=>K.val()*gv(x)**n,df:x=>m*x*gv(x)**(n-1),eq:[[(gv(0.7+1e-6)**n-gv(0.7-1e-6)**n)/2e-6,2*a*n*0.7*gv(0.7)**(n-1)]]}}}
+function henceQ(R){const v=R.pick(['pow','xekx','tan','xcos','xsin','xexp']);
+ if(v==='pow')return hencePowQ(R);
+ const nd=(f,x)=>(f(x+1e-6)-f(x-1e-6))/2e-6;
+ if(v==='xekx'){let k,m;do{k=R.pick([1,2,3,-1,-2]);m=R.pick([1,1,2,3,4])}while(k===2&&m===1);
+  const E=ex(lin(k,0)),d=`(${poly([[1,''],[k,'x']])})${E}`,integ=m===1?d:`(${poly([[m,''],[m*k,'x']])})${E}`,res=`${coefTex(m)}x${E}`;
+  return{q:`Differentiate $x${E}$. Hence find $\\displaystyle\\int ${integ}\\,dx$.`,
+   sol:[`Product rule: $u=x$, $u'=1$; $\\;v=${E}$, $v'=${coefTex(k)}${E}$.`,`$\\dfrac{d}{dx}(x${E})=${E}${term(k,'x'+E,false)}=${d}$`,
+    m===1?`The integrand is the derivative.`:`The integrand is $${m}$ times this derivative.`,`$\\int ${integ}\\,dx=${res} + c$`],
+   ans:`$${d}$; $\\;${res} + c$`,chk:{f:x=>m*x*Math.exp(k*x),df:x=>m*(1+k*x)*Math.exp(k*x),eq:[[nd(x=>x*Math.exp(k*x),0.7),(1+0.7*k)*Math.exp(0.7*k)]]}}}
+ if(v==='tan'){const k=R.pick([2,3]),m=R.pick([1,1,2,k,4,6].filter(x=>x>0)),kx=`${k}x`,K=F(m,k),res=`${tD(K,`\\tan ${kx}`,true)} - ${coefTex(m)}x`;
+  return{q:`Differentiate $\\tan ${kx} - ${kx}$. Use $1+\\tan^{2}x=\\sec^{2}x$ to simplify. Hence find $\\displaystyle\\int ${coefTex(m)}\\tan^{2}${kx}\\,dx$.`,
+   sol:[`$\\dfrac{d}{dx}(\\tan ${kx} - ${kx})=${k}\\sec^{2}${kx} - ${k}$`,`$=${k}(\\sec^{2}${kx} - 1)$`,`Use $\\sec^{2}${kx} - 1=\\tan^{2}${kx}$.`,`$=${k}\\tan^{2}${kx}$`,
+    `The integrand is $${dT(K)}$ times this derivative.`,`$\\int ${coefTex(m)}\\tan^{2}${kx}\\,dx=${tD(K,`(\\tan ${kx} - ${kx})`,true)} + c$`,`$=${res} + c$`],
+   ans:`$${k}\\tan^{2}${kx}$; $\\;${res} + c$`,chk:{f:x=>K.val()*Math.tan(k*x)-m*x,df:x=>m*Math.tan(k*x)**2,eq:[[nd(x=>Math.tan(k*x)-k*x,0.3),k*Math.tan(0.3*k)**2]]}}}
+ if(v==='xcos'){const k=R.pick([2,3]),kx=`${k}x`,res=`${tD(F(1,k),`x\\sin ${kx}`,true)}${tD(F(1,k*k),`\\cos ${kx}`,false)}`;
+  return{q:`Differentiate $x\\sin ${kx}$. Hence find $\\displaystyle\\int x\\cos ${kx}\\,dx$.`,
+   sol:[`$\\dfrac{d}{dx}(x\\sin ${kx})=\\sin ${kx} + ${k}x\\cos ${kx}$`,`Integrate both sides.`,
+    `$x\\sin ${kx}=\\int\\sin ${kx}\\,dx + ${k}\\int x\\cos ${kx}\\,dx$`,`$${k}\\int x\\cos ${kx}\\,dx=x\\sin ${kx}${tD(F(1,k),`\\cos ${kx}`,false)}$`,
+    `$\\int x\\cos ${kx}\\,dx=${res} + c$`],
+   ans:`$\\sin ${kx} + ${k}x\\cos ${kx}$; $\\;${res} + c$`,chk:{f:x=>x*Math.sin(k*x)/k+Math.cos(k*x)/(k*k),df:x=>x*Math.cos(k*x),eq:[[nd(x=>x*Math.sin(k*x),0.7),Math.sin(0.7*k)+0.7*k*Math.cos(0.7*k)]]}}}
+ if(v==='xsin'){const k=R.pick([1,2,3]),kx=lin(k,0),kc=coefTex(k),res=`${tD(F(1,k*k),`\\sin ${kx}`,true)}${tD(F(-1,k),`x\\cos ${kx}`,false)}`;
+  const sol=[`$\\dfrac{d}{dx}(x\\cos ${kx})=\\cos ${kx} - ${kc}x\\sin ${kx}$`,`Integrate both sides.`,
+   `$x\\cos ${kx}=\\int\\cos ${kx}\\,dx - ${kc}\\int x\\sin ${kx}\\,dx$`];
+  if(k===1)sol.push(`$\\int x\\sin x\\,dx=\\int\\cos x\\,dx - x\\cos x$`,`$=${res} + c$`);
+  else sol.push(`$${k}\\int x\\sin ${kx}\\,dx=${tD(F(1,k),`\\sin ${kx}`,true)} - x\\cos ${kx}$`,`$\\int x\\sin ${kx}\\,dx=${res} + c$`);
+  return{q:`Differentiate $x\\cos ${kx}$. Hence find $\\displaystyle\\int x\\sin ${kx}\\,dx$.`,sol,
+   ans:`$\\cos ${kx} - ${kc}x\\sin ${kx}$; $\\;${res} + c$`,chk:{f:x=>Math.sin(k*x)/(k*k)-x*Math.cos(k*x)/k,df:x=>x*Math.sin(k*x),eq:[[nd(x=>x*Math.cos(k*x),0.7),Math.cos(0.7*k)-0.7*k*Math.sin(0.7*k)]]}}}
+ const k=R.pick([2,3,-1,-2]),E=ex(lin(k,0)),res=`${tD(F(1,k),'x'+E,true)}${tD(F(-1,k*k),E,false)}`,dF=`(${poly([[1,''],[k,'x']])})${E}`;
+ return{q:`Differentiate $x${E}$. Hence find $\\displaystyle\\int x${E}\\,dx$.`,
+  sol:[`$\\dfrac{d}{dx}(x${E})=${E}${term(k,'x'+E,false)}=${dF}$`,`Integrate both sides.`,
+   `$x${E}=\\int ${E}\\,dx${k<0?' - ':' + '}${coefTex(Math.abs(k))}\\int x${E}\\,dx$`,`$${coefTex(k)}\\int x${E}\\,dx=x${E}${tD(F(-1,k),E,false)}$`,
+   `$\\int x${E}\\,dx=${res} + c$`],
+  ans:`$${dF}$; $\\;${res} + c$`,chk:{f:x=>x*Math.exp(k*x)/k-Math.exp(k*x)/(k*k),df:x=>x*Math.exp(k*x),eq:[[nd(x=>x*Math.exp(k*x),0.7),(1+0.7*k)*Math.exp(0.7*k)]]}}}
+function gIcHence(R){return henceQ(R)}
+// e^{kx}(ax + b), then the integral of (px + q)e^{kx}: the 2020 Q18 shape.
+function henceProdQ(R){let k,a,b,A1,B1,g;
+ do{k=R.pick([2,3,-2]);a=R.pick([2,3,4,6]);b=R.nz(-7,7);A1=k*a;B1=k*b+a;g=gcd(A1,B1)*Math.sign(A1)}while(B1===0||Math.abs(g)<2||gcd(a,b)>1||(k===2&&a===2&&b===1));
+ const p=A1/g,q=B1/g,E=ex(lin(k,0)),inner=lin(a,b),pq=lin(p,q),res=tD(F(1,g),`${E}(${inner})`,true);
+ return{q:`Differentiate $${E}(${inner})$. Hence, find $\\displaystyle\\int(${pq})${E}\\,dx$.`,
+  sol:[`Product rule: $u=${E}$, $u'=${coefTex(k)}${E}$; $\\;v=${inner}$, $v'=${a}$.`,
+   `$\\dfrac{d}{dx}\\left[${E}(${inner})\\right]=${coefTex(k)}${E}(${inner}) + ${coefTex(a)}${E}$`,`$=${E}(${lin(A1,B1)})=${g}(${pq})${E}$`,
+   `So $(${pq})${E}$ is $${dT(F(1,g))}$ times this derivative.`,`$\\int(${pq})${E}\\,dx=${res} + c$`],
+  ans:`$${g}(${pq})${E}$; $\\;${res} + c$`,
+  chk:{f:x=>Math.exp(k*x)*(a*x+b)/g,df:x=>(p*x+q)*Math.exp(k*x)}}}
+
+// 2.08: show a derivative, then evaluate a definite integral. o.hsc: the 2025 Q25(a)(b) shape (0 to a large multiple of pi).
+const BIG_N=[2019,2021,2026,2027,2028,2029,2030,2031];
+function hencedefQ(R,o={}){const v=o.hsc?R.pick(['sin','sin','sin','cos']):R.pick(['sin','sin','cos','exp','nexp','tan']);
+ let q,sol,out,outV,f,Ff,lo=0,hi,Ht;
+ if(v==='sin'||v==='cos'){let k,th;const S=v==='sin';
+  for(;;){k=o.hsc?R.pick([1,1,2]):R.pick([1,1,2,3]);
+   if(o.hsc||(k===1&&R.next()<0.4)){const N=R.pick(BIG_N);th=F(k*N);if(!S&&th.n%2===0)continue;Ht=`${N}\\pi`;hi=N*Math.PI}
+   else{th=S?F(R.pick([1,2,3])):R.pick([F(1,2),F(3,2),F(1),F(3),F(5,2)]);const b=th.div(k);if(![1,2,3,4,6].includes(b.d))continue;Ht=limT(b);hi=b.val()*Math.PI}
+   if(S&&k===1&&th.n===2025)continue;break}
+  const kx=lin(k,0),kc=coefTex(k),k2=coefTex(k*k),fT=`${k2}x\\${v} ${kx}`,FT=S?`\\sin ${kx} - ${kx}\\cos ${kx}`:`\\cos ${kx} + ${kx}\\sin ${kx}`;
+  const half=th.d===2,sv=half?((th.n-1)/2%2===0?1:-1):0,cv=half?0:(th.n%2===0?1:-1),thT=piD(th),A=angT9(th);
+  q=`Show that $\\dfrac{d}{dx}(${FT})=${fT}$. ${o.hsc?'Hence, find the value of':'Hence evaluate'} $\\displaystyle\\int_{0}^{${Ht}}${fT}\\,dx$.`;
+  if(S){out=piD(th.mul(-cv));outV=-cv*th.val()*Math.PI;
+   sol=[`Product rule on $${kx}\\cos ${kx}$: $u=${kx}$, $u'=${k}$; $\\;v=\\cos ${kx}$, $v'=${coefTex(-k)}\\sin ${kx}$.`,
+    `$\\dfrac{d}{dx}(${FT})=${kc}\\cos ${kx} - (${kc}\\cos ${kx} - ${k2}x\\sin ${kx})$`,`$=${fT}$`,
+    `$\\int_{0}^{${Ht}}${fT}\\,dx=\\left[${FT}\\right]_{0}^{${Ht}}$`,
+    `$=${wrap(`\\sin${A} - ${thT}\\cos${A}`)} - (\\sin 0 - 0)$`,`$=0 - ${thT}\\times(${cv})$`,`$=${out}$`];
+   f=x=>k*k*x*Math.sin(k*x);Ff=x=>Math.sin(k*x)-k*x*Math.cos(k*x)}
+  else{out=half?(sv>0?`${thT} - 1`:`-${thT} - 1`):'-2';outV=half?sv*th.val()*Math.PI-1:-2;
+   sol=[`Product rule on $${kx}\\sin ${kx}$: $u=${kx}$, $u'=${k}$; $\\;v=\\sin ${kx}$, $v'=${kc}\\cos ${kx}$.`,
+    `$\\dfrac{d}{dx}(${FT})=-${kc}\\sin ${kx} + ${kc}\\sin ${kx} + ${k2}x\\cos ${kx}$`,`$=${fT}$`,
+    `$\\int_{0}^{${Ht}}${fT}\\,dx=\\left[${FT}\\right]_{0}^{${Ht}}$`,
+    `$=${wrap(`\\cos${A} + ${thT}\\sin${A}`)} - (\\cos 0 + 0)$`,`$=${wrap(`${cv} + ${thT}\\times ${wrapNeg(String(sv))}`)} - 1$`,`$=${out}$`];
+   f=x=>k*k*x*Math.cos(k*x);Ff=x=>Math.cos(k*x)+k*x*Math.sin(k*x)}}
+ else if(v==='exp'){const b=R.pick([2,3]);hi=b;Ht=String(b);out=`${coefTex(b-1)}e^{${b}} + 1`;outV=(b-1)*Math.exp(b)+1;
+  q=`Show that $\\dfrac{d}{dx}(xe^{x} - e^{x})=xe^{x}$. Hence evaluate $\\displaystyle\\int_{0}^{${b}}xe^{x}\\,dx$.`;
+  sol=[`Product rule: $\\dfrac{d}{dx}(xe^{x})=e^{x} + xe^{x}$.`,`$\\dfrac{d}{dx}(xe^{x} - e^{x})=e^{x} + xe^{x} - e^{x}$`,`$=xe^{x}$`,
+   `$\\int_{0}^{${b}}xe^{x}\\,dx=\\left[xe^{x} - e^{x}\\right]_{0}^{${b}}$`,`$=(${b}e^{${b}} - e^{${b}}) - (0 - e^{0})$`,`$=${out}$`];
+  f=x=>x*Math.exp(x);Ff=x=>x*Math.exp(x)-Math.exp(x)}
+ else if(v==='nexp'){const b=R.pick([1,2,3]);hi=b;Ht=String(b);const E=ex(String(-b));out=`1 - ${b+1}${E}`;outV=1-(b+1)*Math.exp(-b);
+  q=`Show that $\\dfrac{d}{dx}\\left[-(x + 1)e^{-x}\\right]=xe^{-x}$. Hence evaluate $\\displaystyle\\int_{0}^{${b}}xe^{-x}\\,dx$.`;
+  sol=[`Product rule: $u=-(x + 1)$, $u'=-1$; $\\;v=e^{-x}$, $v'=-e^{-x}$.`,`$\\dfrac{d}{dx}\\left[-(x + 1)e^{-x}\\right]=-e^{-x} + (x + 1)e^{-x}$`,`$=xe^{-x}$`,
+   `$\\int_{0}^{${b}}xe^{-x}\\,dx=\\left[-(x + 1)e^{-x}\\right]_{0}^{${b}}$`,`$=-${b+1}${E} - (-e^{0})$`,`$=${out}$`];
+  f=x=>x*Math.exp(-x);Ff=x=>-(x+1)*Math.exp(-x)}
+ else{const th=R.pick([F(1,4),F(1,3),F(1,6)]),tv=exactVal('tan',th);hi=th.val()*Math.PI;Ht=limT(th);out=`${exTex(tv)} - ${piD(th)}`;outV=exVal(tv)-th.val()*Math.PI;
+  q=`Show that $\\dfrac{d}{dx}(\\tan x - x)=\\tan^{2}x$. Hence evaluate $\\displaystyle\\int_{0}^{${Ht}}\\tan^{2}x\\,dx$.`;
+  sol=[`$\\dfrac{d}{dx}(\\tan x - x)=\\sec^{2}x - 1$`,`Use $1 + \\tan^{2}x=\\sec^{2}x$.`,`$=\\tan^{2}x$`,
+   `$\\int_{0}^{${Ht}}\\tan^{2}x\\,dx=\\left[\\tan x - x\\right]_{0}^{${Ht}}$`,`$=\\left(\\tan ${piD(th)} - ${piD(th)}\\right) - (\\tan 0 - 0)$`,`$=${out}$`];
+  f=x=>Math.tan(x)**2;Ff=x=>Math.tan(x)-x}
+ return{q,sol,ans:`$${out}$`,chk:{f:Ff,df:f,eq:[[outV,Ff(hi)-Ff(lo)]]}}}
+function gIcHenceDef(R){return hencedefQ(R)}
+
+// 2.09: f'(x)e^{f(x)}, often with a constant to fix. About one in three definite from 0 to 1.
+function fefQ(R){const def=R.next()<0.34;
+ if(R.next()<0.25){let p;do{p=R.nz(-6,6)}while(def&&p===-1);
+  const E=poly([[1,'x^{2}'],[p,'x']]),integ=`(${lin(2,p)})e^{${E}}`;
+  if(!def)return{q:`Find $\\displaystyle\\int${integ}\\,dx$.`,sol:[`$f(x)=${E}$, so $f'(x)=${lin(2,p)}$.`,`The integrand is $f'(x)e^{f(x)}$.`,`$\\int${integ}\\,dx=e^{${E}} + c$`],
+   ans:`$e^{${E}} + c$`,chk:{f:x=>Math.exp(x*x+p*x),df:x=>(2*x+p)*Math.exp(x*x+p*x)}};
+  const out=`${eP(1+p)} - 1`;
+  return{q:`Evaluate $\\displaystyle\\int_{0}^{1}${integ}\\,dx$, leaving your answer in exact form.`,
+   sol:[`$f(x)=${E}$, so $f'(x)=${lin(2,p)}$.`,`The integrand is $f'(x)e^{f(x)}$.`,`$\\int_{0}^{1}${integ}\\,dx=\\left[e^{${E}}\\right]_{0}^{1}$`,`$=e^{${1+p}} - e^{0}$`,`$=${out}$`],
+   ans:`$${out}$`,chk:{g:x=>(2*x+p)*Math.exp(x*x+p*x),lo:0,hi:1,val:Math.exp(1+p)-1}}}
+ let n,a,b,k,K;
+ for(let t=0;;t++){n=R.pick([2,3]);a=R.pick([1,-1,2,-2,3]);b=R.pick([0,0,R.nz(-4,4)]);k=R.pick([1,2,3,4,5,6,8,9,-1,-2]);K=F(k,n*a);
+  if(k===1&&a===1&&b===0)continue;if(K.isInt()&&Math.abs(K.n)===1&&R.next()<0.7&&t<100)continue;if(def&&a+b===0)continue;break}
+ const E=poly([[a,xp(n)],[b,'']]),xm=xp(n-1),integ=`${coefTex(k)}${xm}e^{${E}}`,fp=`${n*a}${xm}`,fpi=n*a<0?`(${fp})`:fp,one=K.n===1&&K.d===1,prim=tD(K,`e^{${E}}`,true);
+ const head=[`$f(x)=${E}$, so $f'(x)=${fp}$.`];
+ if(!def)return{q:`Find $\\displaystyle\\int ${integ}\\,dx$.`,
+  sol:[...head,...(one?[`The integrand is $f'(x)e^{f(x)}$.`,`$\\int ${integ}\\,dx=${prim} + c$`]:[`$\\int ${integ}\\,dx=${dT(K)}\\int ${fpi}e^{${E}}\\,dx$`,`$=${prim} + c$`])],
+  ans:`$${prim} + c$`,chk:{f:x=>K.val()*Math.exp(a*x**n+b),df:x=>k*x**(n-1)*Math.exp(a*x**n+b)}};
+ const E1=eP(a+b),E0=eP(b),flip=K.n<0,Kp=K.abs(),br=flip?`${E0} - ${E1}`:`${E1} - ${E0}`,out=Kp.n===1&&Kp.d===1?br:tD(Kp,`(${br})`,true);
+ return{q:`Evaluate $\\displaystyle\\int_{0}^{1}${integ}\\,dx$, leaving your answer in exact form.`,
+  sol:[...head,one?`The integrand is $f'(x)e^{f(x)}$.`:`$\\int_{0}^{1}${integ}\\,dx=${dT(K)}\\int_{0}^{1}${fpi}e^{${E}}\\,dx$`,
+   `$${one?`\\int_{0}^{1}${integ}\\,dx`:''}=\\left[${prim}\\right]_{0}^{1}$`,`$=${tD(K,`e^{${a+b}}`,true)}${tD(K.neg(),`e^{${b}}`,false)}$`,`$=${out}$`],
+  ans:`$${out}$`,chk:{g:x=>k*x**(n-1)*Math.exp(a*x**n+b),lo:0,hi:1,val:K.val()*(Math.exp(a+b)-Math.exp(b))}}}
+function gIcFef(R){return fefQ(R)}
+
+// 2.09: rewrite, then integrate.
+function gIcSplit(R){const v=R.pick(['divx','dive','sqx','sqe']);
+ if(v==='divx'){let a,b,c;do{a=R.int(1,6);b=R.nz(-9,9);c=R.nz(-9,9)}while(a===1&&b===3&&c===1);
+  const num=poly([[a,'x^{2}'],[b,'x'],[c,'']]),rw=`${coefTex(a)}x${term(b,'',false)}${c<0?' - ':' + '}\\dfrac{${Math.abs(c)}}{x}`,res=`${tD(F(a,2),'x^{2}',true)}${tD(b,'x',false)}${tD(c,'\\ln|x|',false)}`;
+  return{q:`Find $\\displaystyle\\int\\dfrac{${num}}{x}\\,dx$.`,sol:[`Divide each term by $x$.`,`$\\int\\left(${rw}\\right)dx=${res} + c$`],ans:`$${res} + c$`,
+   chk:{f:x=>a*x*x/2+b*x+c*Math.log(Math.abs(x)),df:x=>(a*x*x+b*x+c)/x}}}
+ if(v==='dive'){let p,m,k;do{p=R.pick([2,3]);m=R.pick([1,1,2,3,4,6]);k=R.nz(-9,9)}while(p===2&&m===1&&k===1);
+  const e1=p-1===1?'e^{x}':`e^{${p-1}x}`,num=`${coefTex(m)}e^{${p}x}${term(k,'',false)}`,rw=`${coefTex(m)}${e1}${term(k,'e^{-x}',false)}`,res=`${tD(F(m,p-1),e1,true)}${tD(-k,'e^{-x}',false)}`;
+  return{q:`Find $\\displaystyle\\int\\dfrac{${num}}{e^{x}}\\,dx$.`,sol:[`Divide each term by $e^{x}$.`,`$\\dfrac{${num}}{e^{x}}=${rw}$`,`$\\int(${rw})dx=${res} + c$`],ans:`$${res} + c$`,
+   chk:{f:x=>m/(p-1)*Math.exp((p-1)*x)-k*Math.exp(-x),df:x=>(m*Math.exp(p*x)+k)/Math.exp(x)}}}
+ if(v==='sqx'){const a=R.int(2,6),s=R.pick([1,-1]),sg=s>0?' + ':' - ';
+  const exp=`x^{4}${sg}${2*a}x^{2} + ${a*a}`,rw=`x^{2}${sg}${2*a} + ${a*a}x^{-2}`,res=`\\dfrac{x^{3}}{3}${sg}${2*a}x - \\dfrac{${a*a}}{x}`;
+  return{q:`Find $\\displaystyle\\int\\dfrac{(x^{2}${sg}${a})^{2}}{x^{2}}\\,dx$.`,
+   sol:[`Expand, then divide each term by $x^{2}$.`,`$\\dfrac{(x^{2}${sg}${a})^{2}}{x^{2}}=\\dfrac{${exp}}{x^{2}}=${rw}$`,`$\\int(${rw})dx=${res} + c$`],ans:`$${res} + c$`,
+   chk:{f:x=>x**3/3+2*s*a*x-a*a/x,df:x=>(x*x+s*a)**2/(x*x)}}}
+ const p=R.pick([1,1,2]),k=R.int(2,6),s=R.pick([1,-1]),sg=s>0?' + ':' - ',E=p===1?'e^{x}':'e^{2x}',E2=p===1?'e^{2x}':'e^{4x}';
+ const rw=`${E2}${sg}${2*k}${E} + ${k*k}`,res=`${tD(F(1,2*p),E2,true)}${tD(F(2*s*k,p),E,false)} + ${k*k}x`;
+ return{q:`Find $\\displaystyle\\int(${E}${sg}${k})^{2}\\,dx$.`,sol:[`Expand the square first.`,`$(${E}${sg}${k})^{2}=${rw}$`,`$\\int(${rw})dx=${res} + c$`],ans:`$${res} + c$`,
+  chk:{f:x=>Math.exp(2*p*x)/(2*p)+2*s*k/p*Math.exp(p*x)+k*k*x,df:x=>(Math.exp(p*x)+s*k)**2}}}
+
+// 2.09: dy/dx is a sum of two different forms; the curve passes through (0, y0).
+function gIcMixInit(R){
+ const make=t=>{
+  if(t==='A'){const a=R.pick([1,2,3]),P=R.pick([F(1),F(2),F(3),F(4),F(-1),F(-2),F(3,2),F(5,2)]),k=P.mul(2*a).n,den=poly([[a,'x^{2}'],[1,'']]);
+   return{neg:k<0,body:`\\dfrac{${Math.abs(k)}x}{${den}}`,P,v:`\\ln(${den})`,at0:F(0),why:'a multiple of $\\dfrac{f\'(x)}{f(x)}$',df:x=>k*x/(a*x*x+1),pf:x=>P.val()*Math.log(a*x*x+1)}}
+  if(t==='B'){const a=R.pick([2,3,4,5]),k=R.nz(-9,9),P=F(k,a);
+   return{neg:k<0,body:`\\dfrac{${Math.abs(k)}}{${a}x + 1}`,P,v:`\\ln\\left|${a}x + 1\\right|`,at0:F(0),why:'$\\dfrac{k}{ax+b}$',df:x=>k/(a*x+1),pf:x=>P.val()*Math.log(Math.abs(a*x+1))}}
+  if(t==='C'){const p=R.pick([2,3,4,-1,-2,-3]),P=R.pick([F(1),F(2),F(3),F(-1),F(-2),F(1,2),F(3,2),F(-1,2)]),m=P.mul(p);if(!m.isInt())return null;const E=ex(lin(p,0));
+   return{neg:m.n<0,body:`${Math.abs(m.n)===1?'':Math.abs(m.n)}${E}`,P,v:E,at0:P,why:'$e^{ax+b}$',df:x=>m.n*Math.exp(p*x),pf:x=>P.val()*Math.exp(p*x)}}
+  const p=R.pick([2,3,4]),P=R.pick([F(1),F(2),F(3),F(-1),F(-2),F(1,2),F(3,2)]),m=P.mul(p);if(!m.isInt())return null;const px=lin(p,0);
+  if(t==='D')return{neg:m.n<0,body:`${Math.abs(m.n)===1?'':Math.abs(m.n)}\\sin ${px}`,P:P.neg(),v:`\\cos ${px}`,at0:P.neg(),why:'$\\sin(ax+b)$',df:x=>m.n*Math.sin(p*x),pf:x=>-P.val()*Math.cos(p*x)};
+  return{neg:m.n<0,body:`${Math.abs(m.n)===1?'':Math.abs(m.n)}\\cos ${px}`,P,v:`\\sin ${px}`,at0:F(0),why:'$\\cos(ax+b)$',df:x=>m.n*Math.cos(p*x),pf:x=>P.val()*Math.sin(p*x)}};
+ let T,y0,c,kinds;
+ for(;;){kinds=R.sample(['A','B','C','D','E'],2);if(!kinds.some(k=>k==='C'||k==='D'))continue;T=kinds.map(make);if(T.some(x=>!x))continue;
+  y0=R.nz(-5,9);c=F(y0).sub(T[0].at0.add(T[1].at0));if(c.isZero())continue;
+  if(T.some(x=>x.body==='\\dfrac{6x}{x^{2} + 1}')&&T.some(x=>x.body==='e^{-2x}'&&!x.neg)&&y0===2)continue;break}
+ const rhs=T.map((x,i)=>(i?(x.neg?' - ':' + '):(x.neg?'-':''))+x.body).join(''),prim=T.map((x,i)=>tD(x.P,x.v,i===0)).join('');
+ const fx=R.next()<0.3,Y=fx?'f(x)':'y',ans=`${Y}=${prim}${tD(c,'',false)}`;
+ const q=fx?`Find $f(x)$, given that $f'(x)=${rhs}$ and $f(0)=${y0}$.`:`The gradient of a curve is $\\dfrac{dy}{dx}=${rhs}$. The curve passes through $(0,\\,${y0})$. Find its equation.`;
+ const sol=[`Choose a rule for each term.`,...T.map(x=>`$${x.neg?'-':''}${x.body}$ is ${x.why}: $${tD(x.P,x.v,true)}$`),`$${Y}=${prim} + c$`,
+  `${fx?'Use $f(0)='+y0+'$':'Substitute $(0,\\,'+y0+')$'}: $${y0}=${dT(T[0].at0)}${tD(T[1].at0,'',false)} + c$, so $c=${dT(c)}$.`,`$${ans}$`];
+ return{q,sol,ans:`$${ans}$`,chk:{f:x=>T[0].pf(x)+T[1].pf(x)+c.val(),df:x=>T[0].df(x)+T[1].df(x),x0:0,y0}}}
+
 // ================= TOPICS & LESSONS =================
 // Rename / reorder / regroup freely. Lesson ids are used in share links, so keep them stable once in use.
 const TOPICS=[
@@ -1372,7 +1650,15 @@ const TOPICS=[
   {id:'ic-revchain',name:'Reverse chain rule: f\'(x)[f(x)]ⁿ',gen:gIcRev,marks:2},
   {id:'ic-initial',name:'Finding f(x) from f\'(x)',gen:gIcInitial,marks:3},
   {id:'ic-varlimit',name:'Variable limit of integration',gen:gIcVarLimit,marks:3},
-  {id:'ic-initexp',name:'Rate of change with e to the kt',gen:gIcInitExp,marks:3}]},
+  {id:'ic-initexp',name:'Rate of change with e to the kt',gen:gIcInitExp,marks:3},
+  {id:'ic-logfp',name:'f\'/f with a constant to fix',gen:gIcLogFp,marks:2},
+  {id:'ic-trigdef',name:'Definite trig integrals',gen:gIcTrigDef,marks:2},
+  {id:'ic-trigrate',name:'Rate of change with sin or cos',gen:gIcTrigRate,marks:2},
+  {id:'ic-hence',name:'Differentiate, then integrate',gen:gIcHence,marks:3},
+  {id:'ic-hencedef',name:'Show a derivative, then evaluate',gen:gIcHenceDef,marks:4},
+  {id:'ic-fef',name:'Integrating f\'(x)e to the f(x)',gen:gIcFef,marks:2},
+  {id:'ic-split',name:'Rewrite, then integrate',gen:gIcSplit,marks:2},
+  {id:'ic-mixinit',name:'Mixed forms with an initial condition',gen:gIcMixInit,marks:3}]},
  {id:'11adv-functions',name:'Working with functions',course:'Year 11 Advanced',lessons:[
   {id:'wf-index',group:'Algebraic techniques',name:'Index laws',gen:gIndexLaws,marks:2},
   {id:'wf-fracidx',group:'Algebraic techniques',name:'Negative and fractional indices',gen:gFracIdx,marks:1},
@@ -1468,6 +1754,7 @@ const CODE_ORDER=[
  "dc-gradpt","dc-incline","dc-stat","dc-velocity","pr-sets","pr-add","pr-tree","pr-dice",
  "pr-cond","pr-indep","pr-rv","pr-data","pr-relfreq",
  "ic-ax","ic-geom","ic-oddeven","ic-limits","ic-revchain","ic-initial","ic-varlimit","ic-initexp",
+ "ic-logfp","ic-trigdef","ic-trigrate","ic-hence","ic-hencedef","ic-fef","ic-split","ic-mixinit",
 ];
 function encodeLessons(ids){const on=new Set(ids);let n=0n;CODE_ORDER.forEach((id,i)=>{if(on.has(id))n|=1n<<BigInt(i)});return n.toString(36)}
 function decodeLessons(s){let n=0n;for(const ch of String(s).toLowerCase()){const d=parseInt(ch,36);if(isNaN(d))return [];n=n*36n+BigInt(d)}return CODE_ORDER.filter((id,i)=>(n>>BigInt(i))&1n).filter(id=>LESSONS[id])}

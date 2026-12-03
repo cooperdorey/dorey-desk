@@ -201,3 +201,53 @@ hsc('2021-q31','dc-tangent','HSC 2021 Q31',4,
     `It passes through $(${p}, ${q})$: $${q} = ${lin(2*p,0).replace('x','a')} - a^{2}${term(c,'',false)}$, so $${quad} = 0$ and $${factored(1,a1,a2).replace(/x/g,'a')} = 0$.`,
     `$a = ${a1}$ gives $y = ${line(a1)}$; $\\;a = ${a2}$ gives $y = ${line(a2)}$.`],ans:`$y = ${line(a1)}$ and $y = ${line(a2)}$`,
    chk:{c,p,q,a1,a2,m1:2*a1,k1:c-a1*a1,m2:2*a2,k2:c-a2*a2}}});
+
+// ---------- Year 12 integral calculus ----------
+// The new-number versions call the lesson helpers in engine.js with the paper's structure.
+
+// 2020 Q17: f'/f with the numerator off by a constant
+hsc('2020-q17','ic-logfp','HSC 2020 Q17',2,
+ `Find $\\displaystyle\\int\\dfrac{x}{4+x^{2}}\\,dx$.`,
+ [`$f(x)=4 + x^{2}$, so $f'(x)=2x$.`,`$\\int\\dfrac{x}{4 + x^{2}}\\,dx=\\dfrac{1}{2}\\int\\dfrac{2x}{4 + x^{2}}\\,dx$`,`$=\\dfrac{1}{2}\\ln(4 + x^{2}) + c$`,
+  `The modulus is not needed because $4 + x^{2}\\gt 0$.`],
+ `$\\dfrac{1}{2}\\ln(4 + x^{2}) + c$`,
+ R=>logfpQ(R,{hsc:true}));
+
+// 2020 Q13: definite integral of sec^2 x
+hsc('2020-q13','ic-trigdef','HSC 2020 Q13',2,
+ `Evaluate $\\displaystyle\\int_{0}^{\\frac{\\pi}{4}}\\sec^{2}x\\,dx$.`,
+ [`$\\int_{0}^{\\frac{\\pi}{4}}\\sec^{2}x\\,dx=\\left[\\tan x\\right]_{0}^{\\frac{\\pi}{4}}$`,`$=\\tan\\dfrac{\\pi}{4} - \\tan 0$`,`$=1 - 0=1$`],
+ `$1$`,
+ R=>trigdefQ(R,{hsc:true}));
+
+// 2023 Q26(a): rate of change of the swing's distance (diagram omitted; the text gives the 11.2 m)
+hsc('2023-q26a','ic-trigrate','HSC 2023 Q26(a), diagram omitted',2,
+ `A camera films the motion of a swing in a park. Let $x(t)$ be the horizontal distance, in metres, from the camera to the seat of the swing at $t$ seconds. The seat is released from rest at a horizontal distance of $11.2$ m from the camera. The rate of change of $x$ can be modelled by the equation $\\dfrac{dx}{dt}=-1.5\\pi\\sin\\dfrac{5\\pi}{4}t$. Find an expression for $x(t)$.`,
+ [`$x(t)=\\int -1.5\\pi\\sin \\dfrac{5\\pi t}{4}\\,dt$`,`$=-1.5\\pi\\times \\left(-\\dfrac{4}{5\\pi}\\right)\\cos \\dfrac{5\\pi t}{4} + c$`,`$=\\dfrac{6}{5}\\cos \\dfrac{5\\pi t}{4} + c$`,
+  `When $t=0$: $\\dfrac{6}{5} + c=11.2$, so $c=10$.`,`$x(t)=10 + \\dfrac{6}{5}\\cos \\dfrac{5\\pi t}{4}$`],
+ `$x(t)=10 + \\dfrac{6}{5}\\cos \\dfrac{5\\pi t}{4}$`,
+ R=>trigrateQ(R,{swing:true}));
+
+// 2020 Q18(a)(b): differentiate e^{2x}(2x + 1), hence integrate (x + 1)e^{2x}
+hsc('2020-q18','ic-hence','HSC 2020 Q18(a)(b)',3,
+ `Differentiate $e^{2x}(2x + 1)$. Hence, find $\\displaystyle\\int(x + 1)e^{2x}\\,dx$.`,
+ [`Product rule: $u=e^{2x}$, $u'=2e^{2x}$; $\\;v=2x + 1$, $v'=2$.`,`$\\dfrac{d}{dx}\\left[e^{2x}(2x + 1)\\right]=2e^{2x}(2x + 1) + 2e^{2x}$`,`$=e^{2x}(4x + 4)=4(x + 1)e^{2x}$`,
+  `So $(x + 1)e^{2x}$ is $\\dfrac{1}{4}$ times this derivative.`,`$\\int(x + 1)e^{2x}\\,dx=\\dfrac{1}{4}e^{2x}(2x + 1) + c$`],
+ `$4(x + 1)e^{2x}$; $\\;\\dfrac{1}{4}e^{2x}(2x + 1) + c$`,
+ R=>henceProdQ(R));
+
+// 2022 Q18(a)(b): differentiate (x^2 + 1)^4, hence integrate x(x^2 + 1)^3
+hsc('2022-q18','ic-hence','HSC 2022 Q18(a)(b)',3,
+ `Differentiate $y=(x^{2} + 1)^{4}$. Hence, or otherwise, find $\\displaystyle\\int x(x^{2} + 1)^{3}\\,dx$.`,
+ [`Chain rule: $\\dfrac{dy}{dx}=4(x^{2} + 1)^{3}\\times 2x$`,`$=8x(x^{2} + 1)^{3}$`,`The integrand is $\\dfrac{1}{8}$ times this derivative.`,
+  `$\\int x(x^{2} + 1)^{3}\\,dx=\\dfrac{1}{8}(x^{2} + 1)^{4} + c$`],
+ `$8x(x^{2} + 1)^{3}$; $\\;\\dfrac{1}{8}(x^{2} + 1)^{4} + c$`,
+ R=>hencePowQ(R,{hsc:true}));
+
+// 2025 Q25(a)(b): show a derivative, hence a definite integral to 2025 pi
+hsc('2025-q25ab','ic-hencedef','HSC 2025 Q25(a)(b)',4,
+ `Show that $\\dfrac{d}{dx}(\\sin x - x\\cos x)=x\\sin x$. Hence, find the value of $\\displaystyle\\int_{0}^{2025\\pi}x\\sin x\\,dx$.`,
+ [`Product rule on $x\\cos x$: $u=x$, $u'=1$; $\\;v=\\cos x$, $v'=-\\sin x$.`,`$\\dfrac{d}{dx}(\\sin x - x\\cos x)=\\cos x - (\\cos x - x\\sin x)$`,`$=x\\sin x$`,
+  `$\\int_{0}^{2025\\pi}x\\sin x\\,dx=\\left[\\sin x - x\\cos x\\right]_{0}^{2025\\pi}$`,`$=(\\sin 2025\\pi - 2025\\pi\\cos 2025\\pi) - (\\sin 0 - 0)$`,`$=0 - 2025\\pi\\times(-1)$`,`$=2025\\pi$`],
+ `$2025\\pi$`,
+ R=>hencedefQ(R,{hsc:true}));
