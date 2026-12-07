@@ -151,7 +151,7 @@ const to12=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?m[1].padStart(2
 const bellText=(d,i)=>{const b=settings.bells[bellSet(d)][i]||['',''];return b[0]||b[1]?to12(b[0])+(b[1]?'–'+to12(b[1]):''):''};
 
 let sig='', settings=DEFAULT_SETTINGS();
-let days={}, bdays={}, tasks=[], dirtyTasks=false;
+let days={}, bdays={}, tasks=[], dirtyTasks=false, cats=[], catsInit=false, dirtyCats=false;
 const today=ymd(new Date());
 let cur=mondayOf(today);
 {const g=parse(today).getDay();if(g===6||g===0)cur=addDays(mondayOf(today),7)}
@@ -187,15 +187,21 @@ function dayRows(){
   Object.keys(bdays).sort().forEach(d=>Object.keys(bdays[d]).forEach(b=>{const x=bdays[d][b];rows.push({date:d,period:b,label:x.kind,lesson:x.text||''})}));
   return rows;
 }
-const TC=['id','title','due','priority','done','myday','notes','repeat','remind','sub'];
+const TC=['id','title','due','priority','done','myday','notes','repeat','remind','sub','category'];
+const CC=['name','colour'];
+function loadCats(text){const r=parseCSV(text);cats=r.rows.filter(x=>x.name).map(x=>({name:x.name,colour:/^#[0-9a-f]{6}$/i.test(x.colour)?x.colour:'#5E6672'}));catsInit=!!r.head.length}
+function seedCats(){if(catsInit||!DATA||!DATA.years)return;
+  DATA.years.forEach(y=>y.courses.forEach(c=>{if(!cats.some(k=>k.name===c.short))cats.push({name:c.short,colour:c.colour||'#5E6672'})}));
+  if(!cats.some(k=>k.name===EXTRA))cats.push({name:EXTRA,colour:'#8C7AA9'});catsInit=true;dirtyCats=true}
+const catColour=n=>{const k=cats.find(x=>x.name===n);return k?k.colour:''};
 const yes=v=>/^(y|yes|1|true)/i.test(v||'');
 const PRI=['low','normal','high'], REPEATS={'':'Does not repeat',daily:'Every day',weekdays:'Every weekday',weekly:'Every week',fortnightly:'Every fortnight',monthly:'Every month'};
 const isDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'');
 function loadTasks(text){tasks=parseCSV(text).rows.filter(r=>r.title).map((r,n)=>({id:r.id||('t'+n),title:r.title,due:isDate(r.due)?r.due:'',
   priority:PRI.includes(r.priority)?r.priority:(yes(r.important)?'high':'normal'),done:yes(r.done),myday:isDate(r.myday)?r.myday:'',notes:r.notes||'',
   repeat:REPEATS[r.repeat]&&r.repeat?r.repeat:'',remind:/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(r.remind||'')?r.remind:'',
-  sub:(r.sub||'').split('\n').filter(Boolean).map(l=>({d:l[0]==='1',t:l.slice(1)}))}))}
-const taskRows=()=>tasks.map(t=>({id:t.id,title:t.title,due:t.due,priority:t.priority==='normal'?'':t.priority,done:t.done?'yes':'',myday:t.myday,notes:t.notes,repeat:t.repeat,remind:t.remind,sub:t.sub.map(x=>(x.d?'1':'0')+x.t.replace(/\n/g,' ')).join('\n')}));
+  sub:(r.sub||'').split('\n').filter(Boolean).map(l=>({d:l[0]==='1',t:l.slice(1)})),category:r.category||''}))}
+const taskRows=()=>tasks.map(t=>({id:t.id,title:t.title,due:t.due,priority:t.priority==='normal'?'':t.priority,done:t.done?'yes':'',myday:t.myday,notes:t.notes,repeat:t.repeat,remind:t.remind,sub:t.sub.map(x=>(x.d?'1':'0')+x.t.replace(/\n/g,' ')).join('\n'),category:t.category||''}));
 function loadDays(text){
   days={};bdays={};
   parseCSV(text).rows.forEach(r=>{
@@ -253,9 +259,10 @@ const blobToDataUrl=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload
 async function saveNow(){
   if(!dir){downloadBlob('daybook.csv',new Blob([toCSV(DC,dayRows())],{type:'text/csv'}));
     if(tasks.length)downloadBlob('daybook-tasks.csv',new Blob([toCSV(TC,taskRows())],{type:'text/csv'}));
+    if(catsInit&&(cats.length||dirtyCats))downloadBlob('daybook-categories.csv',new Blob([toCSV(CC,cats)],{type:'text/csv'}));
     dirty=false;updateBar();setMsg('daybook.csv'+(tasks.length?' and daybook-tasks.csv':'')+' downloaded. Save them over the old ones in your folder.');return}
   saving=saving.then(async()=>{
-    try{await writeFile('daybook.csv',toCSV(DC,dayRows()));if(tasks.length||dirtyTasks)await writeFile('daybook-tasks.csv',toCSV(TC,taskRows()));
+    try{await writeFile('daybook.csv',toCSV(DC,dayRows()));if(tasks.length||dirtyTasks)await writeFile('daybook-tasks.csv',toCSV(TC,taskRows()));if(catsInit&&(cats.length||dirtyCats))await writeFile('daybook-categories.csv',toCSV(CC,cats));
       await writeFile('daybook-settings.csv',toCSV(['key','value'],Object.keys(settings.so).map(k=>({key:k,value:settings.so[k]})).concat(['mon','other'].flatMap(g=>settings.bells[g].map((b,i)=>({key:'bell-'+g+'-'+(i+1),value:b[0]||b[1]?b[0]+'-'+b[1]:''}))))
         .concat([{key:'cycle',value:settings.cycle},{key:'weekA',value:settings.weekA}])
         .concat(Object.keys(settings.tt).filter(k=>settings.tt[k].course).map(k=>({key:'tt-'+k,value:settings.tt[k].course+'|'+(settings.tt[k].label||'').replace(/\|/g,'')})))
@@ -280,6 +287,7 @@ $('openDir').onclick=async()=>{
     dir=d;handles={};
     const f=await readHandle('daybook.csv');loadDays(f?await f.text():'');
     const s=await readHandle('daybook-settings.csv');loadSettings(s?await s.text():'');defaultTerms();
+    const ck=await readHandle('daybook-categories.csv');catsInit=false;cats=[];if(ck)loadCats(await ck.text());dirtyCats=false;
     const tk=await readHandle('daybook-tasks.csv');loadTasks(tk?await tk.text():'');dirtyTasks=false;checkReminders();
     const g=await readHandle('signature.png');sig=g?await blobToDataUrl(g):'';
     dirty=false;updateBar();render();
@@ -292,6 +300,7 @@ $('fileIn').onchange=async ev=>{
   dir=null;handles={};let got=0;
   for(const f of files){
     if(/\.png$/i.test(f.name)||f.type==='image/png'){sig=await blobToDataUrl(f);got++}
+    else if(/categor/i.test(f.name)){loadCats(await f.text());got++}
     else if(/task/i.test(f.name)){loadTasks(await f.text());checkReminders();got++}
     else if(/setting/i.test(f.name)){loadSettings(await f.text());defaultTerms();got++}
     else{loadDays(await f.text());got++}
@@ -529,7 +538,8 @@ function checkReminders(){
 }
 setInterval(checkReminders,30000);
 function openTasks(){
-  let view='myday',showDone=false,open=null;
+  let view='myday',showDone=false,open=null,mode='list',catFilter='';
+  seedCats();
   const T=()=>today;
   const inMyDay=t=>t.myday===T();
   const dueLabel=t=>{const x=parse(t.due);return t.due===T()?'Today':t.due===addDays(T(),1)?'Tomorrow':DOW[x.getDay()]+' '+x.getDate()+' '+MON[x.getMonth()]};
@@ -537,16 +547,33 @@ function openTasks(){
   const views={myday:['My Day',t=>inMyDay(t)],high:['High priority',t=>t.priority==='high'],planned:['Planned',t=>!!t.due],all:['All tasks',()=>true]};
   const PL={high:['▲ High','#C2392B'],normal:['– Normal','#6B7480'],low:['▼ Low','#4C7FB0']};
   sheet((body,close)=>{
+    const drawCats=()=>{
+      const nameIn=el('input',{type:'text',placeholder:'New category',style:'flex:1;min-width:0'}),colIn=el('input',{type:'color',value:'#2F7D6B',style:'width:48px;height:42px;padding:2px;border-radius:10px;border:1px solid var(--line);background:var(--paper)'});
+      const add=()=>{const v=nameIn.value.trim();if(!v||cats.some(k=>k.name.toLowerCase()===v.toLowerCase()))return;cats.push({name:v,colour:colIn.value});catsInit=true;dirtyCats=true;taskChange();drawCats()};
+      nameIn.onkeydown=ev=>{if(ev.key==='Enter')add()};
+      const missing=[];(DATA.years||[]).forEach(y=>y.courses.forEach(c=>{if(!cats.some(k=>k.name===c.short))missing.push(c)}));
+      put(body,el('h2',{},'Categories'),
+        cats.length?el('div',{},...cats.map(k=>{const n=tasks.filter(t=>t.category===k.name).length;
+          return el('div',{style:'display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)'},
+            el('input',{type:'color',value:k.colour,title:'Colour',style:'width:34px;height:34px;padding:1px;border-radius:50%;border:1px solid var(--line);background:var(--paper);flex:none',onchange:ev=>{k.colour=ev.target.value;dirtyCats=true;taskChange()}}),
+            el('div',{style:'flex:1;min-width:0'},el('div',{style:'font-weight:600'},k.name),el('div',{class:'sub'},n+(n===1?' task':' tasks'))),
+            el('button',{type:'button',class:'btn',onclick:()=>{if(confirm('Delete the category "'+k.name+'"? Its tasks stay, with no category.')){cats.splice(cats.indexOf(k),1);tasks.forEach(t=>{if(t.category===k.name)t.category=''});if(catFilter===k.name)catFilter='';dirtyCats=true;taskChange();drawCats()}}},'Delete'))})):el('div',{class:'note'},'No categories yet.'),
+        el('div',{style:'display:flex;gap:8px;margin:14px 0 6px;align-items:center'},colIn,nameIn,el('button',{class:'btn solid',type:'button',onclick:add},'Add')),
+        missing.length?el('div',{style:'margin-top:8px'},el('button',{type:'button',class:'btn',onclick:()=>{missing.forEach(c=>cats.push({name:c.short,colour:c.colour||'#5E6672'}));catsInit=true;dirtyCats=true;taskChange();drawCats()}},'Add the other course categories ('+missing.length+')')):null,
+        el('div',{class:'tools'},el('button',{class:'btn solid',type:'button',onclick:()=>{mode='list';draw()}},'Back to tasks')));
+    };
     const draw=()=>{
-      const list=tasks.filter(views[view][1]);
+      if(mode==='cats')return drawCats();
+      const list=tasks.filter(views[view][1]).filter(t=>!catFilter||t.category===catFilter);
       const todo=sorted(list.filter(t=>!t.done)),done=list.filter(t=>t.done);
       if(view==='planned')todo.sort((p,q)=>p.due<q.due?-1:p.due>q.due?1:0);
       const row=t=>{
         const isOpen=open===t.id,late=t.due&&t.due<T()&&!t.done,sd=t.sub.filter(x=>x.d).length;
-        const meta=[inMyDay(t)&&view!=='myday'?'My Day':'',t.due?(late?'Overdue · ':'')+dueLabel(t):'',t.repeat?'↻ '+REPEATS[t.repeat]:'',t.remind?'⏰ '+t.remind.slice(11)+(t.remind.slice(0,10)===T()?'':' '+fmtDate(t.remind.slice(0,10)).slice(0,5)):'',t.sub.length?sd+'/'+t.sub.length+' steps':'',t.notes?'Notes':''].filter(Boolean).join(' · ');
+        const meta=[t.category,inMyDay(t)&&view!=='myday'?'My Day':'',t.due?(late?'Overdue · ':'')+dueLabel(t):'',t.repeat?'↻ '+REPEATS[t.repeat]:'',t.remind?'⏰ '+t.remind.slice(11)+(t.remind.slice(0,10)===T()?'':' '+fmtDate(t.remind.slice(0,10)).slice(0,5)):'',t.sub.length?sd+'/'+t.sub.length+' steps':'',t.notes?'Notes':''].filter(Boolean).join(' · ');
         return el('div',{style:'border-bottom:1px solid var(--line);padding:8px 0'},
           el('div',{style:'display:flex;align-items:center;gap:10px'},
             el('input',{type:'checkbox',checked:t.done,style:'width:20px;height:20px;flex:none',onchange:ev=>{completeTask(t,ev.target.checked);taskChange();draw()}}),
+            catColour(t.category)?el('span',{title:t.category,style:'width:12px;height:12px;border-radius:50%;flex:none;background:'+catColour(t.category)}):null,
             el('div',{style:'flex:1;min-width:0;cursor:pointer',onclick:()=>{open=isOpen?null:t.id;draw()}},
               el('div',{style:'font-weight:600'+(t.done?';text-decoration:line-through;opacity:.55':'')},t.title),
               meta?el('div',{class:'sub',style:late?'color:var(--warn)':''},meta):null),
@@ -557,6 +584,7 @@ function openTasks(){
             el('div',{style:'display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px'},
               el('label',{class:'f'},el('span',{class:'sub'},'Due date'),el('input',{type:'date',value:t.due,onchange:ev=>{t.due=ev.target.value;taskChange();draw()}})),
               el('label',{class:'f'},el('span',{class:'sub'},'Priority'),el('select',{onchange:ev=>{t.priority=ev.target.value;taskChange();draw()}},...PRI.slice().reverse().map(k=>el('option',{value:k,selected:t.priority===k},k[0].toUpperCase()+k.slice(1)))))),
+            el('label',{class:'f'},el('span',{class:'sub'},'Category'),el('select',{onchange:ev=>{t.category=ev.target.value;taskChange();draw()}},el('option',{value:''},'None'),...cats.map(k=>el('option',{value:k.name,selected:t.category===k.name},k.name)))),
             el('label',{class:'f'},el('span',{class:'sub'},'Repeat (the next one appears when you complete this)'),el('select',{onchange:ev=>{t.repeat=ev.target.value;taskChange();draw()}},...Object.keys(REPEATS).map(k=>el('option',{value:k,selected:t.repeat===k},REPEATS[k])))),
             el('label',{class:'f'},el('span',{class:'sub'},'Remind me (shows while the Day book is open)'),el('div',{style:'display:flex;gap:8px'},el('input',{type:'datetime-local',value:t.remind,onchange:ev=>{t.remind=ev.target.value;taskChange();draw()}}),t.remind?el('button',{type:'button',class:'btn',onclick:()=>{t.remind='';taskChange();draw()}},'Clear'):null)),
             el('label',{class:'chk',style:'margin-top:0'},el('input',{type:'checkbox',checked:inMyDay(t),onchange:ev=>{t.myday=ev.target.checked?T():'';taskChange();draw()}}),'Add to My Day'),
@@ -572,12 +600,13 @@ function openTasks(){
       const titleIn=el('input',{type:'text',placeholder:'Add a task',style:'flex:1;min-width:0'});
       const dueIn=el('input',{type:'date',title:'Due date (optional)',style:'width:150px'});
       const add=()=>{const v=titleIn.value.trim();if(!v)return;
-        tasks.push({id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),title:v,due:dueIn.value||(view==='planned'?T():''),priority:view==='high'?'high':'normal',done:false,myday:view==='myday'?T():'',notes:'',repeat:'',remind:'',sub:[]});
+        tasks.push({id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),title:v,due:dueIn.value||(view==='planned'?T():''),priority:view==='high'?'high':'normal',done:false,myday:view==='myday'?T():'',notes:'',repeat:'',remind:'',sub:[],category:catFilter});
         taskChange();draw()};
       titleIn.onkeydown=ev=>{if(ev.key==='Enter')add()};
       put(body,el('h2',{},'Tasks'),
         el('div',{class:'chips',style:'margin:8px 0'},...Object.keys(views).map(k=>{const n=tasks.filter(t=>!t.done&&views[k][1](t)).length;
           return el('button',{type:'button',class:'chip'+(view===k?' sel':''),style:'--cc:#DDE3E8;--ci:#1D232B',onclick:()=>{view=k;open=null;draw()}},views[k][0]+(n?' '+n:''))})),
+        el('div',{style:'display:flex;gap:8px;align-items:center;margin:6px 0'},el('select',{style:'flex:1',onchange:ev=>{catFilter=ev.target.value;draw()}},el('option',{value:''},'All categories'),...cats.map(k=>el('option',{value:k.name,selected:catFilter===k.name},k.name))),el('button',{type:'button',class:'btn',onclick:()=>{mode='cats';draw()}},'Categories')),
         el('div',{style:'display:flex;gap:8px;margin:10px 0 6px;flex-wrap:wrap'},titleIn,dueIn,el('button',{class:'btn solid',type:'button',onclick:add},'Add')),
         todo.length?el('div',{},...todo.map(row)):el('div',{class:'note'},view==='myday'?'Nothing planned for today.':'No tasks here.'),
         done.length?el('div',{style:'margin-top:14px'},el('button',{type:'button',class:'btn',onclick:()=>{showDone=!showDone;draw()}},(showDone?'Hide':'Show')+' completed ('+done.length+')'),
