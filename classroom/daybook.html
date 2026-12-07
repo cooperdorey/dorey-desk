@@ -354,9 +354,10 @@ function render(){
   const mon=cur, fri=addDays(mon,4);
   const a=parse(mon),b=parse(fri);
   const t=termOf(mon)||termOf(fri),wk=settings.cycle===2&&settings.weekA?' · Week '+weekLetter(mon):'';
-  const where=termList().length?(t?' · Term '+t.n+' · Week '+weekInTerm(t.start<=mon?mon:fri)+wk:' · Holidays'):wk;
-  $('title').replaceChildren(document.createTextNode('Week of '+a.getDate()+' '+MON[a.getMonth()]),
-    el('small',{},a.getFullYear()+(a.getMonth()!==b.getMonth()?' · to '+b.getDate()+' '+MON[b.getMonth()]:'')+where+(mon===mondayOf(today)?' · This week':'')));
+  const tw=t?'Term '+t.n+' Week '+weekInTerm(t.start<=mon?mon:fri):(termList().length?'Holidays':'Week of '+a.getDate()+' '+MON[a.getMonth()]);
+  const wl=settings.cycle===2&&settings.weekA?' · Week '+weekLetter(mon):'';
+  $('title').replaceChildren(document.createTextNode(tw),
+    el('small',{},'Week of '+a.getDate()+' '+MON[a.getMonth()]+(a.getMonth()!==b.getMonth()?' to '+b.getDate()+' '+MON[b.getMonth()]:'')+' '+a.getFullYear()+wl+(mon===mondayOf(today)?' · This week':'')));
   const kids=[el('div')];
   for(let k=0;k<5;k++){const d=addDays(mon,k),o=offInfo(d);kids.push(el('div',{class:'dh'+(d===today?' today':'')},DOW[parse(d).getDay()],el('span',{},String(parse(d).getDate())),o?el('div',{class:'off'},o.label||'No school'):null))}
   for(let i=0;i<PERIODS;i++){
