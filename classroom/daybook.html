@@ -53,6 +53,16 @@ button,select,input,textarea{font:inherit;color:inherit}
 .cell .hint{font-size:12.5px;opacity:.7;font-style:italic;margin-top:2px}
 .cell.skip{border-style:solid;background:transparent}
 .dh .off{font-size:11px;font-weight:500;color:var(--warn);line-height:1.2;margin-top:2px}
+.seg{display:inline-flex;gap:0;margin-top:14px}.seg .btn{border-radius:0}.seg .btn:first-child{border-radius:999px 0 0 999px}.seg .btn:last-child{border-radius:0 999px 999px 0;border-left:0}
+.tgrid{display:grid;grid-template-columns:48px repeat(5,minmax(112px,1fr));gap:6px;min-width:660px}
+.tw{font-size:12px;color:var(--muted);padding-top:8px;line-height:1.2}.tw b{display:block;color:var(--ink);font-family:var(--card);font-size:15px}
+.td{background:var(--sheet);border:0;border-radius:12px;padding:6px;display:flex;flex-direction:column;gap:3px;cursor:pointer;text-align:left;box-shadow:0 3px 10px rgba(20,40,60,.07)}
+.td .dn{font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
+.td.now{outline:2px solid var(--brand);outline-offset:1px}
+.td.offd{background:transparent;box-shadow:none;border:1px dashed var(--line)}
+.td.out{visibility:hidden}
+.tc{height:18px;border-radius:5px;font-size:10.5px;line-height:18px;padding:0 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--cc);color:var(--ci)}
+.tc.e{background:color-mix(in srgb,var(--line) 45%,transparent)}
 .ttg{display:grid;grid-template-columns:34px repeat(5,minmax(0,1fr));gap:6px;align-items:center}
 .ttc{min-height:48px;border-radius:12px;border:1.5px dashed var(--line);background:transparent;color:var(--muted);padding:4px;font-size:12px;font-weight:600;white-space:pre-line;cursor:pointer}
 .ttc.on{border:0;background:var(--cc);color:var(--ci)}
@@ -106,6 +116,7 @@ canvas.pv{width:100%;border:1px solid var(--line);border-radius:10px;background:
   </div>
   <input type="file" id="fileIn" accept=".csv,text/csv,.png,image/png" multiple hidden>
   <div id="banner" class="banner" hidden></div>
+  <div class="seg" role="group" aria-label="View"><button class="btn solid" id="vWeek" type="button">Week</button><button class="btn" id="vTerm" type="button">Term</button></div>
   <div class="datebar">
     <button class="nav" id="prev" type="button" aria-label="Previous week">‹</button>
     <h1 id="title"></h1>
@@ -283,6 +294,7 @@ const termOf=d=>termList().find(t=>t.start<=d&&d<=t.end)||null;
 const inTerm=d=>!termList().length||!!termOf(d);
 const offInfo=d=>settings.off.find(o=>o.start&&o.start<=d&&d<=(o.end||o.start))||null;
 function weekInTerm(d){const t=termOf(d);return t?Math.floor((parse(mondayOf(d))-parse(mondayOf(t.start)))/604800000)+1:0}
+let view='week', termIdx=null, fallFrom=null;
 const hasEntry=e=>!!(e.course||e.title||e.notes||e.skip);
 // what a slot shows: the teacher's own entry, else the timetable when school is on
 function slotInfo(d,i){
@@ -294,8 +306,43 @@ function slotInfo(d,i){
   return null;
 }
 
+/* ---------- the term ---------- */
+function curTerm(){const tl=termList();if(!tl.length)return null;return tl.find(t=>t.start<=today&&today<=t.end)||tl.find(t=>t.start>today)||tl[tl.length-1]}
+function renderTerm(){
+  const tl=termList();let from,to,label,small,t=null;
+  if(tl.length){t=tl.find(x=>x.n===termIdx)||curTerm();termIdx=t.n;from=mondayOf(t.start);to=t.end;label='Term '+t.n}
+  else{from=fallFrom||mondayOf(today);to=addDays(from,69);label='Next 10 weeks'}
+  const weeks=Math.round((parse(mondayOf(to))-parse(from))/604800000)+1;
+  const sa=parse(t?t.start:from),ea=parse(to);
+  $('title').replaceChildren(document.createTextNode(label),el('small',{},sa.getDate()+' '+MON[sa.getMonth()]+' – '+ea.getDate()+' '+MON[ea.getMonth()]+' '+ea.getFullYear()+' · '+weeks+' weeks'));
+  const kids=[el('div')];
+  for(let k=0;k<5;k++)kids.push(el('div',{class:'dh'},DOW[k+1]));
+  for(let w=0,m=from;w<weeks;w++,m=addDays(m,7)){
+    kids.push(el('div',{class:'tw'},el('b',{},'W'+(w+1)),settings.cycle===2&&settings.weekA?'Wk '+weekLetter(m):''));
+    for(let k=0;k<5;k++){
+      const d=addDays(m,k),inRange=t?(d>=t.start&&d<=t.end):true,o=offInfo(d);
+      if(!inRange){kids.push(el('div',{class:'td out'}));continue}
+      const chips=[];
+      for(let i=0;i<PERIODS;i++){
+        const info=slotInfo(d,i),e=entry(d,i);
+        if(!info){chips.push(el('div',{class:'tc e'}));continue}
+        if(info.skip){chips.push(el('div',{class:'tc e'},'–'));continue}
+        const txt=e.code?e.code:(e.title||info.course||'');
+        chips.push(el('div',{class:'tc',style:colours(info.course)},(e.title||e.code)?txt:info.course));
+      }
+      kids.push(el('button',{type:'button',class:'td'+(d===today?' now':'')+(o?' offd':''),onclick:()=>{cur=m;view='week';render()}},
+        el('div',{class:'dn'},el('span',{},parse(d).getDate()+' '+MON[parse(d).getMonth()]),o?el('span',{style:'color:var(--warn)'},o.label||'Off'):null),...chips));
+    }
+  }
+  const g=$('grid');g.className='tgrid';g.replaceChildren(...kids);
+}
+
 /* ---------- the week ---------- */
 function render(){
+  $('vWeek').className='btn'+(view==='week'?' solid':'');$('vTerm').className='btn'+(view==='term'?' solid':'');
+  $('today').textContent=view==='term'?'This term':'This week';
+  if(view==='term')return renderTerm();
+  $('grid').className='grid';
   const mon=cur, fri=addDays(mon,4);
   const a=parse(mon),b=parse(fri);
   const t=termOf(mon)||termOf(fri),wk=settings.cycle===2&&settings.weekA?' · Week '+weekLetter(mon):'';
@@ -568,9 +615,12 @@ function openSignoff(){
 
 
 /* ---------- wiring ---------- */
-$('prev').onclick=()=>{cur=addDays(cur,-7);render()};
-$('next').onclick=()=>{cur=addDays(cur,7);render()};
-$('today').onclick=()=>{cur=mondayOf(today);{const g=parse(today).getDay();if(g===6||g===0)cur=addDays(cur,7)}render()};
+const stepTerm=n=>{const tl=termList();if(tl.length){const i=tl.findIndex(t=>t.n===termIdx);const j=Math.min(tl.length-1,Math.max(0,(i<0?0:i)+n));termIdx=tl[j].n}else fallFrom=addDays(fallFrom||mondayOf(today),70*n)};
+$('prev').onclick=()=>{if(view==='term')stepTerm(-1);else cur=addDays(cur,-7);render()};
+$('next').onclick=()=>{if(view==='term')stepTerm(1);else cur=addDays(cur,7);render()};
+$('today').onclick=()=>{if(view==='term'){termIdx=null;fallFrom=null}else{cur=mondayOf(today);{const g=parse(today).getDay();if(g===6||g===0)cur=addDays(cur,7)}}render()};
+$('vWeek').onclick=()=>{view='week';render()};
+$('vTerm').onclick=()=>{view='term';render()};
 $('soBtn').onclick=openSignoff;
 $('bellBtn').onclick=()=>sheet((body,close)=>{
   const group=(g,label)=>el('div',{},el('h3',{},label),...settings.bells[g].map((b,i)=>el('div',{style:'display:grid;grid-template-columns:60px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px'},
