@@ -360,7 +360,8 @@ dialog .row{margin-top:12px}
       <h2>Log an N-award warning</h2>
       <div class="row">
         <label class="f">Class<select id="nClass"></select></label>
-        <label class="f">Topic<select id="nTopic"></select></label>
+        <label class="f">Type<select id="nType"><option value="topic">Topic (coursework)</option><option value="task">Assessment task</option></select></label>
+        <label class="f"><span id="nTopicLab">Topic</span><select id="nTopic"></select></label>
         <label class="f">Date issued<input type="date" id="nDate"></label>
       </div>
       <div class="row" style="align-items:flex-start;flex-wrap:nowrap">
@@ -417,7 +418,7 @@ const CC=['id','last','first','class','course','left'];
 const TC=['class','date','lesson'];
 const AC=['date','period','class','id','reason','lesson','status','notes'];
 const BC=['id','lesson','done'];
-const NC=['id','date','number','topic','outcomes','detail','status','crt','ht','dp'];
+const NC=['id','date','number','topic','outcomes','detail','status','crt','ht','dp','kind'];
 const IC=['class','kind','item','name','outof','cmean','csd'];
 const RC=['class','kind','item','id','mark'];
 let NAWARD={classroomCodes:{},outcomes:{}};
@@ -723,6 +724,7 @@ function lessonTitle(cls,code){
 function nawLessonSet(id,cls){
   const cc=classCourse(cls),set=new Set();
   S.naw.filter(r=>r.id===id&&r.status!=='resolved').forEach(r=>{
+    if(r.kind==='task')return;
     const t=TOPICS.find(t=>t.label===r.topic&&t.course===cc)||TOPICS.find(t=>t.label===r.topic);
     if(t)t.lessons.forEach(l=>set.add(l.code));
   });
@@ -1263,10 +1265,15 @@ function drawNStudents(cls){
 }
 function contactKeys(n){return n>=3?['crt','ht','dp']:n===2?['crt','ht']:['crt']}
 function nawFor(id){return S.naw.filter(r=>r.id===id).sort((a,b)=>(+a.number||0)-(+b.number||0)||a.date.localeCompare(b.date))}
-function nTopicObj(){const v=$('nTopic').value;return v===''?null:TOPICS[+v]}
+const isTaskType=()=>$('nType').value==='task';
+function nTaskItems(){return itemsFor('task',$('nClass').value).map(it=>({item:it.item,label:it.name||('Task '+it.item)}))}
+function nTopicObj(){const v=$('nTopic').value;if(v==='')return null;if(isTaskType()){const t=nTaskItems().find(x=>x.item===v);return t?{label:t.label,kind:'task'}:null}return TOPICS[+v]}
+/* default wording for an assessment-task N-award (editable in the box each time) */
+function nTaskBlurb(name,cc){return 'Student must complete and submit the assessment task: '+name+'. Task notification and resources can be found on OneNote or Google Classroom (code: '+cc+').'}
 function nPrefill(){
   const cls=$('nClass').value,topic=nTopicObj();
   if(!topic){$('nOutcomes').value='';$('nDetail').value='';return}
+  if(topic.kind==='task'){const cc0=NAWARD.classroomCodes[cls]||NAWARD.classroomCodes[classCourse(cls)]||'xxxxx';$('nOutcomes').value='';$('nDetail').value=nTaskBlurb(topic.label,cc0);return}
   const key=topic.course+'|'+topic.num;
   $('nOutcomes').value=(NAWARD.outcomes[key]||[]).join('\n');
   const codes=topic.lessons.map(l=>l.code).join(', ');
@@ -1277,6 +1284,8 @@ function nBlurb(codes,cc){return 'Student must complete at least one question fr
 /* warnings saved with the old template wording (untouched by hand) are re-worded to the current blurb on load */
 const OLD_BLURB=/^Student to complete all lessons and the Dorey’s Resource Book \(DRB\) for .*: ([\w.]+(?:, [\w.]+)*)\. All lessons and the DRB can be found on OneNote or Google Classroom \(code: ([^)]*)\)\.$/;
 function fillNTopics(){
+  $('nTopicLab').textContent=isTaskType()?'Assessment task':'Topic';
+  if(isTaskType()){const its=nTaskItems();fillSelect($('nTopic'),its.map(x=>x.item),true,v=>its.find(x=>x.item===v).label);nPrefill();return}
   const cc=classCourse($('nClass').value);
   const idxs=TOPICS.map((t,i)=>i).filter(i=>!cc||TOPICS[i].course===cc);
   fillSelect($('nTopic'),idxs.map(String),true,v=>TOPICS[+v].label);
@@ -1291,12 +1300,13 @@ function drawNaw(){
   if(!students.length){box.innerHTML='<p class="empty">No warnings logged for this class yet.</p>';return}
   box.innerHTML='<table><thead><tr><th>Student</th><th>Warnings</th></tr></thead><tbody>'+
     students.map(s=>'<tr><td>'+esc(fullName(s))+'</td><td>'+
-      nawFor(s.id).map(r=>{const res=r.status==='resolved';return '<div style="margin:3px 0 7px"><span class="tag nt" data-id="'+esc(r.id)+'" data-num="'+esc(r.number)+'" data-date="'+esc(r.date)+'" title="'+esc((r.detail||'')+'\n\n'+(res?'Resolved':'Unresolved')+' — click to switch, right-click to delete')+'" style="cursor:pointer;color:#fff;border:0;background:'+(res?'#15803D':'#C0392B')+'">#'+esc(r.number||'?')+' '+esc(r.topic||'')+' · '+esc(showShort(r.date))+' · '+(res?'Resolved':'Unresolved')+'</span> '+
+      nawFor(s.id).map(r=>{const res=r.status==='resolved';return '<div style="margin:3px 0 7px"><span class="tag nt" data-id="'+esc(r.id)+'" data-num="'+esc(r.number)+'" data-date="'+esc(r.date)+'" title="'+esc((r.detail||'')+'\n\n'+(res?'Resolved':'Unresolved')+' — click to switch, right-click to delete')+'" style="cursor:pointer;color:#fff;border:0;background:'+(res?'#15803D':'#C0392B')+'">#'+esc(r.number||'?')+' '+(r.kind==='task'?'Task: ':'')+esc(r.topic||'')+' · '+esc(showShort(r.date))+' · '+(res?'Resolved':'Unresolved')+'</span> '+
         '<span class="note" style="margin:0 0 0 6px">Parent contacted:</span> '+contactKeys(+r.number).map(k=>'<label style="font-size:12px;margin-left:8px">'+k.toUpperCase()+' <input type="date" class="nd" data-f="'+k+'" data-id="'+esc(r.id)+'" data-num="'+esc(r.number)+'" data-date="'+esc(r.date)+'" value="'+esc(r[k]||'')+'" style="font-size:12px;padding:1px 3px"></label>').join('')+'</div>'}).join('')+
       '</td></tr>').join('')+'</tbody></table>';
 }
 $('nClass').onchange=()=>{fillNTopics();drawNaw()};
 $('nTopic').onchange=nPrefill;
+$('nType').onchange=()=>{$('nTopic').innerHTML='';fillNTopics()};
 $('nAll').onclick=()=>document.querySelectorAll('#nStudents .nchk').forEach(i=>i.checked=true);
 $('nNone').onclick=()=>document.querySelectorAll('#nStudents .nchk').forEach(i=>i.checked=false);
 $('nAdd').onclick=async()=>{
@@ -1304,11 +1314,11 @@ $('nAdd').onclick=async()=>{
   const date=$('nDate').value||todayISO(),topic=nTopicObj();
   if(!S.loaded){$('nMsg').textContent='Open your folder or files first.';return}
   if(!ids.length){$('nMsg').textContent='Choose at least one student.';return}
-  if(!topic){$('nMsg').textContent='Choose a topic.';return}
+  if(!topic){$('nMsg').textContent=isTaskType()?'Choose an assessment task (add tasks on the Assessments tab first).':'Choose a topic.';return}
   const outcomes=$('nOutcomes').value.trim(),detail=$('nDetail').value.trim();
   ids.forEach(id=>{
     const num=nawFor(id).reduce((m,r)=>Math.max(m,+r.number||0),0)+1;
-    S.naw.push({id,date,number:String(num),topic:topic.label,outcomes,detail,status:'unresolved',crt:'',ht:'',dp:''});
+    S.naw.push({id,date,number:String(num),topic:topic.label,outcomes,detail,status:'unresolved',crt:'',ht:'',dp:'',kind:topic.kind||''});
   });
   S.naw.sort((a,b)=>a.id.localeCompare(b.id)||(+a.number||0)-(+b.number||0));
   $('nMsg').textContent='Warning logged for '+ids.length+' student'+(ids.length>1?'s':'')+' ('+topic.label+').';
