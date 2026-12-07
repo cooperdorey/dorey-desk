@@ -48,17 +48,22 @@ button,select,input,textarea{font:inherit;color:inherit}
 .dh{font-weight:600;color:var(--muted);font-size:13px;padding:2px 4px;scroll-snap-align:start}
 .dh.today{color:var(--brand)}
 .dh span{font-family:var(--card);font-size:20px;color:var(--ink);margin-left:6px}
-.slot{display:flex;flex-direction:column;min-width:0}
+.slot{display:flex;flex-direction:column;min-width:0;position:relative}
 .slot>.cell{flex:1}
 .slot.dropok{outline:2px dashed var(--brand);outline-offset:2px;border-radius:14px}
-.secs{display:grid;grid-auto-rows:22px;gap:2px;margin-top:4px;position:relative}
-.sec{grid-column:1;border:1px dashed var(--line);border-radius:6px;font-size:10px;color:var(--muted);padding:0 5px;display:flex;align-items:center;background:color-mix(in srgb,var(--sheet) 60%,transparent)}
+.secs{position:absolute;left:6px;right:6px;bottom:6px;top:44px;display:grid;gap:2px}
+.secs.band{top:3px;bottom:3px;left:4px;right:4px}
+.cell.packed .nt,.cell.packed .hint,.cell.packed .tm,.cell.packed .plus{display:none}
+.cell.packed .lt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.cell.packed{overflow:hidden}
+.sec{grid-column:1;border:1px dashed color-mix(in srgb,var(--muted) 45%,transparent);border-radius:5px;font-size:9.5px;line-height:1;color:var(--muted);padding:0 4px;display:flex;align-items:center;min-height:0;overflow:hidden}
+.has~.secs .sec,.cell.has+.secs .sec{color:inherit}
 .sec.over{background:color-mix(in srgb,var(--brand) 20%,transparent);border-color:var(--brand)}
-.al{grid-column:1;position:relative;border-radius:6px;padding:2px 22px 0 7px;font-size:11.5px;font-weight:600;line-height:18px;overflow:hidden;cursor:grab;z-index:1;box-shadow:0 2px 6px rgba(20,40,60,.18);user-select:none}
+.al{grid-column:1;position:relative;border-radius:5px;padding:0 20px 0 6px;font-size:10.5px;font-weight:600;line-height:1;display:flex;align-items:center;white-space:nowrap;text-overflow:ellipsis;min-height:0;overflow:hidden;cursor:grab;z-index:1;box-shadow:0 2px 6px rgba(20,40,60,.18);user-select:none}
 .al.done{text-decoration:line-through;opacity:.65}
-.al .x{position:absolute;right:2px;top:1px;border:0;background:transparent;color:inherit;opacity:.7;cursor:pointer;font-size:12px;padding:0 4px}
-.al .rz{position:absolute;left:0;right:0;bottom:0;height:8px;cursor:ns-resize;touch-action:none}
-.al .rz::after{content:"";position:absolute;left:50%;bottom:2px;width:22px;height:3px;margin-left:-11px;border-radius:2px;background:currentColor;opacity:.5}
+.al .x{position:absolute;right:1px;top:50%;transform:translateY(-50%);line-height:1;border:0;background:transparent;color:inherit;opacity:.7;cursor:pointer;font-size:12px;padding:0 4px}
+.al .rz{position:absolute;left:0;right:0;bottom:0;height:6px;cursor:ns-resize;touch-action:none}
+.al .rz::after{content:"";position:absolute;left:50%;bottom:1px;width:18px;height:2px;margin-left:-9px;border-radius:2px;background:currentColor;opacity:.5}
 .brk.ed{border:0;font:inherit;font-size:12px;cursor:pointer;padding:0 8px;text-overflow:ellipsis;white-space:nowrap}
 .brk{display:flex;align-items:center;justify-content:center;border-radius:10px;background:color-mix(in srgb,var(--line) 45%,transparent);color:var(--muted);font-size:12px;letter-spacing:.04em;box-sizing:border-box;overflow:hidden}
 .pl{color:var(--muted);font-size:12px;padding-top:12px}
@@ -578,7 +583,8 @@ function slotWrap(d,slot,node){
   w.addEventListener('dragleave',ev=>{if(!w.contains(ev.relatedTarget))w.classList.remove('dropok')});
   w.addEventListener('drop',ev=>{if(!can(ev))return;ev.preventDefault();ev.stopPropagation();w.classList.remove('dropok');dropInto(ev,d,slot,0)});
   if(!al.length)return w;
-  const N=secCount(d,slot),box=el('div',{class:'secs'});
+  const N=secCount(d,slot),box=el('div',{class:'secs'+(BANDSEC[slot]?' band':''),style:'grid-template-rows:repeat('+N+',minmax(0,1fr))'});
+  node.classList.add('packed');
   for(let k=0;k<N;k++){
     const c=el('div',{class:'sec',style:'grid-row:'+(k+1)},secLabel(d,slot,k));
     c.addEventListener('dragover',ev=>{if(can(ev)){ev.preventDefault();ev.stopPropagation();c.classList.add('over')}});
@@ -595,8 +601,8 @@ function slotWrap(d,slot,node){
     bar.addEventListener('dragstart',ev=>{ev.dataTransfer.setData('text/alloc',a.id);ev.dataTransfer.effectAllowed='move'});
     rz.addEventListener('pointerdown',ev=>{
       ev.preventDefault();ev.stopPropagation();rz.setPointerCapture(ev.pointerId);bar.draggable=false;
-      const y0=ev.clientY,max=freeSpan(d,slot,a.start,a.id),span0=a.span;
-      const mv=e=>{const n=Math.max(1,Math.min(max,span0+Math.round((e.clientY-y0)/(ROWH+2))));if(n!==a.span){a.span=n;bar.style.gridRow=(a.start+1)+' / span '+n}};
+      const y0=ev.clientY,max=freeSpan(d,slot,a.start,a.id),span0=a.span,rowH=box.clientHeight/N;
+      const mv=e=>{const n=Math.max(1,Math.min(max,span0+Math.round((e.clientY-y0)/rowH)));if(n!==a.span){a.span=n;bar.style.gridRow=(a.start+1)+' / span '+n}};
       const up=()=>{rz.removeEventListener('pointermove',mv);rz.removeEventListener('pointerup',up);rz.removeEventListener('pointercancel',up);bar.draggable=true;dirtyPlan=true;persist()};
       rz.addEventListener('pointermove',mv);rz.addEventListener('pointerup',up);rz.addEventListener('pointercancel',up);
     });
