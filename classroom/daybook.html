@@ -43,6 +43,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 .dh{font-weight:600;color:var(--muted);font-size:13px;padding:2px 4px;scroll-snap-align:start}
 .dh.today{color:var(--brand)}
 .dh span{font-family:var(--card);font-size:20px;color:var(--ink);margin-left:6px}
+.brk{display:flex;align-items:center;justify-content:center;border-radius:10px;background:color-mix(in srgb,var(--line) 45%,transparent);color:var(--muted);font-size:12px;letter-spacing:.04em;box-sizing:border-box;overflow:hidden}
 .pl{color:var(--muted);font-size:12px;padding-top:12px}
 .cell{min-height:104px;border-radius:18px;padding:11px 12px;text-align:left;border:1.5px dashed var(--line);background:color-mix(in srgb,var(--sheet) 55%,transparent);cursor:pointer;
   display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
@@ -360,6 +361,12 @@ function render(){
     el('small',{},'Week of '+a.getDate()+' '+MON[a.getMonth()]+(a.getMonth()!==b.getMonth()?' to '+b.getDate()+' '+MON[b.getMonth()]:'')+' '+a.getFullYear()+wl+(mon===mondayOf(today)?' · This week':'')));
   const kids=[el('div')];
   for(let k=0;k<5;k++){const d=addDays(mon,k),o=offInfo(d);kids.push(el('div',{class:'dh'+(d===today?' today':'')},DOW[parse(d).getDay()],el('span',{},String(parse(d).getDate())),o?el('div',{class:'off'},o.label||'No school'):null))}
+  // breaks: heights are fractions of a period (104px): recess/lunch/roll call half, Monday assembly a quarter
+  const brk=(label,h,monOnly)=>{kids.push(el('div'));
+    const bar=()=>el('div',{class:'brk',style:'height:'+h+'px'},label);
+    for(let k=0;k<5;k++)kids.push(monOnly&&k>0?el('div'):bar())};
+  const AFTER={1:[['Assembly',26,true],['Recess',52]],3:[['Lunch',52]]};
+  brk('Roll call',52);
   for(let i=0;i<PERIODS;i++){
     kids.push(el('div',{class:'pl'},'P'+(i+1)));
     for(let k=0;k<5;k++){
@@ -373,6 +380,7 @@ function render(){
         e.title?el('div',{class:'lt'},(e.code?e.code+' ':'')+e.title):el('div',{class:'hint'},'Choose a lesson'),
         e.notes?el('div',{class:'nt'},e.notes):null));
     }
+    (AFTER[i]||[]).forEach(b=>brk(b[0],b[1],b[2]));
   }
   $('grid').replaceChildren(...kids);
 }
