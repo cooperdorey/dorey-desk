@@ -123,7 +123,7 @@ const mondayOf=s=>{const d=parse(s);d.setDate(d.getDate()-(d.getDay()+6)%7);retu
 const inkFor=hex=>{const m=/^#?([0-9a-f]{6})$/i.exec(hex||'');if(!m)return '#fff';const n=parseInt(m[1],16),r=n>>16,g=(n>>8)&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>150?'#1D232B':'#fff'};
 const DEFAULT_SETTINGS=()=>({so:{dx:0,sx:0,size:10,sigH:22,dy:0},bells:{mon:Array.from({length:5},()=>['','']),other:Array.from({length:5},()=>['',''])}});
 const bellSet=d=>parse(d).getDay()===1?'mon':'other';
-const to12=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');if(!m)return '';const h=+m[1]%12||12;return h+':'+m[2]};
+const to12=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?m[1].padStart(2,'0')+':'+m[2]:''};
 const bellText=(d,i)=>{const b=settings.bells[bellSet(d)][i]||['',''];return b[0]||b[1]?to12(b[0])+(b[1]?'–'+to12(b[1]):''):''};
 
 let sig='', settings=DEFAULT_SETTINGS();
