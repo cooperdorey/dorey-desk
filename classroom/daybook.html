@@ -114,6 +114,7 @@ canvas.pv{width:100%;border:1px solid var(--line);border-radius:10px;background:
     <button class="btn" id="termBtn" type="button">Term dates</button>
     <button class="btn" id="bellBtn" type="button">Bell times</button>
     <button class="btn" id="soBtn" type="button">Sign off</button>
+    <button class="btn" id="taskBtn" type="button">Tasks</button>
     <span id="fileMsg" class="fmsg">Open the folder where your Day book files live (the same school folder as the Class Tracker works) to load and save. Nothing is stored in this browser.</span>
   </div>
   <input type="file" id="fileIn" accept=".csv,text/csv,.png,image/png" multiple hidden>
@@ -150,7 +151,7 @@ const to12=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?m[1].padStart(2
 const bellText=(d,i)=>{const b=settings.bells[bellSet(d)][i]||['',''];return b[0]||b[1]?to12(b[0])+(b[1]?'–'+to12(b[1]):''):''};
 
 let sig='', settings=DEFAULT_SETTINGS();
-let days={}, bdays={};
+let days={}, bdays={}, tasks=[], dirtyTasks=false;
 const today=ymd(new Date());
 let cur=mondayOf(today);
 {const g=parse(today).getDay();if(g===6||g===0)cur=addDays(mondayOf(today),7)}
@@ -186,6 +187,10 @@ function dayRows(){
   Object.keys(bdays).sort().forEach(d=>Object.keys(bdays[d]).forEach(b=>{const x=bdays[d][b];rows.push({date:d,period:b,label:x.kind,lesson:x.text||''})}));
   return rows;
 }
+const TC=['id','title','due','important','done','myday','notes'];
+const yes=v=>/^(y|yes|1|true)/i.test(v||'');
+function loadTasks(text){tasks=parseCSV(text).rows.filter(r=>r.title).map((r,n)=>({id:r.id||('t'+n),title:r.title,due:/^\d{4}-\d{2}-\d{2}$/.test(r.due)?r.due:'',important:yes(r.important),done:yes(r.done),myday:/^\d{4}-\d{2}-\d{2}$/.test(r.myday)?r.myday:'',notes:r.notes||''}))}
+const taskRows=()=>tasks.map(t=>({id:t.id,title:t.title,due:t.due,important:t.important?'yes':'',done:t.done?'yes':'',myday:t.myday,notes:t.notes}));
 function loadDays(text){
   days={};bdays={};
   parseCSV(text).rows.forEach(r=>{
@@ -241,9 +246,11 @@ function downloadBlob(name,blob){
 }
 const blobToDataUrl=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
 async function saveNow(){
-  if(!dir){downloadBlob('daybook.csv',new Blob([toCSV(DC,dayRows())],{type:'text/csv'}));dirty=false;updateBar();setMsg('daybook.csv downloaded. Save it over the old one in your folder.');return}
+  if(!dir){downloadBlob('daybook.csv',new Blob([toCSV(DC,dayRows())],{type:'text/csv'}));
+    if(tasks.length)downloadBlob('daybook-tasks.csv',new Blob([toCSV(TC,taskRows())],{type:'text/csv'}));
+    dirty=false;updateBar();setMsg('daybook.csv'+(tasks.length?' and daybook-tasks.csv':'')+' downloaded. Save them over the old ones in your folder.');return}
   saving=saving.then(async()=>{
-    try{await writeFile('daybook.csv',toCSV(DC,dayRows()));
+    try{await writeFile('daybook.csv',toCSV(DC,dayRows()));if(tasks.length||dirtyTasks)await writeFile('daybook-tasks.csv',toCSV(TC,taskRows()));
       await writeFile('daybook-settings.csv',toCSV(['key','value'],Object.keys(settings.so).map(k=>({key:k,value:settings.so[k]})).concat(['mon','other'].flatMap(g=>settings.bells[g].map((b,i)=>({key:'bell-'+g+'-'+(i+1),value:b[0]||b[1]?b[0]+'-'+b[1]:''}))))
         .concat([{key:'cycle',value:settings.cycle},{key:'weekA',value:settings.weekA}])
         .concat(Object.keys(settings.tt).filter(k=>settings.tt[k].course).map(k=>({key:'tt-'+k,value:settings.tt[k].course+'|'+(settings.tt[k].label||'').replace(/\|/g,'')})))
@@ -268,6 +275,7 @@ $('openDir').onclick=async()=>{
     dir=d;handles={};
     const f=await readHandle('daybook.csv');loadDays(f?await f.text():'');
     const s=await readHandle('daybook-settings.csv');loadSettings(s?await s.text():'');defaultTerms();
+    const tk=await readHandle('daybook-tasks.csv');loadTasks(tk?await tk.text():'');dirtyTasks=false;
     const g=await readHandle('signature.png');sig=g?await blobToDataUrl(g):'';
     dirty=false;updateBar();render();
     if(!f)setMsg('Folder open: '+dir.name+' · no daybook.csv yet, starting empty. It is created when you add a lesson.');
@@ -279,6 +287,7 @@ $('fileIn').onchange=async ev=>{
   dir=null;handles={};let got=0;
   for(const f of files){
     if(/\.png$/i.test(f.name)||f.type==='image/png'){sig=await blobToDataUrl(f);got++}
+    else if(/task/i.test(f.name)){loadTasks(await f.text());got++}
     else if(/setting/i.test(f.name)){loadSettings(await f.text());defaultTerms();got++}
     else{loadDays(await f.text());got++}
   }
@@ -478,6 +487,57 @@ function openBand(d,b){
   const close=()=>{$('edit').hidden=true;render()};
   $('edit').onclick=ev=>{if(ev.target===$('edit'))close()};
   draw();$('edit').hidden=false;
+}
+
+/* ---------- tasks (a to-do list, as in Outlook) ---------- */
+function openTasks(){
+  let view='myday',showDone=false,open=null;
+  const T=()=>today;
+  const addDays1=n=>addDays(T(),n);
+  const inMyDay=t=>t.myday===T();
+  const dueLabel=t=>{if(!t.due)return '';const x=parse(t.due);const l=t.due===T()?'Today':t.due===addDays1(1)?'Tomorrow':DOW[x.getDay()]+' '+x.getDate()+' '+MON[x.getMonth()];return l};
+  const sorted=a=>a.slice().sort((p,q)=>(q.important-p.important)||((p.due||'9')<(q.due||'9')?-1:(p.due||'9')>(q.due||'9')?1:0));
+  const views={myday:['My Day',t=>inMyDay(t)],important:['Important',t=>t.important],planned:['Planned',t=>!!t.due],all:['All tasks',()=>true]};
+  const change=()=>{dirtyTasks=true;persist()};
+  sheet((body,close)=>{
+    const draw=()=>{
+      const list=tasks.filter(views[view][1]);
+      const todo=sorted(list.filter(t=>!t.done)),done=list.filter(t=>t.done);
+      if(view==='planned')todo.sort((p,q)=>p.due<q.due?-1:p.due>q.due?1:0);
+      const row=t=>{
+        const isOpen=open===t.id;
+        const late=t.due&&t.due<T()&&!t.done;
+        return el('div',{style:'border-bottom:1px solid var(--line);padding:8px 0'},
+          el('div',{style:'display:flex;align-items:center;gap:10px'},
+            el('input',{type:'checkbox',checked:t.done,style:'width:20px;height:20px;flex:none',onchange:ev=>{t.done=ev.target.checked;change();draw()}}),
+            el('div',{style:'flex:1;min-width:0;cursor:pointer',onclick:()=>{open=isOpen?null:t.id;draw()}},
+              el('div',{style:'font-weight:600'+(t.done?';text-decoration:line-through;opacity:.55':'')},t.title),
+              (t.due||inMyDay(t)||t.notes)?el('div',{class:'sub',style:late?'color:var(--warn)':''},[inMyDay(t)&&view!=='myday'?'My Day':'',t.due?(late?'Overdue · ':'')+dueLabel(t):'',t.notes?'Notes':''].filter(Boolean).join(' · ')):null),
+            el('button',{type:'button',class:'btn',title:'Important',style:'padding:2px 10px'+(t.important?';color:#D9822B':''),onclick:()=>{t.important=!t.important;change();draw()}},t.important?'★':'☆')),
+          isOpen?el('div',{style:'margin:10px 0 4px 30px;display:grid;gap:8px'},
+            el('input',{type:'text',value:t.title,oninput:ev=>{t.title=ev.target.value;change()}}),
+            el('label',{class:'f'},el('span',{class:'sub'},'Due date'),el('input',{type:'date',value:t.due,onchange:ev=>{t.due=ev.target.value;change();draw()}})),
+            el('label',{class:'chk',style:'margin-top:0'},el('input',{type:'checkbox',checked:inMyDay(t),onchange:ev=>{t.myday=ev.target.checked?T():'';change();draw()}}),'Add to My Day'),
+            el('textarea',{placeholder:'Add a note',oninput:ev=>{t.notes=ev.target.value;change()}},t.notes),
+            el('div',{},el('button',{type:'button',class:'btn',onclick:()=>{if(confirm('Delete this task?')){tasks.splice(tasks.indexOf(t),1);open=null;change();draw()}}},'Delete task'))):null)};
+      const titleIn=el('input',{type:'text',placeholder:'Add a task',style:'flex:1;min-width:0'});
+      const dueIn=el('input',{type:'date',title:'Due date (optional)',style:'width:150px'});
+      const add=()=>{const v=titleIn.value.trim();if(!v)return;
+        tasks.push({id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),title:v,due:dueIn.value||(view==='planned'?T():''),important:view==='important',done:false,myday:view==='myday'?T():'',notes:''});
+        change();draw()};
+      titleIn.onkeydown=ev=>{if(ev.key==='Enter')add()};
+      put(body,el('h2',{},'Tasks'),
+        el('div',{class:'chips',style:'margin:8px 0'},...Object.keys(views).map(k=>{const n=tasks.filter(t=>!t.done&&views[k][1](t)).length;
+          return el('button',{type:'button',class:'chip'+(view===k?' sel':''),style:'--cc:#DDE3E8;--ci:#1D232B',onclick:()=>{view=k;open=null;draw()}},views[k][0]+(n?' '+n:''))})),
+        el('div',{style:'display:flex;gap:8px;margin:10px 0 6px;flex-wrap:wrap'},titleIn,dueIn,el('button',{class:'btn solid',type:'button',onclick:add},'Add')),
+        todo.length?el('div',{},...todo.map(row)):el('div',{class:'note'},view==='myday'?'Nothing planned for today.':'No tasks here.'),
+        done.length?el('div',{style:'margin-top:14px'},el('button',{type:'button',class:'btn',onclick:()=>{showDone=!showDone;draw()}},(showDone?'Hide':'Show')+' completed ('+done.length+')'),
+          showDone?el('div',{style:'margin-top:6px'},...done.map(row),el('div',{style:'margin-top:8px'},el('button',{type:'button',class:'btn',onclick:()=>{if(confirm('Delete all completed tasks?')){tasks=tasks.filter(t=>!t.done);change();draw()}}},'Clear completed'))):null):null,
+        el('div',{class:'tools'},el('button',{class:'btn solid',type:'button',onclick:close},'Done')));
+      titleIn.focus&&setTimeout(()=>{if(!open)titleIn.focus()},0);
+    };
+    draw();
+  });
 }
 
 /* ---------- timetable, terms and bell times (setup sheets) ---------- */
@@ -693,6 +753,7 @@ $('today').onclick=()=>{if(view==='term'){termIdx=null;fallFrom=null}else{cur=mo
 $('vWeek').onclick=()=>{view='week';render()};
 $('vTerm').onclick=()=>{view='term';render()};
 $('soBtn').onclick=openSignoff;
+$('taskBtn').onclick=openTasks;
 $('bellBtn').onclick=()=>sheet((body,close)=>{
   const group=(g,label)=>el('div',{},el('h3',{},label),...settings.bells[g].map((b,i)=>el('div',{style:'display:grid;grid-template-columns:60px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px'},
     el('span',{class:'sub'},'Period '+(i+1)),
