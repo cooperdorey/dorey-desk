@@ -432,6 +432,16 @@ function openEdit(d,i){
           oninput:ev=>{const v=ev.target.value;if(v){e.custom=true;e.lessonId='';e.code='';e.title=v;if(sel.value)sel.value=''}else{e.custom=false;e.title=''}commit()}})),
       el('h3',{},'Notes'),
       el('textarea',{placeholder:'Extra notes (shown under the lesson in grey)',oninput:ev=>{e.notes=ev.target.value;commit()}},e.notes),
+      el('label',{class:'chk'},el('input',{type:'checkbox',checked:!!(e.course&&(ttSlot(d,i)||{}).course===e.course),onchange:ev=>{
+          const key=weekLetter(d)+'-'+dowNum(d)+'-'+(i+1);
+          if(ev.target.checked){
+            if(!e.course){ev.target.checked=false;alert('Pick a class first.');return}
+            if(settings.cycle!==2||!settings.weekA){
+              Object.keys(settings.tt).filter(k=>k[0]==='A').forEach(k=>{const b='B'+k.slice(1);if(!settings.tt[b])settings.tt[b]={...settings.tt[k]}});
+              settings.cycle=2;if(!settings.weekA)settings.weekA=mondayOf(d)}
+            settings.tt[weekLetter(d)+'-'+dowNum(d)+'-'+(i+1)]={course:e.course,label:e.label||''};
+          }else delete settings.tt[key];
+          persist();draw()}}),'Add to timetable (repeats fortnightly)'),
       el('label',{class:'chk'},el('input',{type:'checkbox',checked:e.done,onchange:ev=>{e.done=ev.target.checked;commit()}}),'Taught'),
       el('label',{class:'chk'},el('input',{type:'checkbox',checked:e.skip,onchange:ev=>{e.skip=ev.target.checked;commit()}}),'No class this period (away, assembly, excursion…)'),
       el('div',{class:'tools'},
