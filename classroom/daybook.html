@@ -1098,7 +1098,7 @@ document.addEventListener('keydown',ev=>{
   ev.preventDefault();addTaskPopup({due:today,priority:'normal',myday:false,category:''},t=>{tasks.push(t);taskChange();sideRefresh();render()});
 });
 function addTaskPopup(def,onAdd){
-  const st={title:'',effort:0,start:def.start||'',due:def.due||'',priority:def.priority||'normal',myday:!!def.myday,category:def.category||'',repeat:'',remind:'',sub:[],notes:''};
+  const dd=def.due||today,st={title:'',effort:0,start:def.start||dd,due:dd,priority:def.priority||'normal',myday:!!def.myday,category:def.category||'',repeat:'',remind:'',sub:[],notes:''};
   const ov=el('div',{class:'sheet',style:'z-index:80;align-items:center;padding:14px'});
   const done=()=>ov.remove();
   const save=()=>{const v=st.title.trim();if(!v){title.focus();return}
