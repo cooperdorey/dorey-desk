@@ -196,10 +196,9 @@ async function showStart(){
   const adm = document.createElement('a'); adm.className = 'choice admin'; adm.href = '#admin';
   adm.innerHTML = `<span class="admin-icon" aria-hidden="true"><i></i><i></i><i></i></span>
     <span class="big">Admin</span><span class="small" id="adminCount">Whole-school tools</span>`;
-  const day = document.createElement('a'); day.className = 'choice day'; day.href = 'https://claude.ai/artifact/MbxmfxqpdPihS4f6axtdpt';
-  day.target = '_blank'; day.rel = 'noopener';
+  const day = document.createElement('a'); day.className = 'choice day'; day.href = 'classroom/daybook.html';
   day.innerHTML = `<span class="cal-icon" aria-hidden="true"><i></i></span>
-    <span class="big">Day book</span><span class="small">Your daily diary and lesson notes, synced across devices</span>`;
+    <span class="big">Day book</span><span class="small">Weekly planner: class, lesson and notes for each period</span>`;
   tiles.replaceChildren(lessons, day, gens, room, adm);
   document.title = 'Dorey Desk';
   const g = await loadGenerators();

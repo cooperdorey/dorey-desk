@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day book – Dorey Desk</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/icons/icon-32.png" sizes="32x32" type="image/png">
+<meta name="theme-color" content="#0F766E">
+<style>
+:root{--paper:#F2F3F5;--sheet:#fff;--ink:#1D232B;--muted:#5E6672;--line:#D9DDE3;--brand:#0F766E;--brand-ink:#fff;--tint:#E6F3F1;--warn:#B45309;
+--card:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--ui:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root{--paper:#14171C;--sheet:#1E232A;--ink:#ECEEF1;--muted:#A5ACB7;--line:#343A43;--brand:#5FCFC2;--brand-ink:#062A26;--tint:#1F3A38;--warn:#F59E0B}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:linear-gradient(160deg,var(--paper),color-mix(in srgb,var(--brand) 9%,var(--paper)));min-height:100vh;color:var(--ink);font:15px/1.4 var(--ui);
+ padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 14px 80px}
+h1,h2,h3{font-family:var(--card);margin:0}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{font-family:var(--card);font-weight:700;font-size:17px;color:var(--brand);text-decoration:none}
+.crumbs{margin-top:2px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap}
+.crumbs a{color:var(--muted);text-decoration:none}.crumbs a:hover{color:var(--ink);text-decoration:underline}
+.crumbs>*+*::before{content:"›";margin:0 6px;color:var(--line)}
+.filebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.fmsg{font-size:13px;color:var(--muted);flex-basis:100%}
+.fmsg.dirty{color:var(--warn)}
+.sp{flex:1}
+button,select,input,textarea{font:inherit;color:inherit}
+.btn{font-size:13px;padding:7px 14px;border-radius:999px;border:1px solid var(--brand);background:transparent;color:var(--brand);cursor:pointer}
+.btn.solid{background:var(--brand);color:var(--brand-ink)}
+.btn[disabled]{opacity:.5}
+.banner{margin:12px 0;padding:10px 14px;border-radius:12px;background:var(--tint);font-size:14px}
+.banner.warn{background:color-mix(in srgb,var(--warn) 18%,var(--sheet))}
+.datebar{display:flex;align-items:center;gap:8px;margin:20px 0 14px}
+.datebar h1{font-size:clamp(24px,5.5vw,38px);line-height:1.1;flex:1}
+.datebar h1 small{display:block;font-family:var(--ui);font-size:14px;font-weight:400;color:var(--muted);margin-top:4px}
+.nav{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--sheet);cursor:pointer;font-size:20px;line-height:1}
+/* the week */
+.wk{overflow-x:auto;scroll-snap-type:x proximity;margin:0 -14px;padding:0 14px 10px}
+.grid{display:grid;grid-template-columns:46px repeat(5,minmax(150px,1fr));gap:8px;min-width:820px}
+.dh{font-weight:600;color:var(--muted);font-size:13px;padding:2px 4px;scroll-snap-align:start}
+.dh.today{color:var(--brand)}
+.dh span{font-family:var(--card);font-size:20px;color:var(--ink);margin-left:6px}
+.pl{color:var(--muted);font-size:12px;padding-top:12px}
+.cell{min-height:104px;border-radius:18px;padding:11px 12px;text-align:left;border:1.5px dashed var(--line);background:color-mix(in srgb,var(--sheet) 55%,transparent);cursor:pointer;
+  display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
+.cell.empty{align-items:center;justify-content:center;color:var(--muted);font-size:22px}
+.cell.has{border:0;background:var(--cc);color:var(--ci);box-shadow:0 6px 18px rgba(20,40,60,.14)}
+.cell .co{font-size:12px;font-weight:700;letter-spacing:.02em;opacity:.9}
+.cell .lt{font-family:var(--card);font-weight:700;font-size:16px;line-height:1.2}
+.cell .nt{font-size:12.5px;line-height:1.3;color:color-mix(in srgb,var(--ci) 62%,var(--cc));margin-top:2px;white-space:pre-wrap}
+.cell .ck{margin-left:auto;font-size:13px}
+.cell.today{outline:2px solid var(--brand);outline-offset:2px}
+/* editor sheet */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.sheet>div{background:var(--sheet);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom,0px))}
+.sheet h2{font-size:24px;margin-bottom:4px}
+.sheet h3{font-size:15px;margin:18px 0 8px}
+.sub{color:var(--muted);font-size:13px}
+.yr{font-size:12px;color:var(--muted);margin:10px 0 6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:8px 14px;border-radius:999px;border:2px solid transparent;background:var(--cc);color:var(--ci);cursor:pointer;font-weight:600;font-size:14px}
+.chip.sel{border-color:var(--ink);box-shadow:0 0 0 2px var(--sheet) inset}
+.f{display:block}
+.f span{display:block;font-size:12px;color:var(--muted);margin:0 0 3px 2px}
+input[type=text],input[type=time],input[type=date],textarea,select{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--paper);outline:0}
+input:focus,textarea:focus,select:focus{border-color:var(--brand)}
+textarea{resize:vertical;min-height:70px}
+.chk{display:flex;gap:8px;align-items:center;margin-top:14px;cursor:pointer;font-size:14px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.pad{display:block;width:100%;height:150px;background:#fff;border:1px dashed var(--line);border-radius:14px;touch-action:none}
+.sigprev{background:#fff;border-radius:12px;padding:8px;display:inline-block}.sigprev img{display:block;max-height:60px;max-width:100%}
+.note{color:var(--muted);font-size:13px;margin:6px 0}
+.found{font-size:14px;margin:10px 0}.found b{color:var(--brand)}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-top:8px}
+canvas.pv{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;margin-top:10px}
+.row{display:block}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="brand" href="../">Dorey Desk</a>
+  <nav class="crumbs"><a href="../">Home</a><a href="../#classroom">Classroom</a><span>Day book</span></nav>
+  <div class="filebar">
+    <button class="btn solid" id="openDir" type="button">Open folder</button>
+    <button class="btn" id="openFiles" type="button">Open files…</button>
+    <button class="btn" id="saveBtn" type="button" disabled>Save</button>
+    <button class="btn" id="soBtn" type="button">Sign off</button>
+    <span id="fileMsg" class="fmsg">Open the folder where your Day book files live (the same school folder as the Class Tracker works) to load and save. Nothing is stored in this browser.</span>
+  </div>
+  <input type="file" id="fileIn" accept=".csv,text/csv,.png,image/png" multiple hidden>
+  <div id="banner" class="banner" hidden></div>
+  <div class="datebar">
+    <button class="nav" id="prev" type="button" aria-label="Previous week">‹</button>
+    <h1 id="title"></h1>
+    <button class="nav" id="next" type="button" aria-label="Next week">›</button>
+    <button class="btn solid" id="today" type="button">This week</button>
+  </div>
+  <div class="wk"><div class="grid" id="grid"></div></div>
+</div>
+<div id="edit" class="sheet" hidden><div id="editBody"></div></div>
+<div id="signoff" class="sheet" hidden><div id="signoffBody"></div></div>
+
+<script>
+(function(){
+let DATA={years:[],lessons:[]};
+const COURSE=new Map();
+const $=id=>document.getElementById(id);
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const PERIODS=5;
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const mondayOf=s=>{const d=parse(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)};
+const inkFor=hex=>{const m=/^#?([0-9a-f]{6})$/i.exec(hex||'');if(!m)return '#fff';const n=parseInt(m[1],16),r=n>>16,g=(n>>8)&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>150?'#1D232B':'#fff'};
+const DEFAULT_SETTINGS=()=>({so:{dx:0,sx:0,size:10,sigH:22,dy:0}});
+
+let sig='', settings=DEFAULT_SETTINGS();
+let days={};
+const today=ymd(new Date());
+let cur=mondayOf(today);
+{const g=parse(today).getDay();if(g===6||g===0)cur=addDays(mondayOf(today),7)}
+
+/* ---------- files (same pattern as the Class Tracker: open a folder, CSV files, nothing kept in the browser) ---------- */
+const FSA=typeof window.showDirectoryPicker==='function';
+const DC=['date','period','course','code','lesson','notes','done'];
+let dir=null, handles={}, dirty=false, saveTimer=null, saving=Promise.resolve();
+function parseCSV(t){
+  t=String(t||'').replace(/^\ufeff/,'');
+  const out=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){ if(c==='"'){ if(t[i+1]==='"'){f+='"';i++} else q=false } else f+=c }
+    else if(c==='"') q=true;
+    else if(c===','){row.push(f);f=''}
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&t[i+1]==='\n')i++; row.push(f);f='';out.push(row);row=[] }
+    else f+=c;}
+  if(f!==''||row.length){row.push(f);out.push(row)}
+  const rows=out.filter(r=>r.length>1||(r.length===1&&r[0].trim()!==''));
+  if(!rows.length) return {head:[],rows:[]};
+  const head=rows[0].map(h=>h.trim().toLowerCase());
+  return {head,rows:rows.slice(1).map(r=>{const o={};head.forEach((h,i)=>o[h]=(r[i]==null?'':r[i]).trim());return o})};
+}
+function toCSV(cols,rows){
+  const cell=v=>{v=String(v==null?'':v);return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  return [cols.join(',')].concat(rows.map(r=>cols.map(c=>cell(r[c])).join(','))).join('\r\n')+'\r\n';
+}
+function dayRows(){
+  const rows=[];
+  Object.keys(days).sort().forEach(d=>{const p=days[d].p||{};Object.keys(p).map(Number).sort((a,b)=>a-b).forEach(i=>{const e=p[i];
+    if(!(e.course||e.title||e.notes))return;
+    rows.push({date:d,period:i+1,course:e.course||'',code:e.code||'',lesson:e.title||'',notes:e.notes||'',done:e.done?'yes':''})})});
+  return rows;
+}
+function loadDays(text){
+  days={};
+  parseCSV(text).rows.forEach(r=>{
+    const d=r.date&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)?r.date:null,i=(+r.period||0)-1;
+    if(!d||i<0||i>=PERIODS)return;
+    const les=r.code?DATA.lessons.find(l=>l.c===r.course&&l.code===r.code):null;
+    const e={course:r.course,code:r.code,title:r.lesson,notes:r.notes};
+    if(les)e.lessonId=les.id;else if(r.lesson&&!r.code)e.custom=true;
+    if(/^(y|yes|1|true)/i.test(r.done))e.done=true;
+    Object.keys(e).forEach(k=>{if(e[k]===''||e[k]===undefined)delete e[k]});
+    (days[d]||(days[d]={p:{}})).p[i]=e;
+  });
+}
+function loadSettings(text){
+  const s=DEFAULT_SETTINGS();parseCSV(text).rows.forEach(r=>{if(r.key in s.so&&r.value!=='')s.so[r.key]=+r.value||0});settings=s;
+}
+function setMsg(t,warn){const m=$('fileMsg');m.textContent=t;m.classList.toggle('dirty',!!warn)}
+function updateBar(){
+  $('saveBtn').disabled=!dirty&&!!dir;
+  const n=dayRows().length;
+  if(dir)setMsg((dirty?'Folder open: '+dir.name+' · saving…':'Folder open: '+dir.name+' · '+n+' lessons, saved'),dirty);
+  else if(dirty)setMsg('Not saved yet. Open your folder to save automatically, or press Save to download daybook.csv.',true);
+}
+async function readHandle(name){
+  try{const h=await dir.getFileHandle(name);handles[name]=h;return await h.getFile()}
+  catch(e){if(e&&e.name==='NotFoundError'){handles[name]=null;return null}throw e}
+}
+async function writeFile(name,data){
+  let h=handles[name];if(!h){h=await dir.getFileHandle(name,{create:true});handles[name]=h}
+  const w=await h.createWritable();await w.write(data);await w.close();
+}
+function downloadBlob(name,blob){
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+}
+const blobToDataUrl=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
+async function saveNow(){
+  if(!dir){downloadBlob('daybook.csv',new Blob([toCSV(DC,dayRows())],{type:'text/csv'}));dirty=false;updateBar();setMsg('daybook.csv downloaded. Save it over the old one in your folder.');return}
+  saving=saving.then(async()=>{
+    try{await writeFile('daybook.csv',toCSV(DC,dayRows()));
+      await writeFile('daybook-settings.csv',toCSV(['key','value'],Object.keys(settings.so).map(k=>({key:k,value:settings.so[k]}))));
+      dirty=false;updateBar()}
+    catch(e){banner('Could not save to the folder: '+(e&&e.message||e),true)}});
+  return saving;
+}
+function persist(){dirty=true;updateBar();if(dir){clearTimeout(saveTimer);saveTimer=setTimeout(saveNow,500)}}
+const saveDay=()=>persist(), saveSettings=()=>persist();
+async function saveSignature(png){
+  if(dir){await writeFile('signature.png',await (await fetch(png)).blob())}
+  else downloadBlob('signature.png',await (await fetch(png)).blob());
+}
+$('openDir').onclick=async()=>{
+  if(!FSA){setMsg('This browser can’t open folders. Use Open files… instead (Chrome or Edge on a computer can do both).');return}
+  try{
+    const d=await window.showDirectoryPicker({mode:'readwrite'});
+    if(dirty&&!confirm('You have unsaved changes on screen. Open the folder and replace them?'))return;
+    dir=d;handles={};
+    const f=await readHandle('daybook.csv');loadDays(f?await f.text():'');
+    const s=await readHandle('daybook-settings.csv');loadSettings(s?await s.text():'');
+    const g=await readHandle('signature.png');sig=g?await blobToDataUrl(g):'';
+    dirty=false;updateBar();render();
+    if(!f)setMsg('Folder open: '+dir.name+' · no daybook.csv yet, starting empty. It is created when you add a lesson.');
+  }catch(e){if(!e||e.name!=='AbortError')setMsg('Couldn’t open that folder. '+(e&&e.message||''))}
+};
+$('openFiles').onclick=()=>$('fileIn').click();
+$('fileIn').onchange=async ev=>{
+  const files=[...ev.target.files];ev.target.value='';if(!files.length)return;
+  dir=null;handles={};let got=0;
+  for(const f of files){
+    if(/\.png$/i.test(f.name)||f.type==='image/png'){sig=await blobToDataUrl(f);got++}
+    else if(/setting/i.test(f.name)){loadSettings(await f.text());got++}
+    else{loadDays(await f.text());got++}
+  }
+  dirty=false;updateBar();render();
+  setMsg(got+' file'+(got===1?'':'s')+' loaded. Press Save to download daybook.csv back over the original.');
+};
+window.addEventListener('beforeunload',e=>{if(dirty&&!dir){e.preventDefault();e.returnValue=''}});
+$('saveBtn').onclick=saveNow;
+function banner(msg,warn){const b=$('banner');if(!msg){b.hidden=true;return}b.hidden=false;b.className='banner'+(warn?' warn':'');b.textContent=msg}
+function el(tag,attrs,...kids){const e=document.createElement(tag);for(const k in attrs||{}){if(k==='class')e.className=attrs[k];else if(k==='style')e.setAttribute('style',attrs[k]);else if(k.startsWith('on'))e.addEventListener(k.slice(2),attrs[k]);else if(attrs[k]===true)e.setAttribute(k,'');else if(attrs[k]!==false&&attrs[k]!=null)e.setAttribute(k,attrs[k])}
+  kids.flat(2).forEach(k=>{if(k==null||k===false)return;e.append(k.nodeType?k:document.createTextNode(k))});return e}
+const entry=(d,i)=>((days[d]||{}).p||{})[i]||{};
+const hasData=e=>!!(e.course||e.title||e.notes);
+const colours=c=>{const k=COURSE.get(c);const cc=(k&&k.colour)||'#5E6672';return `--cc:${cc};--ci:${inkFor(cc)}`};
+
+/* ---------- the week ---------- */
+function render(){
+  const mon=cur, fri=addDays(mon,4);
+  const a=parse(mon),b=parse(fri);
+  $('title').replaceChildren(document.createTextNode('Week of '+a.getDate()+' '+MON[a.getMonth()]),el('small',{},a.getFullYear()+(a.getMonth()!==b.getMonth()?' · to '+b.getDate()+' '+MON[b.getMonth()]:'')+(mon===mondayOf(today)?' · This week':'')));
+  const kids=[el('div')];
+  for(let k=0;k<5;k++){const d=addDays(mon,k);kids.push(el('div',{class:'dh'+(d===today?' today':'')},DOW[parse(d).getDay()],el('span',{},String(parse(d).getDate()))))}
+  for(let i=0;i<PERIODS;i++){
+    kids.push(el('div',{class:'pl'},'P'+(i+1)));
+    for(let k=0;k<5;k++){
+      const d=addDays(mon,k),e=entry(d,i),cls='cell'+(d===today?' today':'');
+      if(!hasData(e)){kids.push(el('button',{type:'button',class:cls+' empty',onclick:()=>openEdit(d,i),'aria-label':'Add a lesson'},'+'));continue}
+      kids.push(el('button',{type:'button',class:cls+' has',style:colours(e.course),onclick:()=>openEdit(d,i)},
+        el('div',{style:'display:flex;align-items:center'},el('span',{class:'co'},e.course||''),el('span',{class:'ck'},(e.done?'✓ ':'')+'P'+(i+1))),
+        e.title?el('div',{class:'lt'},(e.code?e.code+' ':'')+e.title):null,
+        e.notes?el('div',{class:'nt'},e.notes):null));
+    }
+  }
+  $('grid').replaceChildren(...kids);
+}
+
+/* ---------- editor ---------- */
+function openEdit(d,i){
+  const day=days[d]||(days[d]={p:{}}), e0=day.p[i]||{};
+  const e={course:e0.course||'',lessonId:e0.lessonId||'',code:e0.code||'',title:e0.title||'',notes:e0.notes||'',done:!!e0.done,custom:!!e0.custom};
+  const body=$('editBody');
+  const commit=()=>{const clean={};Object.keys(e).forEach(k=>{if(e[k]!==''&&e[k]!==false)clean[k]=e[k]});
+    if(Object.keys(clean).length)day.p[i]=clean;else delete day.p[i];saveDay(d)};
+  const x=parse(d);
+  const draw=()=>{
+    const lessons=DATA.lessons.filter(l=>l.c===e.course);
+    const topics=[...new Set(lessons.map(l=>l.topic))];
+    const sel=el('select',{onchange:ev=>{const v=ev.target.value;
+        if(v==='__custom'){e.custom=true;e.lessonId='';e.code='';}
+        else if(v===''){e.custom=false;e.lessonId='';e.code='';e.title='';}
+        else{const l=lessons.find(z=>z.id===v);e.custom=false;e.lessonId=l.id;e.code=l.code;e.title=l.title}
+        commit();draw()}},
+      el('option',{value:''},'Choose a lesson…'),
+      ...topics.map(t=>el('optgroup',{label:t},...lessons.filter(l=>l.topic===t).map(l=>el('option',{value:l.id,selected:l.id===e.lessonId},l.code+' · '+l.title)))),
+      el('option',{value:'__custom',selected:e.custom},'Something else (type it)…'));
+    body.replaceChildren(
+      el('h2',{},'Period '+(i+1)),
+      el('div',{class:'sub'},['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][x.getDay()]+' '+x.getDate()+' '+MON[x.getMonth()]),
+      el('h3',{},'Class'),
+      ...DATA.years.map(y=>el('div',{},el('div',{class:'yr'},y.name),el('div',{class:'chips'},
+        ...y.courses.map(c=>el('button',{type:'button',class:'chip'+(c.short===e.course?' sel':''),style:colours(c.short),
+          onclick:()=>{if(e.course!==c.short){e.course=c.short;e.lessonId='';e.code='';if(!e.custom)e.title='';}commit();draw()}},c.short))))),
+      el('h3',{},'Lesson'),
+      e.course?sel:el('div',{class:'note'},'Pick a class first.'),
+      e.custom?el('input',{type:'text',style:'margin-top:8px',value:e.title,placeholder:'What are you teaching?',oninput:ev=>{e.title=ev.target.value;commit()}}):null,
+      el('h3',{},'Notes'),
+      el('textarea',{placeholder:'Extra notes (shown under the lesson in grey)',oninput:ev=>{e.notes=ev.target.value;commit()}},e.notes),
+      el('label',{class:'chk'},el('input',{type:'checkbox',checked:e.done,onchange:ev=>{e.done=ev.target.checked;commit()}}),'Taught'),
+      el('div',{class:'tools'},
+        el('button',{class:'btn solid',type:'button',onclick:()=>close()},'Done'),
+        el('button',{class:'btn',type:'button',onclick:()=>{Object.assign(e,{course:'',lessonId:'',code:'',title:'',notes:'',done:false,custom:false});commit();close()}},'Clear')));
+  };
+  const close=()=>{$('edit').hidden=true;render()};
+  $('edit').onclick=ev=>{if(ev.target===$('edit'))close()};
+  draw();$('edit').hidden=false;
+}
+
+
+/* ---------- program sign off ---------- */
+const V='../assets/vendor/';
+function loadScript(src){return new Promise((res,rej)=>{const t=document.createElement('script');t.src=src;t.onload=res;t.onerror=()=>rej(new Error('Could not load '+src));document.head.appendChild(t)})}
+let libsP=null;
+function loadLibs(){return libsP||(libsP=(async()=>{await loadScript(V+'pdf-lib.min.js');await loadScript(V+'pdf.min.js');
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc=V+'pdf.worker.min.js'})().catch(e=>{libsP=null;throw e}))}
+const fmtDate=d=>{const [y,m,x]=d.split('-');return x+'/'+m+'/'+y};
+const CODE=/^(\d{1,2}\.\d{2})(?!\d)/;
+function taught(course,cf){
+  const m={};
+  for(const d in days){const x=days[d];for(const i in (x.p||{})){const e=x.p[i];if(!e.done||!e.code)continue;
+    if(e.course!==course||!e.code)continue;
+    if(!m[e.code]||m[e.code]<d)m[e.code]=d}}
+  return m;
+}
+function taughtCourses(){
+  const c=new Set();
+  for(const d in days){for(const i in (days[d].p||{})){const e=days[d].p[i];if(!e.done||!e.code)continue;if(e.course&&e.code)c.add(e.course)}}
+  return [...c].sort();
+}
+function clipTrim(canvas){
+  const w=canvas.width,h=canvas.height,d=canvas.getContext('2d').getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>10){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<0)return '';
+  const pd=6,cw=x1-x0+1+pd*2,ch=y1-y0+1+pd*2,o=document.createElement('canvas');o.width=cw;o.height=ch;
+  o.getContext('2d').drawImage(canvas,x0-pd,y0-pd,cw,ch,0,0,cw,ch);return o.toDataURL('image/png');
+}
+function openSignoff(){
+  const body=$('signoffBody');
+  let course=taughtCourses()[0]||'', cf='', pdfBuf=null, pdfName='', pages=null, place=[], missing=[], pvPage=0, busy='', msg='', renderCache={};
+  const S=()=>settings.so;
+  const close=()=>{$('signoff').hidden=true};
+  $('signoff').onclick=e=>{if(e.target===$('signoff'))close()};
+
+  function drawPad(){
+    const cv=el('canvas',{class:'pad',width:900,height:225});const g=cv.getContext('2d');g.lineWidth=5;g.lineCap='round';g.lineJoin='round';g.strokeStyle='#111';
+    let down=false,last=null;const pt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+    cv.addEventListener('pointerdown',e=>{down=true;cv.setPointerCapture(e.pointerId);last=pt(e);g.beginPath();g.moveTo(...last);g.lineTo(last[0]+.1,last[1]+.1);g.stroke();e.preventDefault()});
+    cv.addEventListener('pointermove',e=>{if(!down)return;const p=pt(e);g.beginPath();g.moveTo(...last);g.lineTo(...p);g.stroke();last=p;e.preventDefault()});
+    ['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>{down=false}));
+    return {cv,clear:()=>g.clearRect(0,0,cv.width,cv.height),png:()=>clipTrim(cv)};
+  }
+
+  async function loadPdf(file){
+    busy='Reading '+file.name+'…';draw();
+    try{
+      await loadLibs();
+      pdfBuf=await file.arrayBuffer();pdfName=file.name;
+      const doc=await pdfjsLib.getDocument({data:pdfBuf.slice(0)}).promise;
+      pages=[];renderCache={};
+      for(let n=1;n<=doc.numPages;n++){
+        const pg=await doc.getPage(n),vp=pg.getViewport({scale:1}),tc=await pg.getTextContent();
+        const items=tc.items.filter(i=>i.str&&i.str.trim()).map(i=>({s:i.str.trim(),x:i.transform[4],y:i.transform[5],w:i.width,h:i.height}));
+        const dh=items.find(i=>/^date\b/i.test(i.s)),sh=items.find(i=>/^sign/i.test(i.s));
+        pages.push({n,pg,w:vp.width,h:vp.height,rot:pg.rotate||0,items,dateX:dh?dh.x:null,sigX:sh?sh.x:null});
+      }
+      busy='';analyse();
+    }catch(e){busy='';pages=null;msg='Could not read that PDF: '+(e&&e.message||e)}
+    draw();
+  }
+
+  function analyse(){
+    const map=taught(course,cf.trim().toLowerCase());place=[];missing=[];const best={};
+    pages.forEach(p=>p.items.forEach(it=>{const m=CODE.exec(it.s);if(!m||!map[m[1]])return;
+      const hasH=p.dateX!=null||p.sigX!=null,cand={code:m[1],page:p.n-1,y:it.y,date:map[m[1]],hasH};
+      const b=best[m[1]];if(!b||(!b.hasH&&hasH))best[m[1]]=cand}));
+    place=Object.values(best);
+    missing=Object.keys(map).filter(c=>!best[c]).sort();
+    pvPage=place.length?place[0].page:0;
+    msg=pages.some(p=>p.rot)?'Some pages are rotated; those rows may land in the wrong place.':'';
+  }
+  const posX=(p,k)=>{const pg=pages[p];return k==='d'?(pg.dateX!=null?pg.dateX+2:pg.w*.62)+S().dx:(pg.sigX!=null?pg.sigX+2:pg.w*.8)+S().sx};
+
+  async function drawPreview(cv){
+    if(!pages)return;const p=pages[pvPage];
+    let bmp=renderCache[pvPage];
+    if(!bmp){const sc=Math.min(2,900/p.w),vp=p.pg.getViewport({scale:sc}),o=document.createElement('canvas');o.width=vp.width;o.height=vp.height;
+      await p.pg.render({canvasContext:o.getContext('2d'),viewport:vp}).promise;bmp=renderCache[pvPage]={c:o,sc}}
+    cv.width=bmp.c.width;cv.height=bmp.c.height;const g=cv.getContext('2d');g.drawImage(bmp.c,0,0);
+    const sc=bmp.sc;g.fillStyle='#1a2a8a';g.font=(S().size*sc)+'px Helvetica,Arial,sans-serif';
+    let img=null;if(sig){img=new Image();img.src=sig;try{await img.decode()}catch(e){img=null}}
+    place.filter(x=>x.page===pvPage).forEach(x=>{
+      const y=(p.h-(x.y+S().dy))*sc;g.fillText(fmtDate(x.date),posX(pvPage,'d')*sc,y);
+      if(img){const h=S().sigH*sc,w=img.width/img.height*h;g.drawImage(img,posX(pvPage,'s')*sc,y-h*.25,w,h)}});
+  }
+
+  async function download(){
+    busy='Building the signed PDF…';draw();
+    try{
+      await loadLibs();const L=window.PDFLib;
+      const pdf=await L.PDFDocument.load(pdfBuf);const font=await pdf.embedFont(L.StandardFonts.Helvetica);
+      const img=sig?await pdf.embedPng(sig):null;
+      place.forEach(x=>{const pg=pdf.getPage(x.page),y=x.y+S().dy;
+        pg.drawText(fmtDate(x.date),{x:posX(x.page,'d'),y,size:S().size,font,color:L.rgb(.1,.16,.54)});
+        if(img){const h=S().sigH,w=img.width/img.height*h;pg.drawImage(img,{x:posX(x.page,'s'),y:y-h*.25,width:w,height:h})}});
+      const bytes=await pdf.save();
+      downloadBlob(pdfName.replace(/\.pdf$/i,'')+' - signed.pdf',new Blob([bytes],{type:'application/pdf'}));
+      msg='Signed PDF downloaded.';
+    }catch(e){msg=e&&e.code==='declined'?'Download cancelled.':'Could not make the PDF: '+(e&&e.message||e)}
+    busy='';draw();
+  }
+
+  let padApi=null;
+  function draw(){
+    const courses=taughtCourses();
+    const sigBox=sig?el('div',{class:'sigprev'},el('img',{src:sig,alt:'Your saved signature'})):el('div',{class:'note'},'No signature saved yet.');
+    padApi=padApi||drawPad();
+    const kids=[
+      el('h2',{},'Program sign off'),
+      el('div',{class:'note'},'Dates come from lessons you ticked Taught in the Day book. The PDF is read and edited on this device; nothing is uploaded.'),
+      el('h3',{},'1. Your signature'),sigBox,
+      el('div',{style:'margin-top:10px'},padApi.cv),
+      el('div',{class:'tools'},
+        el('button',{class:'btn',type:'button',onclick:()=>padApi.clear()},'Clear'),
+        el('button',{class:'btn solid',type:'button',onclick:async()=>{const png=padApi.png();if(!png){msg='Draw your signature first.';draw();return}
+          sig=png;try{await saveSignature(png);msg=dir?'Signature saved to your folder.':'signature.png downloaded. Keep it in your folder and open it with Open files… next time.'}catch(e){msg='Could not save the signature: '+(e&&e.message||e)}draw()}},'Save signature')),
+      el('h3',{},'2. Which program'),
+      courses.length?el('div',{},
+        el('label',{class:'f'},el('span',{},'Course'),el('select',{onchange:e=>{course=e.target.value;if(pages)analyse();draw()}},...courses.map(c=>el('option',{value:c,selected:c===course},c)))),
+      ):el('div',{class:'note'},'Tick lessons as Taught in the Day book first (pick the lesson from the list so it has a code).'),
+      el('h3',{},'3. Your program PDF'),
+      el('label',{class:'f'},el('input',{type:'file',accept:'application/pdf',onchange:e=>{const f=e.target.files[0];if(f)loadPdf(f)}})),
+    ];
+    if(busy)kids.push(el('div',{class:'note'},busy));
+    if(pages&&!busy){
+      kids.push(el('div',{class:'found'},'Found ',el('b',{},String(place.length)),' of ',el('b',{},String(place.length+missing.length)),' taught lessons in the PDF.',
+        missing.length?' Not found: '+missing.join(', ')+'.':''));
+      if(place.length){
+        const cv=el('canvas',{class:'pv'});
+        const num=(k,label,min,max,step)=>el('label',{class:'f'},el('span',{},label),el('input',{type:'number',value:S()[k],min,max,step:step||1,onchange:e=>{S()[k]=+e.target.value||0;saveSettings();drawPreview(cv)}}));
+        const pgs=[...new Set(place.map(x=>x.page))];
+        kids.push(el('h3',{},'4. Check the positions'),
+          el('div',{class:'nums'},num('dx','Date left/right (pt)',-300,300),num('sx','Signature left/right (pt)',-300,300),num('dy','Up/down (pt)',-30,30),num('size','Date size',6,18),num('sigH','Signature height',10,60)),
+          pgs.length>1?el('label',{class:'f',style:'margin-top:10px'},el('span',{},'Preview page'),el('select',{onchange:e=>{pvPage=+e.target.value;drawPreview(cv)}},...pgs.map(n=>el('option',{value:n,selected:n===pvPage},'Page '+(n+1))))):null,
+          cv);
+        setTimeout(()=>drawPreview(cv),0);
+        kids.push(el('div',{class:'tools'},el('button',{class:'btn solid',type:'button',disabled:!!busy,onclick:download},'Download signed PDF')));
+      }
+    }
+    if(msg)kids.push(el('div',{class:'banner'},msg));
+    kids.push(el('div',{class:'tools'},el('button',{class:'btn',type:'button',onclick:close},'Close')));
+    body.replaceChildren(...kids.filter(Boolean));
+  }
+  draw();$('signoff').hidden=false;
+}
+
+
+/* ---------- wiring ---------- */
+$('prev').onclick=()=>{cur=addDays(cur,-7);render()};
+$('next').onclick=()=>{cur=addDays(cur,7);render()};
+$('today').onclick=()=>{cur=mondayOf(today);{const g=parse(today).getDay();if(g===6||g===0)cur=addDays(cur,7)}render()};
+$('soBtn').onclick=openSignoff;
+render();
+
+// the site's courses and lessons, so the pickers are always up to date
+(async function(){
+  try{
+    const m=await (await fetch('../manifest.json',{cache:'no-store'})).json();
+    const site={years:[],lessons:[]};
+    m.years.forEach(y=>{
+      site.years.push({name:y.name,courses:y.courses.map(c=>({short:c.short||c.name,name:c.name,colour:c.colour}))});
+      y.courses.forEach(c=>c.topics.forEach(t=>t.lessons.forEach(l=>{
+        const title=l.title.replace(/\$([^$]*)\$/g,'$1').replace(/\\[a-zA-Z]+/g,'').replace(/[{}]/g,'').trim();
+        site.lessons.push({c:c.short||c.name,id:l.id,code:l.code,title,topic:(t.num?t.num+' · ':'')+t.name});
+      })));
+    });
+    DATA=site;COURSE.clear();DATA.years.forEach(y=>y.courses.forEach(c=>COURSE.set(c.short,c)));
+    render();
+  }catch(e){banner('Could not load the site’s lessons (manifest.json). Open this page from the Dorey Desk site.',true)}
+})();
+})();
+</script>
+</body>
+</html>

@@ -8,5 +8,10 @@
   "file": "tracker.html",
   "name": "Class Tracker",
   "desc": "Open your school folder of class files, then take attendance, print catch-up slips, track book work, LSQ and assessment results, and log N-awards. Names stay on your computer."
+ },
+ {
+  "file": "daybook.html",
+  "name": "Day book",
+  "desc": "A weekly planner: Monday to Friday, five periods. Pick a class (coloured by course) and a lesson from the site, add notes, and tick Taught. Saves to daybook.csv in the folder you open. Sign off stamps dates and your signature onto your program PDF."
  }
 ]
