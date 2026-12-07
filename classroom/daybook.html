@@ -1137,7 +1137,7 @@ function mountTasks(body,close,docked){
   const T=()=>today;
   const inMyDay=t=>t.myday===T();
   const dueLabel=t=>{const x=parse(t.due);return t.due===T()?'Today':t.due===addDays(T(),1)?'Tomorrow':DOW[x.getDay()]+' '+x.getDate()+' '+MON[x.getMonth()]};
-  const sorted=a=>a.slice().sort((p,q)=>(PRI.indexOf(q.priority)-PRI.indexOf(p.priority))||((p.due||'9')<(q.due||'9')?-1:(p.due||'9')>(q.due||'9')?1:0)||(p.title<q.title?-1:1));
+  const sorted=a=>a.slice().sort((p,q)=>(PRI.indexOf(q.priority)-PRI.indexOf(p.priority))||((p.order!=null&&q.order!=null)?p.order-q.order:p.order!=null?-1:q.order!=null?1:0)||((p.due||'9')<(q.due||'9')?-1:(p.due||'9')>(q.due||'9')?1:0)||(p.title<q.title?-1:1));
   const views={today:['Today',t=>t.due?(t.due<T()||(t.start||t.due)<=T()):t.start===T()],all:['All tasks',()=>true]};
   const PL={high:['▲ High','#C2392B'],normal:['– Normal','#6B7480'],low:['▼ Low','#4C7FB0']};
   {
@@ -1156,6 +1156,8 @@ function mountTasks(body,close,docked){
         missing.length?el('div',{style:'margin-top:8px'},el('button',{type:'button',class:'btn',onclick:()=>{missing.forEach(c=>cats.push({name:c.short,colour:c.colour||'#5E6672'}));catsInit=true;dirtyCats=true;taskChange();drawCats()}},'Add missing ('+missing.length+')')):null,
         el('div',{class:'tools'},el('button',{class:'btn solid',type:'button',onclick:()=>{mode='list';draw()}},'Back to tasks')));
     };
+    const moveTask=(id,g,beforeId)=>{const d=tasks.find(x=>x.id===id);if(!d)return;d.priority=g;
+    const grp=sorted(tasks.filter(views[view][1]).filter(t=>!catFilter||t.category===catFilter).filter(t=>!t.done&&t.priority===g&&t.id!==id));let i=beforeId?grp.findIndex(t=>t.id===beforeId):-1;if(i<0)i=grp.length;grp.splice(i,0,d);grp.forEach((t,k)=>t.order=k*10);taskChange();draw();render()};
     const draw=()=>{
       if(mode==='cats')return drawCats();
       const list=tasks.filter(views[view][1]).filter(t=>!catFilter||t.category===catFilter);
@@ -1165,7 +1167,10 @@ function mountTasks(body,close,docked){
         const meta=[t.due?(late?'Overdue · ':'')+dueLabel(t):'',t.repeat?'↻ '+REPEATS[t.repeat]:'',t.effort?fmtEff(t.effort):'',t.remind?'⏰':'',t.sub.length?sd+'/'+t.sub.length:'',t.notes?'✎':''].filter(Boolean).join(' · ');
         const cc=catColour(t.category),pri={high:['!','#D13438'],low:['↓','#2F72C4'],normal:['','']}[t.priority];
         const tip=[t.title,t.category,meta].filter(Boolean).join(' · ');
-        return el('div',{style:'border-bottom:1px solid var(--line);font-size:13px'},
+        return el('div',{class:'trow',style:'border-bottom:1px solid var(--line);font-size:13px',
+          ondragover:ev=>{if(ev.dataTransfer.types.includes('text/task')){ev.preventDefault();ev.currentTarget.style.boxShadow='inset 0 2px 0 var(--brand)'}},
+          ondragleave:ev=>{ev.currentTarget.style.boxShadow=''},
+          ondrop:ev=>{ev.preventDefault();ev.currentTarget.style.boxShadow='';const id=ev.dataTransfer.getData('text/task');if(id&&id!==t.id)moveTask(id,t.priority,t.id)}},
           el('div',{style:'display:flex;align-items:stretch;gap:6px;min-height:28px'},
             el('span',{class:'grip',title:'Drag onto a period or break',style:'align-self:center;padding:2px 0;font-size:14px',onpointerdown:ev=>touchDrag(ev,'task',t.id,t.title,!docked)},'⠿'),
             el('div',{style:'flex:1;min-width:0;cursor:grab;align-self:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3'+(late?';color:#C2392B':'')+(t.done?';text-decoration:line-through;opacity:.55':''),draggable:'true',title:tip,ondragstart:ev=>{ev.dataTransfer.setData('text/task',t.id);ev.dataTransfer.effectAllowed='copy'},onclick:()=>{open=isOpen?null:t.id;draw()}},
@@ -1202,7 +1207,7 @@ function mountTasks(body,close,docked){
         el('div',{style:'display:flex;gap:6px;align-items:center;margin:4px 0;font-size:12px'},el('select',{style:'flex:1;font-size:12px;padding:3px',onchange:ev=>{catFilter=ev.target.value;draw()}},el('option',{value:''},'All categories'),...cats.map(k=>el('option',{value:k.name,selected:catFilter===k.name},k.name))),el('button',{type:'button',class:'btn',onclick:()=>{mode='cats';draw()}},'Categories'),el('button',{type:'button',class:'btn',onclick:()=>openTemplates(()=>{draw();render()})},'Templates')),
         el('button',{class:'btn solid',type:'button',style:'width:100%;margin:6px 0 4px;padding:5px',onclick:add},'+ Add task'),
         todo.length?el('div',{},...['high','normal','low'].map(g=>{const rs=todo.filter(t=>t.priority===g);if(!rs.length)return null;const c=folded.has(g);
-          return el('div',{},el('div',{style:'display:flex;align-items:center;gap:6px;padding:5px 6px;margin-top:6px;background:color-mix(in srgb,var(--line) 55%,transparent);border-radius:6px;font-weight:600;font-size:13px;cursor:pointer;user-select:none',onclick:()=>{c?folded.delete(g):folded.add(g);draw()}},el('span',{style:'font-size:11px;width:12px'},c?'▸':'▾'),g[0].toUpperCase()+g.slice(1),el('span',{class:'sub',style:'margin-left:2px'},String(rs.length))),c?null:el('div',{},...rs.map(row)))})):el('div',{class:'note'},view==='today'?'Nothing starts or is due today.':'No tasks here.'),
+          return el('div',{},el('div',{style:'display:flex;align-items:center;gap:6px;padding:5px 6px;margin-top:6px;background:color-mix(in srgb,var(--line) 55%,transparent);border-radius:6px;font-weight:600;font-size:13px;cursor:pointer;user-select:none',ondragover:ev=>{if(ev.dataTransfer.types.includes('text/task'))ev.preventDefault()},ondrop:ev=>{ev.preventDefault();const id=ev.dataTransfer.getData('text/task');if(id)moveTask(id,g,null)},onclick:()=>{c?folded.delete(g):folded.add(g);draw()}},el('span',{style:'font-size:11px;width:12px'},c?'▸':'▾'),g[0].toUpperCase()+g.slice(1),el('span',{class:'sub',style:'margin-left:2px'},String(rs.length))),c?null:el('div',{},...rs.map(row)))})):el('div',{class:'note'},view==='today'?'Nothing starts or is due today.':'No tasks here.'),
         done.length?el('div',{style:'margin-top:14px'},el('button',{type:'button',class:'btn',onclick:()=>{showDone=!showDone;draw()}},(showDone?'Hide':'Show')+' completed ('+done.length+')'),
           showDone?el('div',{style:'margin-top:6px'},...done.map(row),el('div',{style:'margin-top:8px'},el('button',{type:'button',class:'btn',onclick:()=>{if(confirm('Delete all completed tasks?')){tasks=tasks.filter(t=>!t.done);taskChange();draw()}}},'Clear completed'))):null):null,
         docked?null:el('div',{class:'tools'},el('button',{class:'btn solid',type:'button',onclick:()=>{close();checkReminders()}},'Done')));
