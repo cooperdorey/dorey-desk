@@ -1,0 +1,14 @@
+{
+  "source": "NSW Department of Education school term dates and Outlook calendars, https://education.nsw.gov.au/schooling/calendars",
+  "note": "Eastern division student days. Western division Term 1 starts later (2026: 9 Feb, 2027: 10 Feb).",
+  "years": {
+    "2026": {
+      "terms": [["2026-02-02","2026-04-02"],["2026-04-22","2026-07-03"],["2026-07-21","2026-09-25"],["2026-10-13","2026-12-17"]],
+      "off": [{"start":"2026-06-08","end":"","label":"King's Birthday"}]
+    },
+    "2027": {
+      "terms": [["2027-02-03","2027-04-09"],["2027-04-29","2027-07-02"],["2027-07-20","2027-09-24"],["2027-10-11","2027-12-17"]],
+      "off": [{"start":"2027-03-26","end":"","label":"Good Friday"},{"start":"2027-03-29","end":"","label":"Easter Monday"},{"start":"2027-06-14","end":"","label":"King's Birthday"}]
+    }
+  }
+}

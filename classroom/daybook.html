@@ -207,6 +207,14 @@ function loadSettings(text){
     m=/^term-([1-4])-(start|end)$/.exec(r.key);if(m)s.terms[+m[1]-1][m[2]]=r.value;
     if(r.key==='off'&&r.value){const [a,b,l]=r.value.split('|');if(a)s.off.push({start:a,end:b||'',label:l||''})}});settings=s;
 }
+let NSW=null;
+async function nswTerms(){if(NSW)return NSW;try{NSW=await (await fetch('nsw-terms.json')).json()}catch(e){NSW={years:{}}}return NSW}
+function pickNswYear(N){const ys=Object.keys(N.years).sort(),t=new Date().toISOString().slice(0,10);
+  return ys.find(y=>N.years[y].terms[3][1]>=t)||ys[ys.length-1]}
+function applyNsw(N,y){const d=N.years[y];if(!d)return false;
+  settings.terms=d.terms.map(t=>({start:t[0],end:t[1]}));
+  settings.off=settings.off.filter(o=>!/^NSW /.test(o.label)).concat(d.off.map(o=>({start:o.start,end:o.end,label:'NSW '+o.label})));return true}
+async function defaultTerms(){if(settings.terms.some(t=>t.start||t.end))return;const N=await nswTerms();if(applyNsw(N,pickNswYear(N)))render()}
 function setMsg(t,warn){const m=$('fileMsg');m.textContent=t;m.classList.toggle('dirty',!!warn)}
 function updateBar(){
   $('saveBtn').disabled=!dirty&&!!dir;
@@ -253,7 +261,7 @@ $('openDir').onclick=async()=>{
     if(dirty&&!confirm('You have unsaved changes on screen. Open the folder and replace them?'))return;
     dir=d;handles={};
     const f=await readHandle('daybook.csv');loadDays(f?await f.text():'');
-    const s=await readHandle('daybook-settings.csv');loadSettings(s?await s.text():'');
+    const s=await readHandle('daybook-settings.csv');loadSettings(s?await s.text():'');defaultTerms();
     const g=await readHandle('signature.png');sig=g?await blobToDataUrl(g):'';
     dirty=false;updateBar();render();
     if(!f)setMsg('Folder open: '+dir.name+' · no daybook.csv yet, starting empty. It is created when you add a lesson.');
@@ -265,7 +273,7 @@ $('fileIn').onchange=async ev=>{
   dir=null;handles={};let got=0;
   for(const f of files){
     if(/\.png$/i.test(f.name)||f.type==='image/png'){sig=await blobToDataUrl(f);got++}
-    else if(/setting/i.test(f.name)){loadSettings(await f.text());got++}
+    else if(/setting/i.test(f.name)){loadSettings(await f.text());defaultTerms();got++}
     else{loadDays(await f.text());got++}
   }
   dirty=false;updateBar();render();
@@ -452,6 +460,7 @@ function openTerms(){
     const draw=()=>{
       const S=settings;
       put(body,el('h2',{},'Term dates'),el('div',{class:'sub'},'The timetable only fills in during term, and not on days off.'),
+        el('div',{class:'tools'},...['2026','2027'].map(y=>el('button',{class:'btn',type:'button',onclick:async()=>{const N=await nswTerms();if(applyNsw(N,y)){persist();draw()}}},'Load NSW '+y+' dates')),el('span',{class:'sub'},'Eastern division, from the Department of Education.')),
         ...S.terms.map((t,i)=>el('div',{style:'display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;margin-top:8px'},el('span',{class:'sub'},'Term '+(i+1)),
           el('input',{type:'date',value:t.start,onchange:e=>{t.start=e.target.value;persist()}}),el('input',{type:'date',value:t.end,onchange:e=>{t.end=e.target.value;persist()}}))),
         el('h3',{},'Days off (staff development, public holidays, excursions)'),
@@ -633,7 +642,7 @@ $('bellBtn').onclick=()=>sheet((body,close)=>{
 });
 $('ttBtn').onclick=openTimetable;
 $('termBtn').onclick=openTerms;
-render();
+render();defaultTerms();
 
 // the site's courses and lessons, so the pickers are always up to date
 (async function(){
