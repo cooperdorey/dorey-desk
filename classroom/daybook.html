@@ -268,9 +268,10 @@ function seedTpls(){if(tplInit)return;tplInit=true;dirtyTpls=true;
     {name:'End of term',lines:[L('Enter final marks',5,3,90),L('Back up files',1,1,15),L('Tidy the classroom',0,1,45)]}]}
 const CC=['name','colour'];
 function loadCats(text){const r=parseCSV(text);cats=r.rows.filter(x=>x.name).map(x=>({name:x.name,colour:/^#[0-9a-f]{6}$/i.test(x.colour)?x.colour:'#5E6672'}));catsInit=!!r.head.length}
-const baseCats=()=>{const r=[];(DATA.years||[]).filter(y=>y.name==='Year 11'||y.name==='Year 12').forEach(y=>y.courses.forEach(c=>r.push({name:c.short,colour:c.colour||'#5E6672'})));return r.concat([{name:'Essential',colour:'#D13438'},{name:'Routine',colour:'#2E8B8B'}])};
+const baseCats=()=>{const r=[];(DATA.years||[]).filter(y=>y.name==='Year 11'||y.name==='Year 12').forEach(y=>y.courses.forEach(c=>r.push({name:c.short,colour:c.colour||'#5E6672'})));return r.concat([{name:'Essential',colour:'#D13438'},{name:'Routine',colour:'#F2C230'}])};
 function seedCats(){if(!DATA||!DATA.years)return;
   const base=baseCats();
+  cats.forEach(k=>{if(k.name==='Routine'&&k.colour.toLowerCase()==='#2e8b8b'){k.colour='#F2C230';dirtyCats=true}});
   if(!catsInit){cats=base.map(k=>({...k}));catsInit=true;dirtyCats=true;return}
   const old=new Set();DATA.years.filter(y=>y.name!=='Year 11'&&y.name!=='Year 12').forEach(y=>y.courses.forEach(c=>old.add(c.short)));
   const n0=cats.length;cats=cats.filter(k=>!old.has(k.name));if(cats.length!==n0)dirtyCats=true;
