@@ -483,3 +483,12 @@ html[data-site]::before{content:"";position:fixed;top:0;left:0;right:0;height:6p
 [data-card="flat"] .topic .num{color:inherit}
 [data-card="flat"] .topic::before{display:none}
 [data-card="outline"] .topic{border-top-color:var(--course)}
+
+/* Colours along the bottom of the Lessons and Year cards, in every style */
+.home .year .spines,.home .choice .spines{display:flex!important;inset:auto 0 0 0;flex-direction:row;height:12px}
+.home .year .spines i,.home .choice .spines i{width:auto;flex:1;height:12px}
+.home .year .spines i+i,.home .choice .spines i+i{box-shadow:inset 1px 0 0 rgba(255,255,255,.35)}
+.home .year.has-spines{padding-left:24px;padding-bottom:34px}
+.home .choice.has-spines{padding-left:26px;padding-bottom:38px}
+[data-card="bold"] .spines i{border-right:0}
+[data-card="bold"] .year .spines,[data-card="bold"] .choice .spines{border-top:3px solid #111}
