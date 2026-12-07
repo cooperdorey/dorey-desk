@@ -43,6 +43,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 .dh{font-weight:600;color:var(--muted);font-size:13px;padding:2px 4px;scroll-snap-align:start}
 .dh.today{color:var(--brand)}
 .dh span{font-family:var(--card);font-size:20px;color:var(--ink);margin-left:6px}
+.brk.ed{border:0;font:inherit;font-size:12px;cursor:pointer;padding:0 8px;text-overflow:ellipsis;white-space:nowrap}
 .brk{display:flex;align-items:center;justify-content:center;border-radius:10px;background:color-mix(in srgb,var(--line) 45%,transparent);color:var(--muted);font-size:12px;letter-spacing:.04em;box-sizing:border-box;overflow:hidden}
 .pl{color:var(--muted);font-size:12px;padding-top:12px}
 .cell{min-height:104px;border-radius:18px;padding:11px 12px;text-align:left;border:1.5px dashed var(--line);background:color-mix(in srgb,var(--sheet) 55%,transparent);cursor:pointer;
@@ -143,13 +144,13 @@ const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
 const mondayOf=s=>{const d=parse(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)};
 const inkFor=hex=>{const m=/^#?([0-9a-f]{6})$/i.exec(hex||'');if(!m)return '#fff';const n=parseInt(m[1],16),r=n>>16,g=(n>>8)&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>150?'#1D232B':'#fff'};
 const DEFAULT_SETTINGS=()=>({so:{dx:0,sx:0,size:10,sigH:22,dy:0},bells:{mon:Array.from({length:5},()=>['','']),other:Array.from({length:5},()=>['',''])},
-  cycle:1,weekA:'',tt:{},terms:Array.from({length:4},()=>({start:'',end:''})),off:[]});
+  cycle:1,weekA:'',bk:{},tt:{},terms:Array.from({length:4},()=>({start:'',end:''})),off:[]});
 const bellSet=d=>parse(d).getDay()===1?'mon':'other';
 const to12=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?m[1].padStart(2,'0')+':'+m[2]:''};
 const bellText=(d,i)=>{const b=settings.bells[bellSet(d)][i]||['',''];return b[0]||b[1]?to12(b[0])+(b[1]?'–'+to12(b[1]):''):''};
 
 let sig='', settings=DEFAULT_SETTINGS();
-let days={};
+let days={}, bdays={};
 const today=ymd(new Date());
 let cur=mondayOf(today);
 {const g=parse(today).getDay();if(g===6||g===0)cur=addDays(mondayOf(today),7)}
@@ -182,11 +183,13 @@ function dayRows(){
   Object.keys(days).sort().forEach(d=>{const p=days[d].p||{};Object.keys(p).map(Number).sort((a,b)=>a-b).forEach(i=>{const e=p[i];
     if(!(e.course||e.title||e.notes||e.skip))return;
     rows.push({date:d,period:i+1,course:e.course||'',label:e.label||'',code:e.code||'',lesson:e.title||'',notes:e.notes||'',done:e.done?'yes':'',skip:e.skip?'yes':''})})});
+  Object.keys(bdays).sort().forEach(d=>Object.keys(bdays[d]).forEach(b=>{const x=bdays[d][b];rows.push({date:d,period:b,label:x.kind,lesson:x.text||''})}));
   return rows;
 }
 function loadDays(text){
-  days={};
+  days={};bdays={};
   parseCSV(text).rows.forEach(r=>{
+    if(BANDKEY[r.period]&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)){const k=/^(duty|tutorial)$/.test(r.label)?r.label:'';(bdays[r.date]||(bdays[r.date]={}))[r.period]={kind:k,text:r.lesson};return}
     const d=r.date&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)?r.date:null,i=(+r.period||0)-1;
     if(!d||i<0||i>=PERIODS)return;
     const les=r.code?DATA.lessons.find(l=>l.c===r.course&&l.code===r.code):null;
@@ -205,6 +208,7 @@ function loadSettings(text){
     if(r.key==='cycle')s.cycle=+r.value===2?2:1;
     if(r.key==='weekA')s.weekA=r.value;
     m=/^tt-([AB])-([1-5])-([1-5])$/.exec(r.key);if(m&&r.value){const [c,l]=r.value.split('|');s.tt[m[1]+'-'+m[2]+'-'+m[3]]={course:c||'',label:l||''}}
+    m=/^bk-([1-5])-(bs|re|lu)$/.exec(r.key);if(m&&r.value){const [k,...t]=r.value.split('|');if(k==='duty'||k==='tutorial')s.bk[m[1]+'-'+m[2]]={kind:k,text:t.join('|')}}
     m=/^term-([1-4])-(start|end)$/.exec(r.key);if(m)s.terms[+m[1]-1][m[2]]=r.value;
     if(r.key==='off'&&r.value){const [a,b,l]=r.value.split('|');if(a)s.off.push({start:a,end:b||'',label:l||''})}});settings=s;
 }
@@ -243,6 +247,7 @@ async function saveNow(){
       await writeFile('daybook-settings.csv',toCSV(['key','value'],Object.keys(settings.so).map(k=>({key:k,value:settings.so[k]})).concat(['mon','other'].flatMap(g=>settings.bells[g].map((b,i)=>({key:'bell-'+g+'-'+(i+1),value:b[0]||b[1]?b[0]+'-'+b[1]:''}))))
         .concat([{key:'cycle',value:settings.cycle},{key:'weekA',value:settings.weekA}])
         .concat(Object.keys(settings.tt).filter(k=>settings.tt[k].course).map(k=>({key:'tt-'+k,value:settings.tt[k].course+'|'+(settings.tt[k].label||'').replace(/\|/g,'')})))
+        .concat(Object.keys(settings.bk).map(k=>({key:'bk-'+k,value:settings.bk[k].kind+'|'+(settings.bk[k].text||'').replace(/\|/g,'')})))
         .concat(settings.terms.flatMap((t,i)=>[{key:'term-'+(i+1)+'-start',value:t.start},{key:'term-'+(i+1)+'-end',value:t.end}]))
         .concat(settings.off.filter(o=>o.start).map(o=>({key:'off',value:o.start+'|'+(o.end||'')+'|'+(o.label||'').replace(/\|/g,'')})))));
       dirty=false;updateBar()}
@@ -306,6 +311,13 @@ function weekInTerm(d){const t=termOf(d);return t?Math.floor((parse(mondayOf(d))
 let view='week', termIdx=null, fallFrom=null;
 const hasEntry=e=>!!(e.course||e.title||e.notes||e.skip);
 // what a slot shows: the teacher's own entry, else the timetable when school is on
+const BANDKEY={bs:'Before school',re:'Recess',lu:'Lunch'};
+const KINDS={duty:{n:'Duty',cc:'#4A5058'},tutorial:{n:'Tutorial',cc:'#E3A93C'}};
+function bandInfo(d,b){
+  const o=(bdays[d]||{})[b];if(o)return o.kind?o:null;
+  if(!inTerm(d)||offInfo(d))return null;
+  return settings.bk[parse(d).getDay()+'-'+b]||null;
+}
 function slotInfo(d,i){
   const e=entry(d,i);
   if(e.skip)return {skip:true,course:e.course||'',label:e.label||''};
@@ -362,11 +374,14 @@ function render(){
   const kids=[el('div')];
   for(let k=0;k<5;k++){const d=addDays(mon,k),o=offInfo(d);kids.push(el('div',{class:'dh'+(d===today?' today':'')},DOW[parse(d).getDay()],el('span',{},String(parse(d).getDate())),o?el('div',{class:'off'},o.label||'No school'):null))}
   // breaks: heights are fractions of a period (104px): recess/lunch/roll call half, Monday assembly a quarter
-  const brk=(label,h,monOnly)=>{kids.push(el('div'));
-    const bar=()=>el('div',{class:'brk',style:'height:'+h+'px'},label);
-    for(let k=0;k<5;k++)kids.push(monOnly&&k>0?el('div'):bar())};
-  const AFTER={1:[['Assembly',26,true],['Recess',52]],3:[['Lunch',52]]};
-  brk('Roll call',52);
+  const brk=(label,h,monOnly,bk)=>{kids.push(el('div'));
+    const bar=(d)=>{if(!bk)return el('div',{class:'brk',style:'height:'+h+'px'},label);
+      const x=bandInfo(d,bk),K=x&&KINDS[x.kind];
+      return el('button',{type:'button',class:'brk ed',style:'height:'+h+'px'+(K?';background:'+K.cc+';color:'+inkFor(K.cc):''),onclick:()=>openBand(d,bk)},
+        K?label+' · '+K.n+(x.text?': '+x.text:''):label)};
+    for(let k=0;k<5;k++)kids.push(monOnly&&k>0?el('div'):bar(addDays(mon,k)))};
+  const AFTER={1:[['Assembly',26,true],['Recess',52,false,'re']],3:[['Lunch',52,false,'lu']]};
+  brk('Before school',52,false,'bs');brk('Roll call',52);
   for(let i=0;i<PERIODS;i++){
     kids.push(el('div',{class:'pl'},'P'+(i+1)));
     for(let k=0;k<5;k++){
@@ -380,7 +395,7 @@ function render(){
         e.title?el('div',{class:'lt'},(e.code?e.code+' ':'')+e.title):el('div',{class:'hint'},'Choose a lesson'),
         e.notes?el('div',{class:'nt'},e.notes):null));
     }
-    (AFTER[i]||[]).forEach(b=>brk(b[0],b[1],b[2]));
+    (AFTER[i]||[]).forEach(b=>brk(b[0],b[1],b[2],b[3]));
   }
   $('grid').replaceChildren(...kids);
 }
@@ -423,6 +438,30 @@ function openEdit(d,i){
         el('button',{class:'btn solid',type:'button',onclick:()=>close()},'Done'),
         el('button',{class:'btn',type:'button',onclick:()=>{Object.assign(e,{course:'',label:'',lessonId:'',code:'',title:'',notes:'',done:false,custom:false,skip:false});commit();close()}},'Reset to timetable')));
   };
+  const close=()=>{$('edit').hidden=true;render()};
+  $('edit').onclick=ev=>{if(ev.target===$('edit'))close()};
+  draw();$('edit').hidden=false;
+}
+
+function openBand(d,b){
+  const cur=bandInfo(d,b)||{kind:'',text:''},dow=parse(d).getDay(),key=dow+'-'+b,x=parse(d);
+  const st={kind:cur.kind||'',text:cur.text||'',repeat:!(bdays[d]&&bdays[d][b])};
+  const had=settings.bk[key]?{...settings.bk[key]}:null;
+  const body=$('editBody');
+  const commit=()=>{
+    if(st.repeat){if(bdays[d]){delete bdays[d][b];if(!Object.keys(bdays[d]).length)delete bdays[d]}
+      if(st.kind)settings.bk[key]={kind:st.kind,text:st.text};else delete settings.bk[key]}
+    else{if(had)settings.bk[key]=had;else delete settings.bk[key];
+      if(!st.kind&&!settings.bk[key]){if(bdays[d]){delete bdays[d][b];if(!Object.keys(bdays[d]).length)delete bdays[d]}}
+      else(bdays[d]||(bdays[d]={}))[b]={kind:st.kind,text:st.text}}
+    persist()};
+  const draw=()=>put(body,el('h2',{},BANDKEY[b]),el('div',{class:'sub'},DOWLONG[x.getDay()]+' '+x.getDate()+' '+MON[x.getMonth()]),
+    el('h3',{},'What is on'),
+    el('div',{class:'chips'},...[['','None'],['duty','Duty'],['tutorial','Tutorial']].map(([k,n])=>el('button',{type:'button',class:'chip'+(st.kind===k?' sel':''),
+      style:k?'--cc:'+KINDS[k].cc+';--ci:'+inkFor(KINDS[k].cc):'--cc:#DDE3E8;--ci:#1D232B',onclick:()=>{st.kind=k;commit();draw()}},n))),
+    st.kind?el('label',{class:'f',style:'margin-top:10px'},el('span',{},st.kind==='duty'?'Where (e.g. Canteen, Quad)':'Class or group'),el('input',{type:'text',value:st.text,oninput:ev=>{st.text=ev.target.value;commit()}})):null,
+    el('label',{class:'chk'},el('input',{type:'checkbox',checked:st.repeat,onchange:ev=>{st.repeat=ev.target.checked;commit()}}),'Every '+DOWLONG[x.getDay()]+' in term (otherwise just this day)'),
+    el('div',{class:'tools'},el('button',{class:'btn solid',type:'button',onclick:()=>close()},'Done')));
   const close=()=>{$('edit').hidden=true;render()};
   $('edit').onclick=ev=>{if(ev.target===$('edit'))close()};
   draw();$('edit').hidden=false;
