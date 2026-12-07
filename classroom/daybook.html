@@ -260,7 +260,8 @@ function loadCats(text){const r=parseCSV(text);cats=r.rows.filter(x=>x.name).map
 function seedCats(){if(catsInit||!DATA||!DATA.years)return;
   DATA.years.forEach(y=>y.courses.forEach(c=>{if(!cats.some(k=>k.name===c.short))cats.push({name:c.short,colour:c.colour||'#5E6672'})}));
   if(!cats.some(k=>k.name===EXTRA))cats.push({name:EXTRA,colour:'#8C7AA9'});
-  if(!cats.some(k=>k.name===ESSENTIAL))cats.push({name:ESSENTIAL,colour:'#D13438'});catsInit=true;dirtyCats=true}
+  if(!cats.some(k=>k.name===ESSENTIAL))cats.push({name:ESSENTIAL,colour:'#D13438'});
+  if(!cats.some(k=>k.name===ROUTINE))cats.push({name:ROUTINE,colour:'#2E8B8B'});catsInit=true;dirtyCats=true}
 const catColour=n=>{const k=cats.find(x=>x.name===n);return k?k.colour:''};
 const yes=v=>/^(y|yes|1|true)/i.test(v||'');
 const PRI=['low','normal','high'], REPEATS={'':'Does not repeat',daily:'Every day',weekdays:'Every weekday',weekly:'Every week',fortnightly:'Every fortnight',monthly:'Every month'};
@@ -395,7 +396,7 @@ function el(tag,attrs,...kids){const e=document.createElement(tag);for(const k i
   kids.flat(2).forEach(k=>{if(k==null||k===false)return;e.append(k.nodeType?k:document.createTextNode(k))});return e}
 const put=(b,...k)=>b.replaceChildren(...k.flat(2).filter(x=>x!=null&&x!==false));
 const entry=(d,i)=>((days[d]||{}).p||{})[i]||{};
-const EXTRA='Extra', ESSENTIAL='Essential';
+const EXTRA='Extra', ESSENTIAL='Essential', ROUTINE='Routine';
 const colours=c=>{const k=COURSE.get(c);const cc=(k&&k.colour)||(c===EXTRA?'#8C7AA9':'#5E6672');return `--cc:${cc};--ci:${inkFor(cc)}`};
 
 /* ---------- timetable and term dates ---------- */
@@ -1119,6 +1120,7 @@ function mountTasks(body,close,docked){
       nameIn.onkeydown=ev=>{if(ev.key==='Enter')add()};
       const missing=[];(DATA.years||[]).forEach(y=>y.courses.forEach(c=>{if(!cats.some(k=>k.name===c.short))missing.push(c)}));
       if(!cats.some(k=>k.name===ESSENTIAL))missing.push({short:ESSENTIAL,colour:'#D13438'});
+      if(!cats.some(k=>k.name===ROUTINE))missing.push({short:ROUTINE,colour:'#2E8B8B'});
       put(body,el('h2',{},'Categories'),
         cats.length?el('div',{},...cats.map(k=>{const n=tasks.filter(t=>t.category===k.name).length;
           return el('div',{style:'display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)'},
