@@ -416,3 +416,70 @@ html[data-site]::before{content:"";position:fixed;top:0;left:0;right:0;height:6p
 .solonly .sw{display:inline}
 .solonly .sw{color:#1a1a1a;font-size:12px}
 .solonly .ws{display:block}
+
+/* ---------- home card styles (Card style picker, saved in this browser) ---------- */
+.prompt:empty{display:none}
+.prompt:empty ~ .tiles{margin-top:0}
+.cardstyle{margin-left:auto;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.cardstyle select{font:inherit;font-size:13px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--sheet);color:var(--ink)}
+.home .year,.home .choice,.home .course,.home .topic,.home .generator{transition:transform .12s,box-shadow .12s,border-color .12s}
+
+/* Flat colour: solid fills, no spines */
+[data-card="flat"] .year,[data-card="flat"] .choice,[data-card="flat"] .topic,[data-card="flat"] .generator{
+  background:var(--brand);color:var(--brand-ink);border:0;border-radius:16px}
+[data-card="flat"] .year .word,[data-card="flat"] .year .small,[data-card="flat"] .choice .small,
+[data-card="flat"] .topic .count,[data-card="flat"] .generator .d{color:inherit;opacity:.85}
+[data-card="flat"] .spines{display:none}
+[data-card="flat"] .year.has-spines,[data-card="flat"] .choice.has-spines{padding-left:26px}
+[data-card="flat"] .choice.gen{border-left:0}
+[data-card="flat"] .choice .dice{background:var(--brand-ink)}[data-card="flat"] .choice .dice i{background:var(--brand)}
+[data-card="flat"] .course{border-radius:16px}
+[data-card="flat"] .course::before,[data-card="flat"] .course::after{display:none}
+[data-card="flat"] .course{padding-left:22px}
+[data-card="flat"] .year:hover,[data-card="flat"] .choice:hover,[data-card="flat"] .topic:hover,[data-card="flat"] .generator:hover{transform:translateY(-3px)}
+
+/* Outline: transparent, thin, with a coloured top edge */
+[data-card="outline"] .year,[data-card="outline"] .choice,[data-card="outline"] .topic,[data-card="outline"] .generator{
+  background:transparent;border:1.5px solid var(--ink);border-top:6px solid var(--brand);border-radius:4px}
+[data-card="outline"] .course{background:transparent;color:var(--course);border:1.5px solid var(--course);border-top-width:6px;border-radius:4px}
+[data-card="outline"] .course::before,[data-card="outline"] .course::after{display:none}
+[data-card="outline"] .course{padding-left:22px}
+[data-card="outline"] .spines{display:none}
+[data-card="outline"] .year.has-spines,[data-card="outline"] .choice.has-spines{padding-left:24px}
+[data-card="outline"] .choice.gen{border-left-width:1.5px}
+[data-card="outline"] .year:hover,[data-card="outline"] .choice:hover,[data-card="outline"] .topic:hover,[data-card="outline"] .generator:hover{background:var(--sheet)}
+
+/* Bold: thick ink borders and hard shadows */
+[data-card="bold"] .year,[data-card="bold"] .choice,[data-card="bold"] .topic,[data-card="bold"] .generator,[data-card="bold"] .course{
+  border:3px solid #111;border-radius:6px;box-shadow:6px 6px 0 #111}
+[data-card="bold"] .year,[data-card="bold"] .choice,[data-card="bold"] .topic,[data-card="bold"] .generator{background:var(--sheet);color:var(--ink)}
+[data-card="bold"] .course::before,[data-card="bold"] .course::after{display:none}
+[data-card="bold"] .course{padding-left:22px}
+[data-card="bold"] .choice.gen{border-left-width:3px}
+[data-card="bold"] .year:hover,[data-card="bold"] .choice:hover,[data-card="bold"] .topic:hover,[data-card="bold"] .generator:hover,[data-card="bold"] .course:hover{
+  transform:translate(-3px,-3px);box-shadow:9px 9px 0 #111;filter:none}
+[data-card="bold"] .spines i{border-right:3px solid #111}
+
+/* Soft: big radius, no borders, gentle shadow, tinted background */
+[data-card="soft"]{background:linear-gradient(160deg,var(--paper),color-mix(in srgb,var(--brand) 10%,var(--paper)))}
+[data-card="soft"] .year,[data-card="soft"] .choice,[data-card="soft"] .topic,[data-card="soft"] .generator,[data-card="soft"] .course{
+  border:0;border-radius:26px;box-shadow:0 10px 30px rgba(20,40,60,.12)}
+[data-card="soft"] .course::before,[data-card="soft"] .course::after{display:none}
+[data-card="soft"] .course{padding-left:24px}
+[data-card="soft"] .spines{inset:auto 0 0 0;flex-direction:row;height:10px}
+[data-card="soft"] .spines i{width:auto;flex:1;height:10px}
+[data-card="soft"] .year.has-spines,[data-card="soft"] .choice.has-spines{padding-left:26px}
+[data-card="soft"] .choice.gen{border-left:0}
+[data-card="soft"] .year:hover,[data-card="soft"] .choice:hover,[data-card="soft"] .topic:hover,[data-card="soft"] .generator:hover,[data-card="soft"] .course:hover{
+  transform:translateY(-4px);box-shadow:0 16px 36px rgba(20,40,60,.18);filter:none}
+
+/* Midnight: dark home with glowing edges, whatever the system theme */
+[data-card="dark"]{--paper:#12151C;--sheet:#1C212B;--ink:#ECEEF1;--muted:#A5ACB7;--line:#343A43;--brand:#5FCFC2;--brand-ink:#062A26;background:var(--paper);color:var(--ink)}
+[data-card="dark"] .year,[data-card="dark"] .choice,[data-card="dark"] .topic,[data-card="dark"] .generator{border-color:#343A43}
+[data-card="dark"] .year:hover,[data-card="dark"] .choice:hover,[data-card="dark"] .topic:hover,[data-card="dark"] .generator:hover{
+  border-color:var(--brand);box-shadow:0 0 0 1px var(--brand),0 0 24px rgba(95,207,194,.25)}
+[data-card="dark"] .course:hover{box-shadow:0 0 24px rgba(255,255,255,.2)}
+[data-card="flat"] .topic{background:var(--course);color:var(--course-ink)}
+[data-card="flat"] .topic .num{color:inherit}
+[data-card="flat"] .topic::before{display:none}
+[data-card="outline"] .topic{border-top-color:var(--course)}

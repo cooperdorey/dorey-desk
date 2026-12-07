@@ -179,7 +179,7 @@ async function loadGenerators(){
 async function showStart(){
   if (M.site) return M.site.days && M.site.days.length ? showDays() : showYears();   // cover / student sites have lessons only
   showHome(); crumbs([]); paint($('home'), null);
-  $('prompt').textContent = 'What do you need?';
+  $('prompt').textContent = '';
   $('promptSub').textContent = '';
   const tiles = $('tiles'); tiles.className = 'tiles start';
   const courses = M.years.flatMap(y=>y.courses), n = LIST.length;
@@ -813,3 +813,12 @@ window.addEventListener('keydown', e=>{
   else if ((e.key==='q' || e.key==='Q') && !$('pQs').hidden) presQs();
 });
 window.addEventListener('resize', ()=>{ if (P && !$('pres').hidden) presDraw(); });
+
+// ---------- home card style ----------
+(function(){
+  const sel = document.getElementById('cardStyle'); if (!sel) return;
+  const ok = [...sel.options].map(o=>o.value);
+  const apply = v => { document.getElementById('home').dataset.card = v; sel.value = v };
+  apply(ok.includes(recall('cardStyle')) ? recall('cardStyle') : 'notebook');
+  sel.addEventListener('change', () => { apply(sel.value); store('cardStyle', sel.value) });
+})();
