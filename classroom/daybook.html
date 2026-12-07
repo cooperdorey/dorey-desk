@@ -292,7 +292,8 @@ function el(tag,attrs,...kids){const e=document.createElement(tag);for(const k i
   kids.flat(2).forEach(k=>{if(k==null||k===false)return;e.append(k.nodeType?k:document.createTextNode(k))});return e}
 const put=(b,...k)=>b.replaceChildren(...k.flat(2).filter(x=>x!=null&&x!==false));
 const entry=(d,i)=>((days[d]||{}).p||{})[i]||{};
-const colours=c=>{const k=COURSE.get(c);const cc=(k&&k.colour)||'#5E6672';return `--cc:${cc};--ci:${inkFor(cc)}`};
+const EXTRA='Extra';
+const colours=c=>{const k=COURSE.get(c);const cc=(k&&k.colour)||(c===EXTRA?'#8C7AA9':'#5E6672');return `--cc:${cc};--ci:${inkFor(cc)}`};
 
 /* ---------- timetable and term dates ---------- */
 const DOWLONG=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -424,9 +425,11 @@ function openEdit(d,i){
       ...DATA.years.map(y=>el('div',{},el('div',{class:'yr'},y.name),el('div',{class:'chips'},
         ...y.courses.map(c=>el('button',{type:'button',class:'chip'+(c.short===e.course?' sel':''),style:colours(c.short),
           onclick:()=>{if(e.course!==c.short){e.course=c.short;e.lessonId='';e.code='';if(!e.custom)e.title='';}commit();draw()}},c.short))))),
+      el('div',{},el('div',{class:'yr'},'Not one of my classes'),el('div',{class:'chips'},el('button',{type:'button',class:'chip'+(e.course===EXTRA?' sel':''),style:colours(EXTRA),
+        onclick:()=>{if(e.course!==EXTRA){e.course=EXTRA;e.lessonId='';e.code='';if(!e.custom)e.title='';}commit();draw()}},EXTRA))),
       el('label',{class:'f',style:'margin-top:10px'},el('span',{},'Class label (optional, e.g. 12M1 or room)'),el('input',{type:'text',value:e.label,oninput:ev=>{e.label=ev.target.value;commit()}})),
       el('h3',{},'Lesson'),
-      e.course?sel:el('div',{class:'note'},'Pick a class to choose one of its lessons, or write your own below.'),
+      e.course===EXTRA?el('div',{class:'note'},'Extra: write what is on below (e.g. Excursion, meeting, cover).'):e.course?sel:el('div',{class:'note'},'Pick a class to choose one of its lessons, or write your own below.'),
       el('label',{class:'f',style:'margin-top:8px'},el('span',{},'Or write your own (not doing a lesson from the site)'),
         el('input',{type:'text',value:e.custom?e.title:'',placeholder:'e.g. Revision, assessment, excursion, catch-up',
           oninput:ev=>{const v=ev.target.value;if(v){e.custom=true;e.lessonId='';e.code='';e.title=v;if(sel.value)sel.value=''}else{e.custom=false;e.title=''}commit()}})),
@@ -493,6 +496,7 @@ function openTimetable(){
           el('h3',{},'Class'),
           ...DATA.years.map(y=>el('div',{},el('div',{class:'yr'},y.name),el('div',{class:'chips'},...y.courses.map(c=>
             el('button',{type:'button',class:'chip'+(c.short===cur0.course?' sel':''),style:colours(c.short),onclick:()=>{S.tt[key]={course:c.short,label:cur0.label||''};persist();draw()}},c.short))))),
+          el('div',{},el('div',{class:'yr'},'Not one of my classes'),el('div',{class:'chips'},el('button',{type:'button',class:'chip'+(cur0.course===EXTRA?' sel':''),style:colours(EXTRA),onclick:()=>{S.tt[key]={course:EXTRA,label:cur0.label||''};persist();draw()}},EXTRA))),
           el('label',{class:'f',style:'margin-top:10px'},el('span',{},'Class label (optional, e.g. 12M1 or room)'),el('input',{type:'text',value:cur0.label||'',oninput:ev=>{if(!S.tt[key])S.tt[key]={course:'',label:''};S.tt[key].label=ev.target.value;persist()}})),
           el('div',{class:'tools'},el('button',{class:'btn solid',type:'button',onclick:()=>{picking=null;draw()}},'Back'),
             el('button',{class:'btn',type:'button',onclick:()=>{delete S.tt[key];persist();picking=null;draw()}},'Free period')));
