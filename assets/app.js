@@ -819,6 +819,6 @@ window.addEventListener('resize', ()=>{ if (P && !$('pres').hidden) presDraw(); 
   const sel = document.getElementById('cardStyle'); if (!sel) return;
   const ok = [...sel.options].map(o=>o.value);
   const apply = v => { document.getElementById('home').dataset.card = v; sel.value = v };
-  apply(ok.includes(recall('cardStyle')) ? recall('cardStyle') : 'notebook');
+  apply(ok.includes(recall('cardStyle')) ? recall('cardStyle') : 'soft');
   sel.addEventListener('change', () => { apply(sel.value); store('cardStyle', sel.value) });
 })();
