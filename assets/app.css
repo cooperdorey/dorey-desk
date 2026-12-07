@@ -449,3 +449,9 @@ html[data-site]::before{content:"";position:fixed;top:0;left:0;right:0;height:6p
 .home .year .spines i+i,.home .choice .spines i+i{box-shadow:inset 1px 0 0 rgba(255,255,255,.35)}
 .home .year.has-spines{padding-left:24px;padding-bottom:34px}
 .home .choice.has-spines{padding-left:26px;padding-bottom:38px}
+
+/* a calendar page, top right of the Day book tile */
+.choice .cal-icon{position:absolute;top:26px;right:26px;width:64px;height:64px;border-radius:14px;background:var(--brand);overflow:hidden}
+.choice .cal-icon::before{content:"";position:absolute;left:0;right:0;top:0;height:18px;background:rgba(0,0,0,.22)}
+.choice .cal-icon i{position:absolute;left:9px;right:9px;top:25px;bottom:7px;
+  background:radial-gradient(circle,var(--brand-ink) 3.2px,transparent 3.6px) 0 0/15.5px 13px;bottom:12px}
