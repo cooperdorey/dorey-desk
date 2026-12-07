@@ -46,7 +46,10 @@ button,select,input,textarea{font:inherit;color:inherit}
 .pl{color:var(--muted);font-size:12px;padding-top:12px}
 .cell{min-height:104px;border-radius:18px;padding:11px 12px;text-align:left;border:1.5px dashed var(--line);background:color-mix(in srgb,var(--sheet) 55%,transparent);cursor:pointer;
   display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
-.cell.empty{align-items:center;justify-content:center;color:var(--muted);font-size:22px}
+.cell.empty{align-items:stretch;color:var(--muted)}
+.cell .plus{margin:auto;font-size:22px}
+.cell .etm{font-size:11.5px}
+.cell .tm{font-size:11.5px;opacity:.8}
 .cell.has{border:0;background:var(--cc);color:var(--ci);box-shadow:0 6px 18px rgba(20,40,60,.14)}
 .cell .co{font-size:12px;font-weight:700;letter-spacing:.02em;opacity:.9}
 .cell .lt{font-family:var(--card);font-weight:700;font-size:16px;line-height:1.2}
@@ -88,6 +91,7 @@ canvas.pv{width:100%;border:1px solid var(--line);border-radius:10px;background:
     <button class="btn solid" id="openDir" type="button">Open folder</button>
     <button class="btn" id="openFiles" type="button">Open files…</button>
     <button class="btn" id="saveBtn" type="button" disabled>Save</button>
+    <button class="btn" id="bellBtn" type="button">Bell times</button>
     <button class="btn" id="soBtn" type="button">Sign off</button>
     <span id="fileMsg" class="fmsg">Open the folder where your Day book files live (the same school folder as the Class Tracker works) to load and save. Nothing is stored in this browser.</span>
   </div>
@@ -117,7 +121,10 @@ const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
 const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
 const mondayOf=s=>{const d=parse(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)};
 const inkFor=hex=>{const m=/^#?([0-9a-f]{6})$/i.exec(hex||'');if(!m)return '#fff';const n=parseInt(m[1],16),r=n>>16,g=(n>>8)&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>150?'#1D232B':'#fff'};
-const DEFAULT_SETTINGS=()=>({so:{dx:0,sx:0,size:10,sigH:22,dy:0}});
+const DEFAULT_SETTINGS=()=>({so:{dx:0,sx:0,size:10,sigH:22,dy:0},bells:{mon:Array.from({length:5},()=>['','']),other:Array.from({length:5},()=>['',''])}});
+const bellSet=d=>parse(d).getDay()===1?'mon':'other';
+const to12=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');if(!m)return '';const h=+m[1]%12||12;return h+':'+m[2]};
+const bellText=(d,i)=>{const b=settings.bells[bellSet(d)][i]||['',''];return b[0]||b[1]?to12(b[0])+(b[1]?'–'+to12(b[1]):''):''};
 
 let sig='', settings=DEFAULT_SETTINGS();
 let days={};
@@ -169,7 +176,9 @@ function loadDays(text){
   });
 }
 function loadSettings(text){
-  const s=DEFAULT_SETTINGS();parseCSV(text).rows.forEach(r=>{if(r.key in s.so&&r.value!=='')s.so[r.key]=+r.value||0});settings=s;
+  const s=DEFAULT_SETTINGS();parseCSV(text).rows.forEach(r=>{
+    if(r.key in s.so&&r.value!=='')s.so[r.key]=+r.value||0;
+    const m=/^bell-(mon|other)-([1-5])$/.exec(r.key);if(m){const t=r.value.split('-');s.bells[m[1]][+m[2]-1]=[t[0]||'',t[1]||'']}});settings=s;
 }
 function setMsg(t,warn){const m=$('fileMsg');m.textContent=t;m.classList.toggle('dirty',!!warn)}
 function updateBar(){
@@ -195,7 +204,7 @@ async function saveNow(){
   if(!dir){downloadBlob('daybook.csv',new Blob([toCSV(DC,dayRows())],{type:'text/csv'}));dirty=false;updateBar();setMsg('daybook.csv downloaded. Save it over the old one in your folder.');return}
   saving=saving.then(async()=>{
     try{await writeFile('daybook.csv',toCSV(DC,dayRows()));
-      await writeFile('daybook-settings.csv',toCSV(['key','value'],Object.keys(settings.so).map(k=>({key:k,value:settings.so[k]}))));
+      await writeFile('daybook-settings.csv',toCSV(['key','value'],Object.keys(settings.so).map(k=>({key:k,value:settings.so[k]})).concat(['mon','other'].flatMap(g=>settings.bells[g].map((b,i)=>({key:'bell-'+g+'-'+(i+1),value:b[0]||b[1]?b[0]+'-'+b[1]:''}))))));
       dirty=false;updateBar()}
     catch(e){banner('Could not save to the folder: '+(e&&e.message||e),true)}});
   return saving;
@@ -251,9 +260,11 @@ function render(){
     kids.push(el('div',{class:'pl'},'P'+(i+1)));
     for(let k=0;k<5;k++){
       const d=addDays(mon,k),e=entry(d,i),cls='cell'+(d===today?' today':'');
-      if(!hasData(e)){kids.push(el('button',{type:'button',class:cls+' empty',onclick:()=>openEdit(d,i),'aria-label':'Add a lesson'},'+'));continue}
+      const tm=bellText(d,i);
+      if(!hasData(e)){kids.push(el('button',{type:'button',class:cls+' empty',onclick:()=>openEdit(d,i),'aria-label':'Add a lesson'},el('span',{class:'etm'},'P'+(i+1)+(tm?' · '+tm:'')),el('span',{class:'plus'},'+')));continue}
       kids.push(el('button',{type:'button',class:cls+' has',style:colours(e.course),onclick:()=>openEdit(d,i)},
         el('div',{style:'display:flex;align-items:center'},el('span',{class:'co'},e.course||''),el('span',{class:'ck'},(e.done?'✓ ':'')+'P'+(i+1))),
+        tm?el('div',{class:'tm'},tm):null,
         e.title?el('div',{class:'lt'},(e.code?e.code+' ':'')+e.title):null,
         e.notes?el('div',{class:'nt'},e.notes):null));
     }
@@ -282,7 +293,7 @@ function openEdit(d,i){
       el('option',{value:'__custom',selected:e.custom},'Something else (type it)…'));
     body.replaceChildren(
       el('h2',{},'Period '+(i+1)),
-      el('div',{class:'sub'},['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][x.getDay()]+' '+x.getDate()+' '+MON[x.getMonth()]),
+      el('div',{class:'sub'},['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][x.getDay()]+' '+x.getDate()+' '+MON[x.getMonth()]+(bellText(d,i)?' · '+bellText(d,i):'')),
       el('h3',{},'Class'),
       ...DATA.years.map(y=>el('div',{},el('div',{class:'yr'},y.name),el('div',{class:'chips'},
         ...y.courses.map(c=>el('button',{type:'button',class:'chip'+(c.short===e.course?' sel':''),style:colours(c.short),
@@ -455,6 +466,18 @@ $('prev').onclick=()=>{cur=addDays(cur,-7);render()};
 $('next').onclick=()=>{cur=addDays(cur,7);render()};
 $('today').onclick=()=>{cur=mondayOf(today);{const g=parse(today).getDay();if(g===6||g===0)cur=addDays(cur,7)}render()};
 $('soBtn').onclick=openSignoff;
+$('bellBtn').onclick=()=>{
+  const body=$('editBody'),close=()=>{$('edit').hidden=true;render()};
+  const group=(g,label)=>el('div',{},el('h3',{},label),...settings.bells[g].map((b,i)=>el('div',{style:'display:grid;grid-template-columns:70px 1fr 1fr;gap:8px;align-items:center;margin-bottom:8px'},
+    el('span',{class:'sub'},'Period '+(i+1)),
+    el('input',{type:'time',value:b[0],onchange:e=>{b[0]=e.target.value;persist()}}),
+    el('input',{type:'time',value:b[1],onchange:e=>{b[1]=e.target.value;persist()}}))));
+  body.replaceChildren(el('h2',{},'Bell times'),el('div',{class:'sub'},'Monday has its own times; Tuesday to Friday share one set. Start and end of each period.'),
+    group('mon','Monday'),group('other','Tuesday to Friday'),
+    el('div',{class:'tools'},el('button',{class:'btn solid',type:'button',onclick:close},'Done')));
+  $('edit').onclick=ev=>{if(ev.target===$('edit'))close()};
+  $('edit').hidden=false;
+};
 render();
 
 // the site's courses and lessons, so the pickers are always up to date
