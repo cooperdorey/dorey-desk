@@ -273,7 +273,7 @@ dialog .row{margin-top:12px}
     <div class="row">
       <label class="f">Date<input type="date" id="eDate"></label>
       <label class="f">Class<select id="eClass"></select></label>
-      <label class="f">Lesson missed<input type="text" id="eLesson" placeholder="2.08" size="7"></label>
+      <label class="f">Lesson(s) missed<input type="text" id="eLesson" placeholder="2.08, 2.09" size="12" title="One or more lesson codes, separated by commas or spaces"></label>
     </div>
     <div id="roll" class="roll"></div>
     <div class="tally" id="tally">
@@ -432,6 +432,8 @@ const LESSON_ANY=new Map();
 const LESSON_AMBIG=new Set();
 let SUMN={};
 const bKey=(id,lesson)=>id+'|'+lesson;
+/* a roll's lesson cell can hold several codes ("2.08, 2.09") when more than one lesson ran that day */
+const splitLessons=v=>String(v||'').split(/[\s,;]+/).filter(Boolean);
 
 /* ---------- CSV ---------- */
 function parseCSV(t){
@@ -656,7 +658,7 @@ function loadMarks(){
   const k=entryKey();E.marks={};
   S.abs.filter(r=>r.date===k.date&&r.class===k.cls).forEach(r=>E.marks[r.id]=r.reason);
   const first=S.abs.find(r=>r.date===k.date&&r.class===k.cls&&r.lesson);
-  if(first)$('eLesson').value=first.lesson;
+  if(first)$('eLesson').value=splitLessons(first.lesson).join(', ');
   drawRoll();
 }
 function emptyRoll(msg){$('roll').innerHTML='<p class="empty" style="padding:10px 12px;margin:0">'+msg+'</p>';updateTally(0,0)}
@@ -692,7 +694,7 @@ $('roll').onclick=ev=>{
 async function saveEntry(){
   const k=entryKey();
   if(!k.cls||!S.loaded)return false;
-  const lesson=$('eLesson').value.trim();
+  const lessons=[...new Set(splitLessons($('eLesson').value))],lesson=lessons.join(', ');
   const old={};
   S.abs.filter(r=>r.date===k.date&&r.class===k.cls).forEach(r=>old[r.id]=r);
   S.abs=S.abs.filter(r=>!(r.date===k.date&&r.class===k.cls));
@@ -701,7 +703,7 @@ async function saveEntry(){
     S.abs.push({date:k.date,period:prev?prev.period:'',class:k.cls,id,reason,lesson,status:prev?prev.status:'',notes:prev?prev.notes:''});
   });
   S.abs.sort((a,b)=>a.date.localeCompare(b.date)||a.class.localeCompare(b.class)||a.id.localeCompare(b.id));
-  if(lesson)setTaught(k.cls,lesson,k.date,k.date);
+  if(lessons.length){S.taught=S.taught.filter(r=>!(r.class===k.cls&&r.date===k.date));lessons.forEach(l=>setTaught(k.cls,l,k.date))}
   await persist();
   $('eMsg').textContent=Object.keys(E.marks).length+' away saved'+(S.dir?' to your folder':' (download to keep)');
   return true;
@@ -986,7 +988,7 @@ function drawBook(){
 function taughtDates(cls,lesson){
   const t=S.taught.filter(r=>r.class===cls&&r.lesson===lesson&&r.date).map(r=>r.date);
   if(t.length)return [...new Set(t)].sort();
-  return [...new Set(S.abs.filter(r=>r.class===cls&&r.lesson===lesson&&r.date).map(r=>r.date))].sort();
+  return [...new Set(S.abs.filter(r=>r.class===cls&&r.date&&splitLessons(r.lesson).includes(lesson)).map(r=>r.date))].sort();
 }
 /* set a lesson's taught date: replaces its old dates, and that day's other lesson when re-saving a roll with a corrected code */
 function setTaught(cls,lesson,date,sameDay){

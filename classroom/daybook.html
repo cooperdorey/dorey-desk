@@ -231,7 +231,10 @@ let cur=mondayOf(today);
 
 /* ---------- files (same pattern as the Class Tracker: open a folder, CSV files, nothing kept in the browser) ---------- */
 const FSA=typeof window.showDirectoryPicker==='function';
-const DC=['date','period','course','label','code','lesson','notes','done','skip'];
+const DC=['date','period','course','label','code','lesson','notes','done','skip','more'];
+/* a slot's lessons: the main one (code/title) plus any extra ones in e.more ([{lessonId,code,title}]) */
+const lessonsOf=e=>e?[...(e.title||e.code?[{code:e.code||'',title:e.title||''}]:[]),...(e.more||[]).map(m=>({code:m.code||'',title:m.title||''}))]:[];
+const lessonTxt=l=>(l.code?l.code+' ':'')+l.title;
 let dir=null, handles={}, dirty=false, saveTimer=null, saving=Promise.resolve();
 function parseCSV(t){
   t=String(t||'').replace(/^\ufeff/,'');
@@ -255,8 +258,8 @@ function toCSV(cols,rows){
 function dayRows(){
   const rows=[];
   Object.keys(days).sort().forEach(d=>{const p=days[d].p||{};Object.keys(p).map(Number).sort((a,b)=>a-b).forEach(i=>{const e=p[i];
-    if(!(e.course||e.title||e.notes||e.skip))return;
-    rows.push({date:d,period:i+1,course:e.course||'',label:e.label||'',code:e.code||'',lesson:e.title||'',notes:e.notes||'',done:e.done?'yes':'',skip:e.skip?'yes':''})})});
+    if(!(e.course||e.title||e.notes||e.skip||(e.more&&e.more.length)))return;
+    rows.push({date:d,period:i+1,course:e.course||'',label:e.label||'',code:e.code||'',lesson:e.title||'',notes:e.notes||'',done:e.done?'yes':'',skip:e.skip?'yes':'',more:e.more&&e.more.length?JSON.stringify(e.more.map(m=>({code:m.code,title:m.title}))):''})})});
   Object.keys(bdays).sort().forEach(d=>Object.keys(bdays[d]).forEach(b=>{const x=bdays[d][b];rows.push({date:d,period:b,label:x.kind,lesson:x.text||''})}));
   return rows;
 }
@@ -388,6 +391,7 @@ function loadDays(text){
     const les=r.code?DATA.lessons.find(l=>l.c===r.course&&l.code===r.code):null;
     const e={course:r.course,label:r.label,code:r.code,title:r.lesson,notes:r.notes};
     if(/^(y|yes|1|true)/i.test(r.skip))e.skip=true;
+    if(r.more){try{const mo=JSON.parse(r.more);if(Array.isArray(mo)){e.more=mo.map(m=>{const l=m.code?DATA.lessons.find(z=>z.c===r.course&&z.code===m.code):null;return {lessonId:l?l.id:'',code:m.code||'',title:m.title||''}}).filter(m=>m.title||m.code);if(!e.more.length)delete e.more}}catch(x){}}
     if(les)e.lessonId=les.id;else if(r.lesson&&!r.code)e.custom=true;
     if(/^(y|yes|1|true)/i.test(r.done))e.done=true;
     Object.keys(e).forEach(k=>{if(e[k]===''||e[k]===undefined)delete e[k]});
@@ -559,8 +563,8 @@ function renderTerm(){
         const info=slotInfo(d,i),e=entry(d,i);
         if(!info){chips.push(el('div',{class:'tc e'}));continue}
         if(info.skip){chips.push(el('div',{class:'tc e'},'–'));continue}
-        const txt=e.code?e.code:(e.title||info.course||'');
-        chips.push(el('div',{class:'tc',style:colours(info.course)},(e.title||e.code)?txt:info.course));
+        const ls=lessonsOf(e),txt=ls.length?ls.map(l=>l.code||l.title).join(' + '):(info.course||'');
+        chips.push(el('div',{class:'tc',style:colours(info.course)},txt));
       }
       kids.push(el('button',{type:'button',class:'td'+(d===today?' now':'')+(o?' offd':''),onclick:()=>{cur=m;view='week';render()}},
         el('div',{class:'dn'},el('span',{},parse(d).getDate()+' '+MON[parse(d).getMonth()]),o?el('span',{style:'color:var(--warn)'},o.label||'Off'):null),...chips));
@@ -610,7 +614,7 @@ function render(){
       push(el('button',{type:'button',class:cls+' has',style:colours(info.course),onclick:()=>openEdit(d,i)},
         el('div',{style:'display:flex;align-items:center'},el('span',{class:'co'},[info.course,info.label].filter(Boolean).join(' · ')),el('span',{class:'ck'},(e.done?'✓ ':'')+'P'+(i+1))),
         tm?el('div',{class:'tm'},tm):null,
-        e.title?el('div',{class:'lt'},(e.code?e.code+' ':'')+e.title):el('div',{class:'hint'},'Choose a lesson'),
+        lessonsOf(e).length?el('div',{},...lessonsOf(e).map(l=>el('div',{class:'lt'},lessonTxt(l)))):el('div',{class:'hint'},'Choose a lesson'),
         e.notes?el('div',{class:'nt'},e.notes):null));
     }
     (AFTER[i]||[]).forEach(b=>brk(b[0],b[1],b[2],b[3]));
@@ -639,16 +643,16 @@ function setStart(id,d){
 /* ---------- editor ---------- */
 function openEdit(d,i){
   const day=days[d]||(days[d]={p:{}}), e0=day.p[i]||{}, info=slotInfo(d,i)||{};
-  const e={course:e0.course||info.course||'',label:e0.label||info.label||'',lessonId:e0.lessonId||'',code:e0.code||'',title:e0.title||'',notes:e0.notes||'',done:!!e0.done,custom:!!e0.custom,skip:!!e0.skip};
+  const e={course:e0.course||info.course||'',label:e0.label||info.label||'',lessonId:e0.lessonId||'',code:e0.code||'',title:e0.title||'',notes:e0.notes||'',done:!!e0.done,custom:!!e0.custom,skip:!!e0.skip,more:(e0.more||[]).map(m=>({...m}))};
   const body=$('editBody');
-  const commit=()=>{const clean={};Object.keys(e).forEach(k=>{if(e[k]!==''&&e[k]!==false)clean[k]=e[k]});
+  const commit=()=>{const clean={};Object.keys(e).forEach(k=>{if(e[k]!==''&&e[k]!==false&&!(Array.isArray(e[k])&&!e[k].length))clean[k]=e[k]});
     if(Object.keys(clean).length)day.p[i]=clean;else delete day.p[i];saveDay(d)};
   const x=parse(d);
   const draw=()=>{
     const lessons=DATA.lessons.filter(l=>l.c===e.course);
     const topics=[...new Set(lessons.map(l=>l.topic))];
     const sel=el('select',{onchange:ev=>{const v=ev.target.value;
-        if(v===''){e.custom=false;e.lessonId='';e.code='';e.title='';}
+        if(v===''){e.custom=false;e.lessonId='';e.code='';e.title='';e.more=[];}
         else{const l=lessons.find(z=>z.id===v);e.custom=false;e.lessonId=l.id;e.code=l.code;e.title=l.title}
         commit();draw()}},
       el('option',{value:''},'Choose a lesson…'),
@@ -659,15 +663,20 @@ function openEdit(d,i){
       el('h3',{},'Class'),
       ...DATA.years.map(y=>el('div',{},el('div',{class:'yr'},y.name),el('div',{class:'chips'},
         ...y.courses.map(c=>el('button',{type:'button',class:'chip'+(c.short===e.course?' sel':''),style:colours(c.short),
-          onclick:()=>{if(e.course!==c.short){e.course=c.short;e.lessonId='';e.code='';if(!e.custom)e.title='';}commit();draw()}},c.short))))),
+          onclick:()=>{if(e.course!==c.short){e.course=c.short;e.lessonId='';e.code='';e.more=[];if(!e.custom)e.title='';}commit();draw()}},c.short))))),
       el('div',{},el('div',{class:'yr'},'Not one of my classes'),el('div',{class:'chips'},el('button',{type:'button',class:'chip'+(e.course===EXTRA?' sel':''),style:colours(EXTRA),
-        onclick:()=>{if(e.course!==EXTRA){e.course=EXTRA;e.lessonId='';e.code='';if(!e.custom)e.title='';}commit();draw()}},EXTRA))),
+        onclick:()=>{if(e.course!==EXTRA){e.course=EXTRA;e.lessonId='';e.code='';e.more=[];if(!e.custom)e.title='';}commit();draw()}},EXTRA))),
       el('label',{class:'f',style:'margin-top:10px'},el('span',{},'Class label (optional, e.g. 12M1 or room)'),el('input',{type:'text',value:e.label,oninput:ev=>{e.label=ev.target.value;commit()}})),
       el('h3',{},'Lesson'),
       e.course===EXTRA?el('div',{class:'note'},'Extra: write what is on below (e.g. Excursion, meeting, cover).'):e.course?sel:el('div',{class:'note'},'Pick a class to choose one of its lessons, or write your own below.'),
+      ...e.more.map((m,mi)=>el('div',{style:'display:flex;align-items:center;gap:8px;margin-top:6px'},el('span',{style:'flex:1;font-weight:600'},lessonTxt(m)),
+        el('button',{class:'btn',type:'button','aria-label':'Remove this lesson',onclick:()=>{e.more.splice(mi,1);commit();draw()}},'✕'))),
+      (e.code||e.title)&&e.course&&e.course!==EXTRA?el('select',{style:'margin-top:6px',onchange:ev=>{const v=ev.target.value;if(!v)return;const l=lessons.find(z=>z.id===v);e.more.push({lessonId:l.id,code:l.code,title:l.title});commit();draw()}},
+        el('option',{value:''},'+ Add another lesson…'),
+        ...topics.map(t=>el('optgroup',{label:t},...lessons.filter(l=>l.topic===t).map(l=>el('option',{value:l.id},l.code+' · '+l.title))))):null,
       el('label',{class:'f',style:'margin-top:8px'},el('span',{},'Or write your own (not doing a lesson from the site)'),
         el('input',{type:'text',value:e.custom?e.title:'',placeholder:'e.g. Revision, assessment, excursion, catch-up',
-          oninput:ev=>{const v=ev.target.value;if(v){e.custom=true;e.lessonId='';e.code='';e.title=v;if(sel.value)sel.value=''}else{e.custom=false;e.title=''}commit()}})),
+          oninput:ev=>{const v=ev.target.value;if(v){e.custom=true;e.lessonId='';e.code='';e.more=[];e.title=v;if(sel.value)sel.value=''}else{e.custom=false;e.title=''}commit()}})),
       el('h3',{},'Notes'),
       el('textarea',{placeholder:'Extra notes (shown under the lesson in grey)',oninput:ev=>{e.notes=ev.target.value;commit()}},e.notes),
       el('label',{class:'chk'},el('input',{type:'checkbox',checked:!!(e.course&&(ttSlot(d,i)||{}).course===e.course),onchange:ev=>{
@@ -684,7 +693,7 @@ function openEdit(d,i){
       el('label',{class:'chk'},el('input',{type:'checkbox',checked:e.skip,onchange:ev=>{e.skip=ev.target.checked;commit()}}),'No class this period (away, assembly, excursion…)'),
       el('div',{class:'tools'},
         el('button',{class:'btn solid',type:'button',onclick:()=>close()},'Done'),
-        el('button',{class:'btn',type:'button',onclick:()=>{Object.assign(e,{course:'',label:'',lessonId:'',code:'',title:'',notes:'',done:false,custom:false,skip:false});commit();close()}},'Reset to timetable')));
+        el('button',{class:'btn',type:'button',onclick:()=>{Object.assign(e,{course:'',label:'',lessonId:'',code:'',title:'',notes:'',done:false,custom:false,skip:false,more:[]});commit();close()}},'Reset to timetable')));
   };
   const close=()=>{$('edit').hidden=true;render()};
   $('edit').onclick=ev=>{if(ev.target===$('edit'))close()};
@@ -770,9 +779,9 @@ function renderToday(){
         el('span',{style:'flex:1;min-width:0;cursor:pointer'+(tk.done?';text-decoration:line-through;opacity:.7':''),onclick:()=>openTaskFromTimeline(tk.id)},tk.title),el('span',{style:'font-weight:500;font-size:11px'},fmtEff(pc.len*SEC)))})));
   };
   const periodMain=(i)=>{const info=slotInfo(d,i),e=entry(d,i);
-    if(info&&!info.skip){const les=e.title?((e.code?e.code+' ':'')+e.title):'';
+    if(info&&!info.skip){const les=lessonsOf(e).map(lessonTxt).join('\n');
       return el('div',{},el('span',{class:'chip',style:colours(info.course)+';cursor:default;padding:3px 10px;font-size:13px'},[info.course,info.label].filter(Boolean).join(' · ')),
-        les?el('div',{style:'font-weight:600;margin-top:4px'},les):el('div',{class:'sub',style:'margin-top:4px;font-style:italic'},'Choose a lesson'),e.notes?el('div',{class:'sub',style:'white-space:pre-wrap'},e.notes):null)}
+        les?el('div',{style:'font-weight:600;margin-top:4px;white-space:pre-line'},les):el('div',{class:'sub',style:'margin-top:4px;font-style:italic'},'Choose a lesson'),e.notes?el('div',{class:'sub',style:'white-space:pre-wrap'},e.notes):null)}
     return el('div',{class:'sub'},info&&info.skip?'No class':'Free period')};
   const bandMain=(bk)=>{const b=bandInfo(d,bk),K=b&&KINDS[b.kind];return K?el('span',{class:'chip',style:'--cc:'+K.cc+';--ci:'+inkFor(K.cc)+';cursor:default;padding:3px 10px;font-size:13px'},K.n+(b.text?': '+b.text:'')):el('div',{class:'sub'},'')};
   const sched=[];
@@ -1392,14 +1401,13 @@ const fmtDate=d=>{const [y,m,x]=d.split('-');return x+'/'+m+'/'+y};
 const CODE=/^(\d{1,2}\.\d{2})(?!\d)/;
 function taught(course,cf){
   const m={};
-  for(const d in days){const x=days[d];for(const i in (x.p||{})){const e=x.p[i];if(!e.done||!e.code)continue;
-    if(e.course!==course||!e.code)continue;
-    if(!m[e.code]||m[e.code]<d)m[e.code]=d}}
+  for(const d in days){const x=days[d];for(const i in (x.p||{})){const e=x.p[i];if(!e.done||e.course!==course)continue;
+    lessonsOf(e).forEach(l=>{if(l.code&&(!m[l.code]||m[l.code]<d))m[l.code]=d})}}
   return m;
 }
 function taughtCourses(){
   const c=new Set();
-  for(const d in days){for(const i in (days[d].p||{})){const e=days[d].p[i];if(!e.done||!e.code)continue;if(e.course&&e.code)c.add(e.course)}}
+  for(const d in days){for(const i in (days[d].p||{})){const e=days[d].p[i];if(!e.done)continue;if(e.course&&lessonsOf(e).some(l=>l.code))c.add(e.course)}}
   return [...c].sort();
 }
 function clipTrim(canvas){
