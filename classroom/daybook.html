@@ -569,7 +569,8 @@ function render(){
   if(view==='today')return renderToday();
   $('grid').className='grid';
   const gtop=$('grid').getBoundingClientRect().top+window.scrollY,
-    U=Math.round(Math.max(46,Math.min(104,(window.innerHeight-gtop-20-40-48)/7.25))),fit=U<96;
+    extraH=ORDER.reduce((h,sl)=>{let m=0;for(let k=0;k<5;k++){const d=addDays(cur,k);m=Math.max(m,secCount(d,sl)-baseSec(d,sl))}return h+m*16},0),
+    U=Math.round(Math.max(46,Math.min(104,(window.innerHeight-gtop-20-40-48-extraH)/7.25))),fit=U<96;
   $('grid').classList.toggle('fit',fit);$('grid').style.setProperty('--u',U+'px');
   const mon=cur, fri=addDays(mon,4);
   const a=parse(mon),b=parse(fri);
@@ -904,7 +905,9 @@ function renderTimeline(){
 const SEC=15;
 const BANDSEC={bs:3,re:2,lu:3};
 const ORDER=['bs','p1','p2','re','p3','p4','lu','p5'];
-function secCount(d,slot){
+/* a slot grows by a row when it is full and another task is dropped in: rows = the usual count, or one more than the lowest-placed task if that is further down */
+function secCount(d,slot){let n=baseSec(d,slot);for(const a of plan)if(a.date===d&&a.slot===slot&&a.start+1>n&&tasks.some(t=>t.id===a.task))n=a.start+1;return n}
+function baseSec(d,slot){
   if(BANDSEC[slot])return BANDSEC[slot];
   const b=(settings.bells[bellSet(d)][+slot.slice(1)-1]||['','']),m=t=>{const x=/^(\d{1,2}):(\d{2})/.exec(t||'');return x?+x[1]*60+ +x[2]:null};
   const a=m(b[0]),z=m(b[1]);
@@ -931,8 +934,8 @@ const slotPieces=(d,slot)=>dayAllocs(d).flatMap(pieces).filter(p=>p.slot===slot)
 function placeTask(taskId,d,slot,start){
   const N=secCount(d,slot),o=slotOff(d,slot),order=[];
   for(let k=start;k<N;k++)order.push(k);for(let k=0;k<start;k++)order.push(k);
-  const k=order.find(k=>!occupied(d,o+k));
-  if(k==null)return false;
+  let k=order.find(k=>!occupied(d,o+k));
+  if(k==null)k=N; // full: the slot grows by one row
   plan.push({id:newId('a'),date:d,slot,start:k,span:1,task:taskId});dirtyPlan=true;persist();return true;
 }
 function moveAlloc(id,d,slot,start){
@@ -940,7 +943,7 @@ function moveAlloc(id,d,slot,start){
   const N=secCount(d,slot),o=slotOff(d,slot);let k=Math.min(start,N-1);
   const fits=k=>freeFrom(d,o+k,a.id)>=a.span;
   while(k>=0&&!fits(k))k--;
-  if(k<0){k=start;while(k<N&&!fits(k))k++;if(k>=N)return false}
+  if(k<0){k=start;while(k<N&&!fits(k))k++;if(k>=N){if(a.span!==1)return false;k=N}}
   Object.assign(a,{date:d,slot,start:k});dirtyPlan=true;persist();return true;
 }
 function doDrop(kind,id,d,slot,start){
@@ -989,7 +992,12 @@ function slotWrap(d,slot,node){
   w.addEventListener('dragleave',ev=>{if(!w.contains(ev.relatedTarget))w.classList.remove('dropok')});
   w.addEventListener('drop',ev=>{if(!can(ev))return;ev.preventDefault();ev.stopPropagation();w.classList.remove('dropok');dropInto(ev,d,slot,0)});
   if(!ps.length)return w;
-  const N=secCount(d,slot),box=el('div',{class:'secs'+(BANDSEC[slot]?' band':node.classList.contains('empty')?' free':''),style:'grid-template-rows:repeat('+N+',minmax(0,1fr))'});
+  const N=secCount(d,slot),B=baseSec(d,slot);
+  if(N>B){ // grow the slot so every row stays readable
+    const top=BANDSEC[slot]?6:node.classList.contains('empty')?30:48;
+    w.style.minHeight=(BANDSEC[slot]?(top+16*N)+'px':'max(var(--u,104px),'+(top+16*N)+'px)');
+    if(BANDSEC[slot]){node.style.height='auto';node.style.flex='1'}}
+  const box=el('div',{class:'secs'+(BANDSEC[slot]?' band':node.classList.contains('empty')?' free':''),style:'grid-template-rows:repeat('+N+',minmax(0,1fr))'});
   node.classList.add('packed');
   for(let k=0;k<N;k++){
     const c=el('div',{class:'sec',style:'grid-row:'+(k+1)},secLabel(d,slot,k));c.dataset.k=k;
@@ -1039,7 +1047,7 @@ function freeSlotList(d){ // slots where the teacher has time for tasks
     const info=slotInfo(d,+sl.slice(1)-1);if(!info||info.skip)out.push(sl)});
   return out;
 }
-const freeMinutes=d=>freeSlotList(d).reduce((n,sl)=>n+secCount(d,sl)*SEC,0);
+const freeMinutes=d=>freeSlotList(d).reduce((n,sl)=>n+baseSec(d,sl)*SEC,0);
 function taskSectionsPlaced(t){return plan.filter(a=>a.task===t.id).reduce((n,a)=>n+a.span,0)}
 function scheduleTask(t,from,to,need,made){ // returns sections still not placed
   const end=to||addDays(from,60);
