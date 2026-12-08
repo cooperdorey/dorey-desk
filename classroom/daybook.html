@@ -91,10 +91,10 @@ button,select,input,textarea{font:inherit;color:inherit}
 .cell.packed .nt,.cell.packed .hint,.cell.packed .tm,.cell.packed .plus{display:none}
 .cell.packed .lt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
 .cell.packed{overflow:hidden}
-.sec{grid-column:1;border:1px dashed color-mix(in srgb,var(--muted) 45%,transparent);border-radius:5px;font-size:9.5px;line-height:1;color:var(--muted);padding:0 4px;display:flex;align-items:center;min-height:0;overflow:hidden}
+.sec{grid-column:1;border:1px dashed color-mix(in srgb,var(--muted) 45%,transparent);border-radius:5px;font-size:10px;line-height:1;color:var(--muted);padding:0 4px;display:flex;align-items:center;min-height:0;overflow:hidden}
 .has~.secs .sec,.cell.has+.secs .sec{color:inherit}
 .sec.over{background:color-mix(in srgb,var(--brand) 20%,transparent);border-color:var(--brand)}
-.al{grid-column:1;position:relative;border-radius:5px;padding:0 20px 0 6px;font-size:10.5px;font-weight:600;line-height:1;display:flex;align-items:center;white-space:nowrap;text-overflow:ellipsis;min-height:0;overflow:hidden;cursor:grab;z-index:1;box-shadow:0 2px 6px rgba(20,40,60,.18);user-select:none}
+.al{grid-column:1;position:relative;border-radius:5px;padding:0 20px 0 6px;font-size:12px;font-weight:600;line-height:1;display:flex;align-items:center;white-space:nowrap;text-overflow:ellipsis;min-height:0;overflow:hidden;cursor:grab;z-index:1;box-shadow:0 2px 6px rgba(20,40,60,.18);user-select:none}
 .al.done{text-decoration:line-through;opacity:.65}
 .al.cin{border-top-left-radius:0;border-top-right-radius:0;opacity:.92}
 .al.cout{border-bottom-left-radius:0;border-bottom-right-radius:0}
@@ -582,7 +582,7 @@ function render(){
   if(view==='today')return renderToday();
   $('grid').className='grid';
   const gtop=$('grid').getBoundingClientRect().top+window.scrollY,
-    extraH=ORDER.reduce((h,sl)=>{let m=0;for(let k=0;k<5;k++){const d=addDays(cur,k);m=Math.max(m,secCount(d,sl)-baseSec(d,sl))}return h+m*16},0),
+    extraH=ORDER.reduce((h,sl)=>{let m=0;for(let k=0;k<5;k++){const d=addDays(cur,k);if(slotPieces(d,sl).length)m=Math.max(m,slotTop(sl,false)+SECROW*secCount(d,sl)-(BANDSEC[sl]?40:72))}return h+Math.max(0,m)},0),
     U=Math.round(Math.max(46,Math.min(104,(window.innerHeight-gtop-20-40-48-extraH-96)/7.25))),fit=U<96;
   $('grid').classList.toggle('fit',fit);$('grid').style.setProperty('--u',U+'px');
   const mon=cur, fri=addDays(mon,4);
@@ -1021,6 +1021,8 @@ function dropInto(ev,d,slot,start){
   if(tid)ok=placeTask(tid,d,slot,start);else if(aid)ok=moveAlloc(aid,d,slot,start);
   if(ok)render();
 }
+const SECROW=24; /* min height of one 15-minute row, px */
+function slotTop(slot,free){const fit=$('grid').classList.contains('fit');return BANDSEC[slot]?9:(free?(fit?18:28):(fit?30:44))+8}
 function slotWrap(d,slot,node){
   const w=el('div',{class:'slot'},node);w.dataset.d=d;w.dataset.slot=slot;
   const ps=slotPieces(d,slot);
@@ -1030,9 +1032,9 @@ function slotWrap(d,slot,node){
   w.addEventListener('drop',ev=>{if(!can(ev))return;ev.preventDefault();ev.stopPropagation();w.classList.remove('dropok');dropInto(ev,d,slot,0)});
   if(!ps.length)return w;
   const N=secCount(d,slot),B=baseSec(d,slot);
-  if(N>B){ // grow the slot so every row stays readable
-    const top=BANDSEC[slot]?6:node.classList.contains('empty')?30:48;
-    w.style.minHeight=(BANDSEC[slot]?(top+16*N)+'px':'max(var(--u,104px),'+(top+16*N)+'px)');
+  { // grow the slot so every 15-minute row stays readable
+    const top=slotTop(slot,node.classList.contains('empty'));
+    w.style.minHeight=(BANDSEC[slot]?(top+SECROW*N)+'px':'max(var(--u,104px),'+(top+SECROW*N)+'px)');
     if(BANDSEC[slot]){node.style.height='auto';node.style.flex='1'}}
   const box=el('div',{class:'secs'+(BANDSEC[slot]?' band':node.classList.contains('empty')?' free':''),style:'grid-template-rows:repeat('+N+',minmax(0,1fr))'});
   node.classList.add('packed');
