@@ -982,7 +982,9 @@ function placeTask(taskId,d,slot,start){
   for(let k=start;k<N;k++)order.push(k);for(let k=0;k<start;k++)order.push(k);
   let k=order.find(k=>!occupied(d,o+k));
   if(k==null)k=N; // full: the slot grows by one row
-  plan.push({id:newId('a'),date:d,slot,start:k,span:1,task:taskId});dirtyPlan=true;persist();return true;
+  const tk=tasks.find(z=>z.id===taskId),want=tk&&tk.effort?Math.ceil(tk.effort/SEC):1; // fill to the Time needed, as far as the free space runs
+  const span=k<N?Math.max(1,Math.min(want,freeFrom(d,o+k))):1;
+  plan.push({id:newId('a'),date:d,slot,start:k,span,task:taskId});dirtyPlan=true;persist();return true;
 }
 function moveAlloc(id,d,slot,start){
   const a=plan.find(x=>x.id===id);if(!a)return false;
