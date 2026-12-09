@@ -30,9 +30,13 @@ function unzip(buf) {                                   // returns async name ->
 const xml = s => new root.DOMParser().parseFromString(s, 'application/xml');
 const all = (n, tag) => Array.from(n.getElementsByTagNameNS('*', tag));
 const colIndex = ref => { let n = 0; for (const ch of ref.replace(/[^A-Za-z]/g, '').toUpperCase()) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1 };
-async function readXlsx(buf) {                          // first sheet as an array of rows of strings
+async function xlsxSheets(buf) {                        // the sheet names, in order
   const read = await unzip(buf);
-  const wb = xml(await read('xl/workbook.xml')), sheet = all(wb, 'sheet')[0];
+  return all(xml(await read('xl/workbook.xml')), 'sheet').map(s => s.getAttribute('name'));
+}
+async function readXlsx(buf, which) {                   // one sheet (default the first, or its index) as an array of rows of strings
+  const read = await unzip(buf);
+  const wb = xml(await read('xl/workbook.xml')), sheet = all(wb, 'sheet')[which || 0];
   const rid = sheet.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id') || sheet.getAttribute('r:id');
   const rel = all(xml(await read('xl/_rels/workbook.xml.rels')), 'Relationship').find(r => r.getAttribute('Id') === rid);
   const target = rel.getAttribute('Target'), path = target.startsWith('/') ? target.slice(1) : 'xl/' + target;
@@ -423,7 +427,7 @@ function possiblyLeft(store, roster) {
   return out.sort((a, b) => a.name.localeCompare(b.name));
 }
 
-const api = { readXlsx, readCsv, toCSV, splitStudent, ingestRows, newStore, addSnapshot, weeksOf, termsOf, finalSnap,
+const api = { readXlsx, xlsxSheets, readCsv, toCSV, splitStudent, ingestRows, newStore, addSnapshot, weeksOf, termsOf, finalSnap,
   lost2, lostDays, rateOf, geRate, isPerfect, tierOf, pctText, pctOf, cwuHit, cwuBlocks, recoverDays, impact, ingestAbsences, mergeAbsences, cwuRolling, dayOf, minsOf, CWU_CODES, scopeRecs, summarise, checkTotals,
   DEFAULTS, evaluateWeek, earlyWarning, spareDays, parseRosterRows, rosterCSV, rosterIndex, possiblyLeft, zero };
 root.AttCore = api;

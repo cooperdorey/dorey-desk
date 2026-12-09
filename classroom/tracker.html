@@ -264,6 +264,7 @@ dialog .row{margin-top:12px}
     <button role="tab" aria-selected="false" data-t="lsq">LSQ results</button>
     <button role="tab" aria-selected="false" data-t="asm">Assessments</button>
     <button role="tab" aria-selected="false" data-t="prg">Progress</button>
+    <button role="tab" aria-selected="false" data-t="skl">Skills</button>
     <button role="tab" aria-selected="false" data-t="cls">Classes</button>
   </div>
 
@@ -350,6 +351,23 @@ dialog .row{margin-top:12px}
       <span id="mMsg" class="note" style="margin:0"></span>
     </div>
     <div class="card" style="padding:0;overflow-x:auto"><div id="mGrid"></div></div>
+    <div class="row" style="margin-top:12px">
+      <button class="quiet" id="qPick">Import question marks…</button>
+      <input type="file" id="qFile" accept=".xlsx,.csv" hidden>
+      <span id="qMsg" class="note" style="margin:0"></span>
+    </div>
+    <div id="qPrev"></div>
+  </section>
+
+  <section id="t-skl" hidden>
+    <div class="row">
+      <label class="f">Class<select id="kkClass"></select></label>
+      <label class="f">Group by<select id="kkBy"><option value="outcome">Outcome</option><option value="topic">Topic</option></select></label>
+      <label class="f">View<select id="kkView"><option value="class">Class, task by task</option><option value="student">Each student</option></select></label>
+      <label class="f">Tasks<select id="kkTask"></select></label>
+      <span id="kkMsg" class="note" style="margin:0"></span>
+    </div>
+    <div class="card" style="padding:0;overflow-x:auto"><div id="kkGrid"></div></div>
   </section>
 
   <section id="t-prg" hidden>
@@ -430,12 +448,14 @@ dialog .row{margin-top:12px}
 
 <div id="printArea"></div>
 
+<script src="../admin/attendance-core.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CC=['id','last','first','class','course','left'];
 const TC=['class','date','lesson'];
+const QC=['class','item','q','outcome','topic','outof','id','mark'];
 const AC=['date','period','class','id','reason','lesson','status','notes'];
 const BC=['id','lesson','done'];
 const NC=['id','date','number','topic','outcomes','detail','status','crt','ht','dp','kind'];
@@ -443,7 +463,7 @@ const IC=['class','kind','item','name','outof','cmean','csd','date'];
 const RC=['class','kind','item','id','mark','done','im'];
 let NAWARD={classroomCodes:{},outcomes:{}};
 const DEFAULT_REASONS=['Explained','Learning Enrichment','SBAT','School Business','Sick','Suspension','Tafe','Truant','Unexplained','Wellbeing','Work Placement'];
-const S={classes:[],abs:[],taught:[],book:new Map(),naw:[],ritems:[],res:new Map(),dir:null,handles:{},loaded:false,dirty:false};
+const S={classes:[],abs:[],taught:[],book:new Map(),naw:[],ritems:[],res:new Map(),qdef:new Map(),qmk:new Map(),dir:null,handles:{},loaded:false,dirty:false};
 const E={marks:{},reason:''};
 const TOPICS=[];
 const COURSES=[];
@@ -550,10 +570,14 @@ function updateBar(){
     setMsg(S.dirty?where+' · unsaved changes':where+' · '+S.classes.length+' enrolments, '+S.abs.length+' absence rows');
   }
 }
-function loadFromText(ct,at,bt,nt,it,rt,tt){
+function loadFromText(ct,at,bt,nt,it,rt,tt,qt){
   const c=parseCSV(ct),tc=parseCSV(tt||''),a=parseCSV(at),b=parseCSV(bt),nw=parseCSV(nt),ri=parseCSV(it),rr=parseCSV(rt);
   S.ritems=ri.rows.filter(r=>r.class&&r.kind&&r.item).map(r=>{const o={};IC.forEach(k=>o[k]=r[k]||'');return o});
-  S.res=new Map();
+  S.res=new Map();S.qdef=new Map();S.qmk=new Map();
+  parseCSV(qt||'').rows.filter(r=>r.class&&r.item&&r.q).forEach(r=>{
+    const k=r.class+'|'+r.item;
+    if(!r.id){if(!S.qdef.has(k))S.qdef.set(k,[]);S.qdef.get(k).push({q:r.q,outcome:r.outcome||'',topic:r.topic||'',outof:r.outof||''})}
+    else if(r.mark!=='')S.qmk.set(k+'|'+r.q+'|'+r.id,r.mark)});
   rr.rows.filter(r=>r.id&&r.kind&&r.item&&(r.mark!==''||r.done)).forEach(r=>setRes(r.kind,r.class,r.item,r.id,{mark:r.mark,done:r.done?isoDate(r.done):'',im:r.im?'yes':''}));
   S.classes=c.rows.filter(r=>r.id&&r.class).map(r=>{
     const o={};CC.forEach(k=>o[k]=r[k]||'');
@@ -571,6 +595,13 @@ function loadFromText(ct,at,bt,nt,it,rt,tt){
   refreshAll();updateBar();
   if(reworded)setMsg(reworded+' N-award'+(reworded===1?'':'s')+' updated to the new wording · unsaved changes');
 }
+function qRows(){
+  const out=[];
+  S.qdef.forEach((defs,k)=>{const i=k.indexOf('|'),cls=k.slice(0,i),item=k.slice(i+1);
+    defs.forEach(d=>out.push({class:cls,item,q:d.q,outcome:d.outcome,topic:d.topic,outof:d.outof,id:'',mark:''}));
+    S.qmk.forEach((m,mk)=>{if(mk.startsWith(k+'|')){const rest=mk.slice(k.length+1),j=rest.indexOf('|');out.push({class:cls,item,q:rest.slice(0,j),outcome:'',topic:'',outof:'',id:rest.slice(j+1),mark:m})}})});
+  return out;
+}
 function bookRows(){return [...S.book].map(([k,done])=>{const i=k.indexOf('|');return {id:k.slice(0,i),lesson:k.slice(i+1),done}})}
 async function readHandle(dir,name){
   try{const h=await dir.getFileHandle(name);S.handles[name]=h;return await (await h.getFile()).text()}
@@ -581,8 +612,8 @@ $('openDir').onclick=async()=>{
   try{
     const dir=await window.showDirectoryPicker({mode:'readwrite'});
     S.dir=dir;S.handles={};
-    const ct=await readHandle(dir,'classes.csv'),at=await readHandle(dir,'absences.csv'),bt=await readHandle(dir,'bookwork.csv'),nt=await readHandle(dir,'nawards.csv'),it=await readHandle(dir,'resultitems.csv'),rt=await readHandle(dir,'results.csv'),tt=await readHandle(dir,'taught.csv');
-    loadFromText(ct,at,bt,nt,it,rt,tt);
+    const ct=await readHandle(dir,'classes.csv'),at=await readHandle(dir,'absences.csv'),bt=await readHandle(dir,'bookwork.csv'),nt=await readHandle(dir,'nawards.csv'),it=await readHandle(dir,'resultitems.csv'),rt=await readHandle(dir,'results.csv'),tt=await readHandle(dir,'taught.csv'),qt=await readHandle(dir,'questions.csv');
+    loadFromText(ct,at,bt,nt,it,rt,tt,qt);
     if(!ct&&!at){S.dirty=true;updateBar();setMsg('Folder open: '+dir.name+' · no files found yet, starting empty. Add a class on the Classes tab.')}
   }catch(e){ if(!e||e.name!=='AbortError') setMsg('Couldn’t open that folder. '+(e&&e.message?e.message:'')) }
 };
@@ -590,10 +621,11 @@ $('openFiles').onclick=()=>$('fileIn').click();
 $('fileIn').onchange=async ev=>{
   const files=[...ev.target.files];ev.target.value='';
   if(!files.length)return;
-  let ct='',at='',bt='',nt='',it='',rt='',tt='';
+  let ct='',at='',bt='',nt='',it='',rt='',tt='',qt='';
   for(const f of files){
     const t=await f.text(),p=parseCSV(t);
-    if(/taught/i.test(f.name)||(p.head.includes('lesson')&&p.head.includes('date')&&!p.head.includes('id'))) tt=t;
+    if(/question/i.test(f.name)||(p.head.includes('outcome')&&p.head.includes('q')&&p.head.includes('item'))) qt=t;
+    else if(/taught/i.test(f.name)||(p.head.includes('lesson')&&p.head.includes('date')&&!p.head.includes('id'))) tt=t;
     else if(/resultitem/i.test(f.name)||p.head.includes('outof')) it=t;
     else if(/^results/i.test(f.name)||(p.head.includes('mark')&&p.head.includes('kind'))) rt=t;
     else if(/naward/i.test(f.name)||p.head.includes('task')) nt=t;
@@ -602,7 +634,7 @@ $('fileIn').onchange=async ev=>{
     else if(p.head.includes('last')||p.head.includes('name')||/class/i.test(f.name)) ct=t;
   }
   S.dir=null;S.handles={};
-  loadFromText(ct,at,bt,nt,it,rt,tt);
+  loadFromText(ct,at,bt,nt,it,rt,tt,qt);
   setMsg('Files loaded'+(ct?'':' (no classes file chosen)')+(at?'':' (no absences file chosen)')+'. '+(S.dirty?'N-awards updated to the new wording. ':'')+'Save by downloading the files back over the originals.');
 };
 async function writeFile(name,text){
@@ -620,6 +652,7 @@ async function saveAll(){
     await writeFile('resultitems.csv',toCSV(IC,S.ritems));
     await writeFile('results.csv',toCSV(RC,resRows()));
     await writeFile('taught.csv',toCSV(TC,S.taught));
+    if(S.qdef.size||S.handles['questions.csv'])await writeFile('questions.csv',toCSV(QC,qRows()));
     S.dirty=false;updateBar();return true;
   }catch(e){setMsg('Couldn’t save to the folder: '+(e&&e.message?e.message:e)+'. Use Download both instead.');return false}
 }
@@ -636,6 +669,7 @@ $('dlAll').onclick=()=>{
   setTimeout(()=>download('resultitems.csv',toCSV(IC,S.ritems)),1200);
   setTimeout(()=>download('results.csv',toCSV(RC,resRows())),1500);
   setTimeout(()=>download('taught.csv',toCSV(TC,S.taught)),1800);
+  if(S.qdef.size)setTimeout(()=>download('questions.csv',toCSV(QC,qRows())),2100);
   S.dirty=false;updateBar();
 };
 window.addEventListener('beforeunload',e=>{if(S.dirty){e.preventDefault();e.returnValue=''}});
@@ -644,11 +678,11 @@ async function persist(){markDirty();if(S.dir)await saveAll()}
 /* ---------- tabs ---------- */
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
-  ['dash','entry','catch','prog','book','lsq','asm','prg','sum','naw','cls'].forEach(t=>$('t-'+t).hidden=(t!==b.dataset.t));
+  ['dash','entry','catch','prog','book','lsq','asm','prg','skl','sum','naw','cls'].forEach(t=>$('t-'+t).hidden=(t!==b.dataset.t));
   showGroup(groupOf(b.dataset.t));
   refreshAll();
 });
-const GROUPS={over:['dash'],att:['entry','sum'],work:['book','catch','prog','naw'],assess:['lsq','asm','prg'],setup:['cls']};
+const GROUPS={over:['dash'],att:['entry','sum'],work:['book','catch','prog','naw'],assess:['lsq','asm','prg','skl'],setup:['cls']};
 const groupOf=t=>Object.keys(GROUPS).find(g=>GROUPS[g].includes(t));
 function showGroup(g){
   document.querySelectorAll('#groups button').forEach(x=>x.setAttribute('aria-selected',x.dataset.g===g));
@@ -1278,6 +1312,7 @@ function resultsFor(kind){
     if(!confirm('Delete '+(it.name||K.label)+' for '+cls+(n?' and its '+n+' mark'+(n===1?'':'s'):'')+'?'))return;
     S.ritems=S.ritems.filter(r=>r!==it);
     [...S.res].forEach(([k,r])=>{if(r.kind===kind&&r.class===cls&&r.item===it.item)S.res.delete(k)});
+    if(kind==='task')dropQuestions(cls,it.item);
     drawResults(kind);await persist();
   });
   $(kind==='lsq'?'lAdd':'mAdd').onclick=async()=>{
@@ -1292,6 +1327,171 @@ function resultsFor(kind){
   };
 }
 resultsFor('lsq');resultsFor('task');
+
+/* ---------- question marks (imported from a marking spreadsheet) and the Skills views ---------- */
+const qKey=(cls,item)=>cls+'|'+item;
+function dropQuestions(cls,item){
+  const k=qKey(cls,item);S.qdef.delete(k);
+  [...S.qmk.keys()].forEach(m=>{if(m.startsWith(k+'|'))S.qmk.delete(m)});
+}
+const Q_LABEL=/^\d{1,2}\s?[a-z]{0,3}$/i,OUT_TAG=/[A-Za-z]+\d*\s*-\s*\d+/;
+/* find where things are in a marking sheet: the row of question labels (1a, 1b, 2a…), the outcome and topic rows near it,
+   the max-marks row under it, and the student rows (found by a Student ID column, else by rows of whole-number marks) */
+function detectLayout(rows){
+  const cell=(r,c)=>String(((rows[r]||[])[c])==null?'':(rows[r]||[])[c]).trim();
+  const num=(r,c)=>{const v=cell(r,c);if(v==='')return null;const n=Number(v);return isFinite(n)?n:null};
+  const W=Math.max(0,...rows.map(r=>r.length));
+  let labelRow=-1,qcols=[];
+  for(let r=0;r<Math.min(rows.length,40)&&labelRow<0;r++){
+    let run=[],best=[];
+    for(let c=0;c<=W;c++){if(c<W&&Q_LABEL.test(cell(r,c)))run.push(c);else{if(run.length>best.length)best=run;run=[]}}
+    if(best.length>=5&&best.some(c=>/[a-z]/i.test(cell(r,c)))){labelRow=r;qcols=best}
+  }
+  if(labelRow<0)return {error:'Couldn’t find a row of question labels (1a, 1b, 2a…).'};
+  const frac=(r,test)=>qcols.filter(c=>test(cell(r,c),c,r)).length/qcols.length;
+  let outRow=-1,topRow=-1;
+  for(let d=1;d<=6;d++)for(const r of [labelRow-d,labelRow+d]){
+    if(r<0||r>=rows.length)continue;
+    if(frac(r,v=>v!==''&&isNaN(Number(v)))<0.6)continue;
+    if(outRow<0&&frac(r,v=>OUT_TAG.test(v))>=0.6)outRow=r;
+    else if(topRow<0&&frac(r,v=>!OUT_TAG.test(v)&&v!=='')>=0.6)topRow=r;
+  }
+  let maxRow=-1;
+  for(let r=labelRow+1;r<Math.min(rows.length,labelRow+12);r++)if(frac(r,(v,c)=>num(r,c)!=null)>=0.6){maxRow=r;break}
+  if(maxRow<0)return {error:'Couldn’t find the row of marks available per question under the labels.'};
+  let idCol=-1,totCol=-1;
+  for(let r=0;r<=maxRow;r++)for(let c=0;c<W;c++){const v=cell(r,c);
+    if(idCol<0&&/^(student\s*(id|number|no\.?)|srn|id)$/i.test(v))idCol=c;
+    if(totCol<0&&/^total$/i.test(v))totCol=c}
+  const isMark=(v)=>v===''||(isFinite(Number(v))&&Math.abs(Number(v)*2-Math.round(Number(v)*2))<1e-9);
+  const stu=[];
+  for(let r=maxRow+1;r<rows.length;r++){
+    const any=qcols.some(c=>num(r,c)!=null);
+    if(idCol>=0){if(/^\d{4,}$/.test(cell(r,idCol)))stu.push(r)}
+    else if(any&&qcols.every(c=>isMark(cell(r,c))))stu.push(r);
+  }
+  if(!stu.length)return {error:'Couldn’t find any student rows under the marks row.'};
+  const qs=qcols.map(c=>({col:c,q:cell(labelRow,c),outcome:outRow>=0?cell(outRow,c):'',topic:topRow>=0?cell(topRow,c):'',outof:num(maxRow,c)}));
+  return {labelRow,outRow,topRow,maxRow,totCol,idCol,qs,stu};
+}
+let QIMP=null; /* the sheet being previewed: {rows,names,sheet,fname} */
+$('qPick').onclick=()=>{if(!S.loaded){$('qMsg').textContent='Open your folder or files first.';return}$('qFile').click()};
+$('qFile').onchange=async ev=>{
+  const f=ev.target.files[0];ev.target.value='';if(!f)return;
+  try{
+    const isX=/\.xlsx$/i.test(f.name);let names=[],rows;
+    if(isX){const buf=await f.arrayBuffer();names=await AttCore.xlsxSheets(buf);QIMP={buf,names,sheet:0,fname:f.name};rows=await AttCore.readXlsx(buf,0)}
+    else{rows=AttCore.readCsv(await f.text());QIMP={names:[],sheet:0,fname:f.name}}
+    QIMP.rows=rows;drawQPreview();
+  }catch(e){$('qMsg').textContent='Couldn’t read that file: '+(e&&e.message||e)}
+};
+function drawQPreview(){
+  const box=$('qPrev');if(!QIMP){box.innerHTML='';return}
+  const cls=$('mClass').value,students=studentsIn(cls),L=detectLayout(QIMP.rows);
+  const tasks=itemsFor('task',cls);
+  const sheetSel=QIMP.names.length>1?'<label class="f">Sheet<select id="qSheet">'+QIMP.names.map((n,i)=>'<option value="'+i+'"'+(i===QIMP.sheet?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>':'';
+  const taskSel='<label class="f">Import into<select id="qTask">'+tasks.map(t=>'<option value="'+esc(t.item)+'"'+(QIMP.task===t.item?' selected':'')+'>'+esc(t.name)+'</option>').join('')+'<option value="new"'+(!tasks.length||QIMP.task==='new'?' selected':'')+'>A new task</option></select></label>';
+  if(L.error){box.innerHTML='<div class="card" style="padding:12px 14px;margin-top:10px"><div class="row">'+sheetSel+'</div><p class="empty" style="margin:6px 0">'+esc(L.error)+' Pick another sheet, or check the file.</p></div>';wireQ();return}
+  const out=L.qs.reduce((a,q)=>a+(q.outof||0),0);
+  const mism=L.stu.length!==students.length;
+  const totals=L.stu.map(r=>L.qs.reduce((a,q)=>{const v=Number(String((QIMP.rows[r]||[])[q.col]||'').trim());return a+(isFinite(v)&&String((QIMP.rows[r]||[])[q.col]||'').trim()!==''?v:0)},0));
+  const shTot=L.totCol>=0?L.stu.map(r=>{const v=Number(String((QIMP.rows[r]||[])[L.totCol]||'').trim());return isFinite(v)?v:null}):null;
+  const outs=[...new Set(L.qs.map(q=>q.outcome).filter(Boolean))],tops=[...new Set(L.qs.map(q=>q.topic).filter(Boolean))];
+  const body=students.map((st,i)=>{const t=totals[i];const sd=shTot?shTot[i]:null;const bad=sd!=null&&t!=null&&Math.abs(sd-t)>0.01;
+    return '<tr><td class="st">'+esc(fullName(st))+'</td><td class="zc">'+(i<L.stu.length?(t+' / '+out):'<span class="zdn">no row</span>')+'</td>'+(shTot?'<td class="zc'+(bad?' zdn':'')+'">'+(sd==null?'':sd)+'</td>':'')+'</tr>'}).join('');
+  box.innerHTML='<div class="card" style="padding:12px 14px;margin-top:10px">'+
+    '<div class="row">'+sheetSel+taskSel+'<button class="solid" id="qGo"'+(mism&&!QIMP.force?' disabled':'')+'>Import</button><button class="quiet" id="qCancel">Cancel</button></div>'+
+    '<p class="note" style="margin:6px 0">'+L.qs.length+' question parts, '+out+' marks · outcomes: '+esc(outs.join(', ')||'none found')+' · topics: '+esc(tops.join(', ')||'none found')+' · '+L.stu.length+' student rows for '+students.length+' students in '+esc(cls)+'. Rows are matched to students in the tracker’s order (surname, then first name).</p>'+
+    (mism?'<p class="zdn" style="margin:6px 0">The sheet has '+L.stu.length+' student rows but the class has '+students.length+'. Tick this only if they still line up in order: <label><input type="checkbox" id="qForce"'+(QIMP.force?' checked':'')+'> match in order anyway</label></p>':'')+
+    '<table class="rgrid zgrid"><thead><tr><th class="st">Student (tracker order)</th><th>Total from marks</th>'+(shTot?'<th>Sheet’s TOTAL</th>':'')+'</tr></thead><tbody>'+body+'</tbody></table></div>';
+  wireQ(L,totals);
+}
+function wireQ(L,totals){
+  const q=id=>document.getElementById(id);
+  if(q('qSheet'))q('qSheet').onchange=async ev=>{QIMP.sheet=+ev.target.value;QIMP.rows=await AttCore.readXlsx(QIMP.buf,QIMP.sheet);drawQPreview()};
+  if(q('qTask'))q('qTask').onchange=ev=>{QIMP.task=ev.target.value};
+  if(q('qForce'))q('qForce').onchange=ev=>{QIMP.force=ev.target.checked;drawQPreview()};
+  if(q('qCancel'))q('qCancel').onclick=()=>{QIMP=null;drawQPreview()};
+  if(q('qGo'))q('qGo').onclick=async()=>{
+    const cls=$('mClass').value,students=studentsIn(cls);
+    const sel=q('qTask').value;let it;
+    if(sel==='new'){
+      const items=itemsFor('task',cls),n=items.reduce((m,r)=>Math.max(m,+r.item||0),0)+1;
+      it={class:cls,kind:'task',item:String(n),name:'Task '+n,outof:'',cmean:'',csd:'',date:''};S.ritems.push(it);
+    }else it=S.ritems.find(r=>r.kind==='task'&&r.class===cls&&r.item===sel);
+    dropQuestions(cls,it.item);
+    const k=qKey(cls,it.item),qn=new Set();
+    S.qdef.set(k,L.qs.map(x=>({q:x.q,outcome:x.outcome,topic:x.topic,outof:String(x.outof==null?'':x.outof)})));
+    const out=L.qs.reduce((a,x)=>a+(x.outof||0),0);
+    it.outof=String(out);
+    let marked=0;
+    students.forEach((st,i)=>{
+      const r=L.stu[i];if(r==null)return;let any=false,sum=0;
+      L.qs.forEach(x=>{const raw=String((QIMP.rows[r]||[])[x.col]==null?'':(QIMP.rows[r]||[])[x.col]).trim();
+        if(raw===''||!isFinite(Number(raw)))return;S.qmk.set(k+'|'+x.q+'|'+st.id,raw);any=true;sum+=Number(raw)});
+      if(any){setRes('task',cls,it.item,st.id,{mark:String(Math.round(sum*100)/100)});marked++}
+    });
+    QIMP=null;$('qPrev').innerHTML='';
+    $('qMsg').textContent='Imported '+L.qs.length+' questions for '+marked+' students into '+it.name+' (total marks set from the question marks).';
+    drawResults('task');drawProgress();drawSkills();await persist();
+  };
+}
+
+/* Skills: percentage by outcome or topic, from the imported question marks */
+const tagsOf=v=>String(v||'').split(/[,;\/]/).map(x=>x.trim()).filter(Boolean);
+function skillData(cls,by){
+  const items=itemsFor('task',cls).filter(it=>S.qdef.has(qKey(cls,it.item))).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')||(+a.item)-(+b.item));
+  const students=studentsIn(cls),tags=new Set(),cells=new Map(); /* tag|item|id -> {got,out} */
+  items.forEach(it=>{
+    const k=qKey(cls,it.item);
+    S.qdef.get(k).forEach(d=>{const ts=tagsOf(d[by]),out=Number(d.outof);if(!(out>0))return;
+      ts.forEach(t=>{tags.add(t);students.forEach(st=>{const m=S.qmk.get(k+'|'+d.q+'|'+st.id);if(m==null)return;
+        const m2=Number(m);if(!isFinite(m2))return;const ck=t+'|'+it.item+'|'+st.id,c=cells.get(ck)||{got:0,out:0};c.got+=m2;c.out+=out;cells.set(ck,c)})})});
+  });
+  return {items,students,tags:[...tags].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})),cells};
+}
+function drawSkills(){
+  const box=$('kkGrid');if(!box)return;
+  const say=t=>{box.innerHTML='<p class="empty" style="padding:10px 12px;margin:0">'+t+'</p>';$('kkMsg').textContent=''};
+  if(!S.loaded)return say('Open your folder or files first.');
+  const cls=$('kkClass').value;if(!cls)return say('No classes yet. Add students on the Classes tab.');
+  const by=$('kkBy').value,view=$('kkView').value,D=skillData(cls,by);
+  const sel=$('kkTask'),cur=sel.value;
+  sel.innerHTML='<option value="all">All tasks</option>'+D.items.map(it=>'<option value="'+esc(it.item)+'">'+esc(it.name)+'</option>').join('');
+  if([...sel.options].some(o=>o.value===cur))sel.value=cur;
+  if(!D.items.length)return say('No question marks yet. On the Assessments tab use “Import question marks…”.');
+  if(!D.tags.length)return say('The imported questions have no '+by+' tags.');
+  const P=(g,o)=>o>0?g/o*100:null,pc=v=>v==null?'':Math.round(v)+'%';
+  const sum=(tag,items,ids)=>{let g=0,o=0;items.forEach(it=>ids.forEach(id=>{const c=D.cells.get(tag+'|'+it.item+'|'+id);if(c){g+=c.got;o+=c.out}}));return {g,o}};
+  const ids=D.students.map(s=>s.id);
+  if(view==='class'){
+    const head='<tr><th class="st">'+(by==='outcome'?'Outcome':'Topic')+'</th>'+D.items.map(it=>'<th>'+esc(it.name)+'<small>'+esc(it.date?showShort(it.date):'no date')+'</small></th>').join('')+'<th>Change</th></tr>';
+    const body=D.tags.map(t=>{
+      const ps=D.items.map(it=>{const x=sum(t,[it],ids);return P(x.g,x.o)}),got=ps.filter(v=>v!=null);
+      const ch=got.length>=2?got[got.length-1]-got[0]:null;
+      return '<tr><td class="st">'+esc(t)+'</td>'+ps.map(v=>'<td class="zc" style="background:'+pctBg(v)+'"><b>'+pc(v)+'</b></td>').join('')+'<td class="zc">'+(ch==null?'':(ch<=-10?'<span class="zdn">▼ '+Math.round(ch)+'</span>':ch>=10?'<span class="zup">▲ +'+Math.round(ch)+'</span>':'<span class="zfl">→ '+(ch>0?'+':'')+Math.round(ch)+'</span>'))+'</td></tr>'}).join('');
+    box.innerHTML='<table class="rgrid zgrid"><thead>'+head+'</thead><tbody>'+body+'</tbody></table>';
+    $('kkMsg').textContent=D.students.length+' students · class percentage per '+by+' for each task · Change = last task minus first (points)';
+  }else{
+    const useItems=sel.value==='all'?D.items:D.items.filter(it=>it.item===sel.value);
+    const latest=D.items[D.items.length-1],earlier=D.items.slice(0,-1);
+    const head='<tr><th class="st">Student</th>'+D.tags.map(t=>'<th>'+esc(t)+'</th>').join('')+'<th>Weakest</th></tr>';
+    const body=D.students.map(st=>{
+      const row=D.tags.map(t=>{const x=sum(t,useItems,[st.id]);return {p:P(x.g,x.o),o:x.o}});
+      const cellsH=D.tags.map((t,i)=>{
+        const r=row[i];let ch='';
+        if(sel.value==='all'&&earlier.length){const a=sum(t,earlier,[st.id]),b=sum(t,[latest],[st.id]),pa=P(a.g,a.o),pb=P(b.g,b.o);
+          if(pa!=null&&pb!=null){const d=pb-pa;ch='<span class="'+(d<=-10?'zdn':d>=10?'zup':'zfl')+'" title="Latest task minus earlier tasks, in points">'+(d<=-10?'▼':d>=10?'▲':'→')+' '+(d>0?'+':'')+Math.round(d)+'</span>'}}
+        return '<td class="zc" style="background:'+pctBg(r.p)+'"><b>'+pc(r.p)+'</b>'+(ch?'<span class="rp">'+ch+'</span>':'')+'</td>'});
+      const weak=row.map((r,i)=>({t:D.tags[i],p:r.p,o:r.o})).filter(x=>x.p!=null&&x.o>=3).sort((a,b)=>a.p-b.p).slice(0,2).map(x=>x.t);
+      return '<tr><td class="st">'+esc(fullName(st))+'</td>'+cellsH.join('')+'<td class="zc">'+esc(weak.join(', '))+'</td></tr>'}).join('');
+    const foot='<tr><th class="st">Class</th>'+D.tags.map(t=>{const x=sum(t,useItems,ids);return '<td class="zc"><b>'+pc(P(x.g,x.o))+'</b></td>'}).join('')+'<td></td></tr>';
+    box.innerHTML='<table class="rgrid zgrid"><thead>'+head+'</thead><tbody>'+body+'</tbody><tfoot>'+foot+'</tfoot></table>';
+    $('kkMsg').textContent=D.students.length+' students · percentage by '+by+(sel.value==='all'?' across all tasks, with the change from earlier tasks to the latest task':' for the chosen task')+' · Weakest = the two lowest (3+ marks)';
+  }
+}
+['kkClass','kkBy','kkView','kkTask'].forEach(id=>$(id).onchange=drawSkills);
+$('mClass').addEventListener('change',()=>{if(QIMP)drawQPreview()});
 
 /* ---------- progress: z-scores of each assessment task against the course (cohort) average and SD ---------- */
 const zBg=z=>z==null?'':'hsla('+Math.round(60+Math.max(-1.5,Math.min(1.5,z))/1.5*60)+',65%,50%,.25)';
@@ -1559,7 +1759,7 @@ $('dPrint').onclick=()=>{
 $('dClass').onchange=drawDash;$('dEnd').oninput=drawDash;$('dN').oninput=drawDash;
 
 /* ---------- one class for every tab (each tab can still override) ---------- */
-const CLS_SELECTS=['eClass','cClass','sClass','bClass','pClass','lClass','mClass','rClass','nClass','dClass','kClass'];
+const CLS_SELECTS=['eClass','cClass','sClass','bClass','pClass','lClass','mClass','rClass','kkClass','nClass','dClass','kClass'];
 const OVR=new Set();
 function syncClass(){
   const g=$('gClass').value;
@@ -1587,6 +1787,7 @@ function refreshAll(){
   fillSelect($('lClass'),active);
   fillSelect($('mClass'),active);
   fillSelect($('rClass'),active);
+  fillSelect($('kkClass'),active);
   fillSelect($('nClass'),active);
   fillSelect($('dClass'),active);
   fillSelect($('kClass'),any);
@@ -1596,7 +1797,7 @@ function refreshAll(){
   if(!$('nDate').value)$('nDate').value=todayISO();
   if(!$('dEnd').value)$('dEnd').value=todayISO();
   if(S.loaded)loadMarks();else drawRoll();
-  drawCatch();drawSummary();fillBookTopics();fillProgTopics();fillNTopics();drawNaw();drawDash();drawClasses();drawResults('lsq');drawResults('task');drawProgress();
+  drawCatch();drawSummary();fillBookTopics();fillProgTopics();fillNTopics();drawNaw();drawDash();drawClasses();drawResults('lsq');drawResults('task');drawProgress();drawSkills();
 }
 $('eDate').value=todayISO();
 refreshAll();
