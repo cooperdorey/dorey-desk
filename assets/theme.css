@@ -36,3 +36,23 @@ body{animation:ddFade .3s ease both}
 .ddtheme svg{width:18px;height:18px}
 @media print{.ddtheme{display:none!important}body{animation:none}.tiles>*,#deck>*{animation:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;transition-duration:.001ms!important}.choice:hover,.btn:hover{transform:none}}
+
+/* dashboard on the start page */
+.dash{display:grid;gap:18px;margin:26px 0 8px;animation:ddUp .5s cubic-bezier(.2,.7,.2,1) both}
+.drow{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.dcard{display:flex;flex-direction:column;gap:6px;padding:24px 28px;border-radius:18px;background:var(--sheet);border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:transform .2s,box-shadow .2s,border-color .2s}
+.dcard:hover{transform:translateY(-3px);border-color:var(--brand);box-shadow:0 14px 30px -16px rgba(0,0,0,.45)}
+.dk{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--brand);font-weight:700}
+.dt{font-family:var(--display);font-size:26px;font-weight:600;letter-spacing:-.01em;line-height:1.15}
+.ds{color:var(--muted);font-size:14px}
+.dgo{margin-top:8px;align-self:flex-start;background:var(--brand);color:var(--brand-ink);padding:9px 18px;border-radius:10px;font-size:14px;font-weight:700}
+.dstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px}
+.dstat{padding:16px 20px;border-radius:14px;background:var(--sheet);border:1px solid var(--line);display:flex;flex-direction:column}
+.dstat b{font-family:var(--display);font-size:34px;font-weight:500;line-height:1.1}
+.dstat span{font-size:13px;color:var(--muted)}
+.dchips{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.dchips>span{font-size:13px;color:var(--muted);margin-right:4px}
+.dchip{display:flex;gap:8px;align-items:center;padding:8px 15px;border-radius:999px;background:var(--sheet);border:1px solid var(--line);font-size:13px;font-weight:600;text-decoration:none;color:var(--ink);transition:transform .15s,border-color .15s}
+.dchip:hover{transform:translateY(-2px);border-color:var(--brand)}
+.dchip i{width:9px;height:9px;border-radius:50%;display:block}
+.tiles.start .choice{min-height:200px}

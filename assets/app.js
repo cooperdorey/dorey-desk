@@ -159,7 +159,7 @@ function route(){
   if (!M.site && parts[0]==='admin') return showAdmin();
   showStart();
 }
-function showHome(){ $('lesson').hidden = true; $('drb').hidden = true; $('tools').hidden = true; $('home').hidden = false; $('status').hidden = true; window.scrollTo(0,0) }
+function showHome(){ const dd = $('dash'); if (dd) dd.remove(); $('lesson').hidden = true; $('drb').hidden = true; $('tools').hidden = true; $('home').hidden = false; $('status').hidden = true; window.scrollTo(0,0) }
 function crumbs(items, el){
   $(el||'homeCrumbs').innerHTML = items.map(i => i.href ? `<a href="${i.href}">${esc(i.label)}</a>` : `<span>${esc(i.label)}</span>`).join('');
 }
@@ -201,12 +201,52 @@ async function showStart(){
     <span class="big">Day book</span><span class="small">Weekly planner: class, lesson and notes for each period</span>`;
   tiles.replaceChildren(lessons, day, gens, room, adm);
   document.title = 'Dorey Desk';
+  buildDash(tiles, courses);
   const g = await loadGenerators();
   const c = $('genCount'); if (c && g.length) c.textContent = `Random questions with worked solutions · ${plural(g.length,'generator')}`;
   const k = await loadClassroom();
   const r = $('roomCount'); if (r && k.length) r.textContent = `The classroom plan and seating chart · ${plural(k.length,'tool')}`;
   const ad = await loadAdmin();
   const q = $('adminCount'); if (q && ad.length) q.textContent = `Whole-school tools · ${plural(ad.length,'tool')}`;
+}
+
+// ---------- home: dashboard (greeting, continue, counts, course shortcuts) ----------
+let TERMS = null;
+async function termLine(){
+  const d = new Date(), iso = d.toISOString().slice(0,10), day = d.toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'});
+  try {
+    if (!TERMS){ const r = await fetch('classroom/nsw-terms.json',{cache:'no-store'}); TERMS = r.ok ? await r.json() : {} }
+    const y = (TERMS.years||{})[String(d.getFullYear())];
+    if (y){
+      const ix = y.terms.findIndex(t => iso >= t[0] && iso <= t[1]);
+      if (ix > -1){
+        const st = new Date(y.terms[ix][0] + 'T00:00:00'); st.setDate(st.getDate() - ((st.getDay() + 6) % 7));
+        return `${day} · Term ${ix+1}, Week ${Math.floor((new Date(iso + 'T00:00:00') - st) / 6048e5) + 1}`;
+      }
+      return day + ' · Holidays';
+    }
+  } catch(e){}
+  return day;
+}
+async function buildDash(tiles, courses){
+  const h = new Date().getHours();
+  $('prompt').textContent = h < 12 ? 'Good morning.' : h < 17 ? 'Good afternoon.' : 'Good evening.';
+  $('promptSub').textContent = await termLine();
+  if (!$('home') || $('home').hidden || !$('prompt').textContent) return;
+  const last = byId(recall('lc-lesson') || '');
+  const cont = last
+    ? `<a class="dcard cont" href="#${esc(last.id)}"><span class="dk">Continue where you left off</span><span class="dt">${esc(last.code)} · ${esc(last.title.replace(/\$/g,''))}</span><span class="ds">${esc(last.c.short||last.c.name)}</span><span class="dgo">Open lesson</span></a>`
+    : `<a class="dcard cont" href="#lessons"><span class="dk">Start here</span><span class="dt">Choose a course and open a lesson</span><span class="dgo">Browse lessons</span></a>`;
+  const today = `<a class="dcard" href="classroom/daybook.html"><span class="dk">Today</span><span class="dt">Your timetable, lessons and tasks</span><span class="ds">Open your folder in the Day book to see today.</span><span class="dgo">Open Day book</span></a>`;
+  const g = await loadGenerators(), nDrb = M.years.reduce((n,y)=>n+y.courses.reduce((m,c)=>m+c.topics.filter(t=>t.drb).length,0),0);
+  const stat = (n,l) => `<div class="dstat"><b>${n}</b><span>${l}</span></div>`;
+  const chips = M.years.flatMap(y => y.courses.map(c => ({y, c}))).map(({y, c}) => `<a class="dchip" href="#${esc(y.id)}/${esc(c.id)}"><i style="background:${esc(c.colour||'#9AA1AB')}"></i>${esc(c.short||c.name)}</a>`).join('');
+  const el = document.createElement('section'); el.id = 'dash'; el.className = 'dash'; el.setAttribute('aria-label','Dashboard');
+  el.innerHTML = `<div class="drow">${cont}${today}</div>
+    <div class="dstats">${stat(LIST.length,'lessons')}${stat(courses.length,'courses')}${stat(g.length||'–','generators')}${stat(nDrb,'resource books')}</div>
+    <div class="dchips"><span>Courses</span>${chips}</div>`;
+  const old = $('dash'); if (old) old.remove();
+  tiles.before(el);
 }
 
 // ---------- home: admin ----------
