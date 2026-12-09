@@ -2,12 +2,8 @@
    Read-only. The folder is chosen with the File System Access API; only the folder *handle* (a permission token, no data) is kept in this
    browser's IndexedDB so one click reconnects it next visit. Nothing from the files is stored. Student data is never read here. */
 (function(){
-  const DB='dd-home', ST='kv';
-  const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(ST);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
-  const kv=async(mode,fn)=>{const db=await idb();return new Promise((res,rej)=>{const t=db.transaction(ST,mode),s=t.objectStore(ST),q=fn(s);t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
-  const getH=()=>kv('readonly',s=>s.get('dir')).catch(()=>null);
-  const setH=h=>kv('readwrite',s=>s.put(h,'dir')).catch(()=>{});
-  const clearH=()=>kv('readwrite',s=>s.delete('dir')).catch(()=>{});
+  const F=window.DDFolder;
+  const getH=()=>F.get(), setH=h=>F.set(h), clearH=()=>F.forget();
   const pad=n=>String(n).padStart(2,'0');
   const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
   const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
@@ -27,7 +23,7 @@
   }
   async function read(dir,name){try{return await (await (await dir.getFileHandle(name)).getFile()).text()}catch(e){return ''}}
   async function perm(h,ask){
-    if(!h)return false;const o={mode:'read'};
+    if(!h)return false;const o={mode:'readwrite'};
     if((await h.queryPermission(o))==='granted')return true;
     return ask?(await h.requestPermission(o))==='granted':false;
   }
@@ -71,6 +67,6 @@
     return {date,today,isToday:date===today,school:inTerm(date)&&!off(date),periods,tasks,openCount:open.length};
   }
   window.DDToday={getH,setH,clearH,perm,load,
-    async connect(){const h=await window.showDirectoryPicker({mode:'read'});await setH(h);return h},
-    supported:typeof window.showDirectoryPicker==='function'};
+    async connect(force){return F.pick({force})},
+    supported:F.supported};
 })();

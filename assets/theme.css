@@ -84,3 +84,6 @@ a.dprow:hover{background:var(--course-tint)}
 .dchip{display:flex;gap:8px;align-items:center;padding:8px 15px;border-radius:999px;background:var(--sheet);border:1px solid var(--line);font-size:13px;font-weight:600;text-decoration:none;color:var(--ink);transition:transform .15s,border-color .15s}
 .dchip:hover{transform:translateY(-2px);border-color:var(--brand)}
 .dchip i{width:9px;height:9px;border-radius:50%;display:block}
+.dfolder{margin-top:auto;padding:12px;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.dfolder:empty{display:none}.dfolder b{color:var(--ink);font-size:13px;word-break:break-word}
+.dfolder button{margin-top:6px;align-self:flex-start;background:none;border:0;padding:0;color:var(--brand);font:inherit;font-weight:600;cursor:pointer}

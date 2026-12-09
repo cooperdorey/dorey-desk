@@ -235,6 +235,7 @@ dialog .row{margin-top:12px}
 }
 </style>
 <link rel="stylesheet" href="../assets/theme.css?v=dev">
+<script src="../assets/folder.js?v=dev"></script>
 </head>
 <body>
 <div class="wrap">
@@ -619,16 +620,18 @@ async function readHandle(dir,name){
   try{const h=await dir.getFileHandle(name);S.handles[name]=h;return await (await h.getFile()).text()}
   catch(e){ if(e&&e.name==='NotFoundError'){S.handles[name]=null;return ''} throw e }
 }
-$('openDir').onclick=async()=>{
+async function openFolder(force,quiet){
   if(!FSA){setMsg('This browser can’t open folders. Use Open files… instead (Chrome or Edge can do both).');return}
   try{
-    const dir=await window.showDirectoryPicker({mode:'readwrite'});
+    const dir=await DDFolder.pick({force,quiet});if(!dir)return;
     S.dir=dir;S.handles={};
     const ct=await readHandle(dir,'classes.csv'),at=await readHandle(dir,'absences.csv'),bt=await readHandle(dir,'bookwork.csv'),nt=await readHandle(dir,'nawards.csv'),it=await readHandle(dir,'resultitems.csv'),rt=await readHandle(dir,'results.csv'),tt=await readHandle(dir,'taught.csv'),qt=await readHandle(dir,'questions.csv');
     loadFromText(ct,at,bt,nt,it,rt,tt,qt);
     if(!ct&&!at){S.dirty=true;updateBar();setMsg('Folder open: '+dir.name+' · no files found yet, starting empty. Add a class on the Classes tab.')}
   }catch(e){ if(!e||e.name!=='AbortError') setMsg('Couldn’t open that folder. '+(e&&e.message?e.message:'')) }
-};
+}
+$('openDir').onclick=()=>openFolder(false);
+if(window.DDFolder)DDFolder.addChange($('openDir'),openFolder);
 $('openFiles').onclick=()=>$('fileIn').click();
 $('fileIn').onchange=async ev=>{
   const files=[...ev.target.files];ev.target.value='';
@@ -1938,7 +1941,7 @@ $('eDate').value=todayISO();
 refreshAll();
 loadReasons();
 loadNawardConfig();
-loadTopics();
+loadTopics().then(()=>{if(window.DDFolder)DDFolder.auto(()=>openFolder(false,true))});
 if(!FSA)setMsg('This browser can’t open folders, so use Open files… and download your changes. (Chrome or Edge can open a folder and save straight back.)');
 </script>
 <script src="../assets/nav.js?v=dev"></script>

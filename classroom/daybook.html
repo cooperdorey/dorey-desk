@@ -173,6 +173,7 @@ canvas.pv{width:100%;border:1px solid var(--line);border-radius:10px;background:
 [hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="../assets/theme.css?v=dev">
+<script src="../assets/folder.js?v=dev"></script>
 </head>
 <body>
 <div class="wrap" id="wrap">
@@ -470,10 +471,10 @@ async function saveSignature(png){
   if(dir){await writeFile('signature.png',await (await fetch(png)).blob())}
   else downloadBlob('signature.png',await (await fetch(png)).blob());
 }
-$('openDir').onclick=async()=>{
+async function openFolder(force,quiet){
   if(!FSA){setMsg('This browser can’t open folders. Use Open files… instead (Chrome or Edge on a computer can do both).');return}
   try{
-    const d=await window.showDirectoryPicker({mode:'readwrite'});
+    const d=await DDFolder.pick({force,quiet});if(!d)return;
     if(dirty&&!confirm('You have unsaved changes on screen. Open the folder and replace them?'))return;
     dir=d;handles={};
     const f=await readHandle('daybook.csv');loadDays(f?await f.text():'');
@@ -487,7 +488,9 @@ $('openDir').onclick=async()=>{
     dirty=false;updateBar();render();
     if(!f)setMsg('Folder open: '+dir.name+' · no daybook.csv yet, starting empty. It is created when you add a lesson.');
   }catch(e){if(!e||e.name!=='AbortError')setMsg('Couldn’t open that folder. '+(e&&e.message||''))}
-};
+}
+$('openDir').onclick=()=>openFolder(false);
+if(window.DDFolder)DDFolder.addChange($('openDir'),openFolder);
 $('openFiles').onclick=()=>$('fileIn').click();
 $('fileIn').onchange=async ev=>{
   const files=[...ev.target.files];ev.target.value='';if(!files.length)return;
@@ -1600,6 +1603,7 @@ render();defaultTerms();
     $('taskBtn').classList.toggle('solid',sideOn&&sideWide());layoutSide();
     const pm=decodeURIComponent(location.hash.slice(1)).match(/^plan\/(.+)$/);if(pm){PLAN=DATA.lessons.find(l=>l.id===pm[1])||null;planBanner()}
     render();
+    if(window.DDFolder)DDFolder.auto(()=>openFolder(false,true));
   }catch(e){banner('Could not load the site’s lessons (manifest.json). Open this page from the Dorey Desk site.',true)}
 })();
 })();

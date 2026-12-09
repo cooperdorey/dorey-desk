@@ -240,7 +240,7 @@ async function buildDash(tiles, courses){
   const g = await loadGenerators(), nDrb = M.years.reduce((n,y)=>n+y.courses.reduce((m,c)=>m+c.topics.filter(t=>t.drb).length,0),0);
   const nav = [['Home','#',1],['Lessons','#lessons'],['Day book','classroom/daybook.html'],['Classroom','#classroom'],['Generators','#generators'],['Admin','#admin']];
   const sb = document.createElement('aside'); sb.id = 'dsb'; sb.className = 'dsb';
-  sb.innerHTML = `<a class="dlogo" href="#"><img src="assets/icons/icon.svg" alt="" width="28" height="28"><span>Dorey Desk</span></a><nav aria-label="Site">${nav.map(n=>`<a href="${n[1]}"${n[2]?' aria-current="page"':''}>${n[0]}</a>`).join('')}</nav>`;
+  sb.innerHTML = `<a class="dlogo" href="#"><img src="assets/icons/icon.svg" alt="" width="28" height="28"><span>Dorey Desk</span></a><nav aria-label="Site">${nav.map(n=>`<a href="${n[1]}"${n[2]?' aria-current="page"':''}>${n[0]}</a>`).join('')}</nav><div class="dfolder" id="dFolder"></div>`;
   const stat = (n,l) => `<div class="dstat"><b>${n}</b><span>${l}</span></div>`;
   const chips = M.years.flatMap(y => y.courses.map(c => ({y, c}))).map(({y, c}) => `<a class="dchip" href="#${esc(y.id)}/${esc(c.id)}"><i style="background:${esc(c.colour||'#9AA1AB')}"></i>${esc(c.short||c.name)}</a>`).join('');
   const last = byId(recall('lc-lesson') || '');
@@ -264,6 +264,9 @@ async function buildDash(tiles, courses){
     };
   };
   const run = async hd => {
+    const f = $('dFolder');
+    if (f){ f.innerHTML = `<span>School folder</span><b>${esc(hd.name)}</b><button type="button" id="dChange">Change folder</button>`;
+      $('dChange').onclick = async () => { try { run(await T.connect(true)) } catch(e){} } }
     try { fillDash(await T.load(hd)) }
     catch(e){ connectCards('Try again') }
   };
