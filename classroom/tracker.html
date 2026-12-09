@@ -121,6 +121,11 @@ td.n,th.n{text-align:right}
 .rgrid .rnum{width:64px;text-align:center}
 .rgrid .rmk{width:60px;text-align:center;padding:4px 4px}
 .rgrid .rmk.over{border-color:var(--bad);color:var(--bad)}
+.rgrid .rdl{display:block;font-size:10.5px;color:var(--muted);margin-top:3px}
+.rgrid .rdt{width:122px;padding:2px 4px;font-size:12px}
+.rgrid .rdone.late{border-color:var(--warn,#C9850A);background:color-mix(in srgb,var(--warn,#C9850A) 15%,transparent)}
+.rgrid .rim{display:flex;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:600;margin-top:3px}
+.rgrid .rim[hidden]{display:none}
 .rgrid .rp{display:block;font-size:11px;color:var(--muted);min-height:15px}
 .rgrid .rz{min-height:0}
 .rgrid .rdel{padding:0 6px;font-size:12px;margin-left:3px}
@@ -419,8 +424,8 @@ const TC=['class','date','lesson'];
 const AC=['date','period','class','id','reason','lesson','status','notes'];
 const BC=['id','lesson','done'];
 const NC=['id','date','number','topic','outcomes','detail','status','crt','ht','dp','kind'];
-const IC=['class','kind','item','name','outof','cmean','csd'];
-const RC=['class','kind','item','id','mark'];
+const IC=['class','kind','item','name','outof','cmean','csd','date'];
+const RC=['class','kind','item','id','mark','done','im'];
 let NAWARD={classroomCodes:{},outcomes:{}};
 const DEFAULT_REASONS=['Explained','Learning Enrichment','SBAT','School Business','Sick','Suspension','Tafe','Truant','Unexplained','Wellbeing','Work Placement'];
 const S={classes:[],abs:[],taught:[],book:new Map(),naw:[],ritems:[],res:new Map(),dir:null,handles:{},loaded:false,dirty:false};
@@ -534,7 +539,7 @@ function loadFromText(ct,at,bt,nt,it,rt,tt){
   const c=parseCSV(ct),tc=parseCSV(tt||''),a=parseCSV(at),b=parseCSV(bt),nw=parseCSV(nt),ri=parseCSV(it),rr=parseCSV(rt);
   S.ritems=ri.rows.filter(r=>r.class&&r.kind&&r.item).map(r=>{const o={};IC.forEach(k=>o[k]=r[k]||'');return o});
   S.res=new Map();
-  rr.rows.filter(r=>r.id&&r.kind&&r.item&&r.mark!=='').forEach(r=>setRes(r.kind,r.class,r.item,r.id,r.mark));
+  rr.rows.filter(r=>r.id&&r.kind&&r.item&&(r.mark!==''||r.done)).forEach(r=>setRes(r.kind,r.class,r.item,r.id,{mark:r.mark,done:r.done?isoDate(r.done):'',im:r.im?'yes':''}));
   S.classes=c.rows.filter(r=>r.id&&r.class).map(r=>{
     const o={};CC.forEach(k=>o[k]=r[k]||'');
     if(!o.first&&!o.last&&r.name){const s=splitName(r.name);o.last=s.last;o.first=s.first}
@@ -1109,11 +1114,15 @@ const RES_KINDS={
   task:{box:'mGrid',cls:'mClass',msg:'mMsg',label:'Task',course:true}
 };
 const rKey=(kind,cls,item,id)=>kind+'|'+cls+'|'+item+'|'+id;
-function setRes(kind,cls,item,id,mark){
+/* a result row holds the mark, the date the student completed the task (tasks only) and im = an IM form was filled in (only kept when completed after the task date) */
+function setRes(kind,cls,item,id,patch){
   const k=rKey(kind,cls,item,id);
-  if(mark===''||mark==null)S.res.delete(k);else S.res.set(k,{class:cls,kind,item:String(item),id,mark:String(mark)});
+  if(patch==null||typeof patch!=='object')patch={mark:patch};
+  const r=Object.assign({class:cls,kind,item:String(item),id,mark:'',done:'',im:''},S.res.get(k),patch);
+  r.mark=r.mark==null?'':String(r.mark);
+  if(r.mark===''&&!r.done&&!r.im)S.res.delete(k);else S.res.set(k,r);
 }
-function getRes(kind,cls,item,id){const r=S.res.get(rKey(kind,cls,item,id));return r?r.mark:''}
+function getRes(kind,cls,item,id,f){const r=S.res.get(rKey(kind,cls,item,id));return r?(r[f||'mark']||''):''}
 function resRows(){return [...S.res.values()]}
 function itemsFor(kind,cls){return S.ritems.filter(r=>r.kind===kind&&r.class===cls).sort((a,b)=>(+a.item)-(+b.item))}
 const numOrNull=v=>{if(v==null||String(v).trim()==='')return null;const n=Number(v);return isFinite(n)?n:null};
@@ -1138,11 +1147,12 @@ function drawResults(kind){
   head=head.replace(/<th><\/th><\/tr>$/,'<th>Average</th></tr>');
   head+=row('Out of',items.map(it=>'<th><input type="text" inputmode="decimal" autocomplete="off" class="rnum" data-f="outof" data-item="'+esc(it.item)+'" value="'+esc(it.outof)+'" aria-label="Marks out of"></th>').join(''),'rrow');
   if(K.course){
+    head+=row('Task date',items.map(it=>'<th><input type="date" class="rdt" data-f="date" data-item="'+esc(it.item)+'" value="'+esc(it.date||'')+'" aria-label="Date of '+esc(it.name)+'"></th>').join(''),'rrow');
     head+=row('Course average (marks)',items.map(it=>'<th><input type="text" inputmode="decimal" autocomplete="off" class="rnum" data-f="cmean" data-item="'+esc(it.item)+'" value="'+esc(it.cmean)+'" aria-label="Course average"></th>').join(''),'rrow');
     head+=row('Course SD (marks)',items.map(it=>'<th><input type="text" inputmode="decimal" autocomplete="off" class="rnum" data-f="csd" data-item="'+esc(it.item)+'" value="'+esc(it.csd)+'" aria-label="Course standard deviation"></th>').join(''),'rrow');
   }
   const body=students.map(s=>'<tr><td class="st">'+esc(fullName(s))+'</td>'+items.map(it=>
-    '<td class="rc" data-id="'+esc(s.id)+'" data-item="'+esc(it.item)+'"><input type="text" inputmode="decimal" autocomplete="off" class="rmk" value="'+esc(getRes(kind,cls,it.item,s.id))+'" data-id="'+esc(s.id)+'" data-item="'+esc(it.item)+'" aria-label="'+esc(fullName(s))+' '+esc(it.name)+'"><span class="rp"></span>'+(K.course?'<span class="rp rz"></span>':'')+'</td>').join('')+
+    '<td class="rc" data-id="'+esc(s.id)+'" data-item="'+esc(it.item)+'"><input type="text" inputmode="decimal" autocomplete="off" class="rmk" value="'+esc(getRes(kind,cls,it.item,s.id))+'" data-id="'+esc(s.id)+'" data-item="'+esc(it.item)+'" aria-label="'+esc(fullName(s))+' '+esc(it.name)+'"><span class="rp"></span>'+(K.course?'<span class="rp rz"></span><label class="rdl">Completed<input type="date" class="rdt rdone" data-id="'+esc(s.id)+'" data-item="'+esc(it.item)+'" value="'+esc(getRes(kind,cls,it.item,s.id,'done'))+'" aria-label="'+esc(fullName(s))+' date completed, '+esc(it.name)+'"></label><label class="rim" hidden title="Tick if an IM form was filled in and the student is receiving marks"><input type="checkbox" class="rimc" data-id="'+esc(s.id)+'" data-item="'+esc(it.item)+'"'+(getRes(kind,cls,it.item,s.id,'im')?' checked':'')+'> IM form</label>':'')+'</td>').join('')+
     '<td class="ravg" data-id="'+esc(s.id)+'"></td></tr>').join('');
   const sumRow=(label,key,end)=>'<tr><th class="st">'+label+'</th>'+items.map(it=>'<td data-s="'+key+'" data-item="'+esc(it.item)+'"></td>').join('')+'<td data-s="'+key+'-all">'+(end||'')+'</td></tr>';
   let foot=sumRow('Class average (marks)','cm')+(K.course?sumRow('Class SD (marks)','csd'):'')+sumRow('Class average (%)','cp');
@@ -1178,6 +1188,12 @@ function calcResults(kind){
         }
         td.style.background=pctBg(p);
         td.querySelector('.rmk').classList.toggle('over',m!=null&&okOut&&m>out);
+        const imL=td.querySelector('.rim');
+        if(imL){
+          const dn=getRes(kind,cls,it.item,s.id,'done'),late=!!(dn&&it.date&&dn>it.date);
+          imL.hidden=!late;td.querySelector('.rdone').classList.toggle('late',late);
+          if(!late&&getRes(kind,cls,it.item,s.id,'im')){setRes(kind,cls,it.item,s.id,{im:''});imL.querySelector('input').checked=false}
+        }
       }
     });
     const cm=meanOf(marks),cs=sdOf(marks);
@@ -1212,6 +1228,12 @@ function resultsFor(kind){
   const itemOf=el=>S.ritems.find(r=>r.kind===kind&&r.class===$(K.cls).value&&r.item===el.dataset.item);
   box.addEventListener('input',ev=>{
     const el=ev.target;
+    if(el.classList.contains('rdt')){
+      if(el.dataset.f==='date'){const it=itemOf(el);if(it){it.date=el.value;calcResults(kind)}}
+      else{setRes(kind,$(K.cls).value,el.dataset.item,el.dataset.id,{done:el.value});calcResults(kind)}
+      return;
+    }
+    if(el.classList.contains('rimc')){setRes(kind,$(K.cls).value,el.dataset.item,el.dataset.id,{im:el.checked?'yes':''});return}
     if(el.classList.contains('rmk')||el.dataset.f){
       const v=el.value.replace(/[^0-9.]/g,'').replace(/(\..*)\./g,'$1');
       if(v!==el.value)el.value=v;
@@ -1248,7 +1270,7 @@ function resultsFor(kind){
     const items=itemsFor(kind,cls);
     const n=items.reduce((m,r)=>Math.max(m,+r.item||0),0)+1;
     const last=items[items.length-1];
-    S.ritems.push({class:cls,kind,item:String(n),name:K.label+' '+n,outof:last?last.outof:(kind==='lsq'?'10':''),cmean:'',csd:''});
+    S.ritems.push({class:cls,kind,item:String(n),name:K.label+' '+n,outof:last?last.outof:(kind==='lsq'?'10':''),cmean:'',csd:'',date:''});
     drawResults(kind);await persist();
   };
 }
