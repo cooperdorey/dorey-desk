@@ -93,3 +93,8 @@ a.dprow:hover{background:var(--course-tint)}
 .dnb:hover{border-color:var(--brand);transform:translateY(-1px)}
 .dnt{margin-left:6px;background:none;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;font-weight:600;color:var(--brand);cursor:pointer}
 .dnt:hover{border-color:var(--brand)}
+.dplans{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 10px 40px}
+.dplan{font-size:12.5px;padding:4px 10px;border-radius:999px;background:var(--tint);border:1px solid var(--line);color:var(--ink)}
+.dplan.done{text-decoration:line-through;color:var(--muted)}
+.dbrk{min-height:36px}
+.dk+.dbrk{margin-top:8px}

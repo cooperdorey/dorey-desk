@@ -305,12 +305,18 @@ function fillDash(D){
       ${L ? `<a class="dgo" href="#${esc(L.id)}">Open lesson cards</a>` : `<a class="dgo" href="classroom/daybook.html">Open Day book</a>`}</div>`;
   } else if (D.school) $('dUp').innerHTML = `<span class="dk">${esc(dn)}</span><span class="dt">No more classes today</span><span class="ds">Enjoy the afternoon.</span>`;
   else $('dUp').innerHTML = `<span class="dk">${esc(dn)}</span><span class="dt">No school</span><span class="ds">A day off or the holidays.</span>`;
-  $('dToday').innerHTML = `<span class="dk">${esc(dn)}</span>` + (D.school ? D.periods.map(p => {
+  const pl = D.planned || {};
+  const chips = k => (pl[k]||[]).map(t => `<span class="dplan${t.done ? ' done' : ''}" title="Task planned for this slot">${t.done ? '\u2713' : '\u25A1'} ${esc(t.title)}</span>`).join('');
+  const brk = (k, name) => (pl[k]||[]).length ? `<div class="dprow dbrk"><span class="dpn"></span><i style="background:var(--line)"></i><span class="dpm">${name}</span></div><div class="dplans">${chips(k)}</div>` : '';
+  const perRow = p => {
     const c = p.skip ? '' : p.course, L = c && p.lessons.length ? lessonFor(c, p.lessons[0].code) : null;
     const body = p.skip ? '<span class="dpm">No class</span>' : c ? `<span class="dpt">${esc(c)}${p.label ? ' ' + esc(p.label) : ''} · ${esc(rowTxt(p))}</span>` : '<span class="dpm">Free</span>';
     const inner = `<span class="dpn">P${p.i}</span><i style="background:${c ? esc(courseColour(c)) : 'var(--line)'}"></i>${body}`;
-    return L ? `<a class="dprow" href="#${esc(L.id)}">${inner}</a>` : `<div class="dprow">${inner}</div>`;
-  }).join('') : '<span class="ds">No periods to show.</span>') + '<a class="dmore" href="classroom/daybook.html">Open Day book</a>';
+    const ch = chips('p' + p.i);
+    return (L ? `<a class="dprow" href="#${esc(L.id)}">${inner}</a>` : `<div class="dprow">${inner}</div>`) + (ch ? `<div class="dplans">${ch}</div>` : '');
+  };
+  const P = D.periods, seq = [brk('bs','Before school'), perRow(P[0]), perRow(P[1]), brk('re','Recess'), perRow(P[2]), perRow(P[3]), brk('lu','Lunch'), perRow(P[4])];
+  $('dToday').innerHTML = `<span class="dk">${esc(dn)}</span>` + (D.school || Object.keys(pl).length ? seq.join('') : '<span class="ds">No periods to show.</span>') + '<a class="dmore" href="classroom/daybook.html">Open Day book</a>';
   $('dTasks').innerHTML = `<span class="dk">Tasks</span>` + (D.tasks.length ? D.tasks.slice(0,8).map(t => `<div class="dtask${t.over ? ' over' : ''}">${t.pri === 'high' ? '<b title="High priority">!</b>' : '<i></i>'}<span>${esc(t.title)}</span><em>${t.over ? 'Overdue' : t.due === D.date ? (D.isToday ? 'Today' : 'Due') : ''}</em></div>`).join('') + (D.tasks.length > 8 ? `<span class="ds">+ ${D.tasks.length - 8} more</span>` : '') : '<span class="ds">Nothing starts or is due today.</span>') + '<a class="dmore" href="classroom/daybook.html">Open tasks</a>';
 }
 

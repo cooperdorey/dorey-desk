@@ -38,7 +38,7 @@
     return s;
   }
   async function load(dir,forDate){
-    const [dayT,setT,taskT]=await Promise.all([read(dir,'daybook.csv'),read(dir,'daybook-settings.csv'),read(dir,'daybook-tasks.csv')]);
+    const [dayT,setT,taskT,planT]=await Promise.all([read(dir,'daybook.csv'),read(dir,'daybook-settings.csv'),read(dir,'daybook-tasks.csv'),read(dir,'daybook-plan.csv')]);
     const S=settingsOf(parseCSV(setT));
     if(!S.terms.some(t=>t.start&&t.end)){ // same fallback as the Day book: the official NSW dates
       try{const N=await (await fetch('classroom/nsw-terms.json')).json(),now=ymd(new Date()),ys=Object.keys(N.years).sort(),y=ys.find(k=>N.years[k].terms[3][1]>=now)||ys[ys.length-1];
@@ -60,11 +60,15 @@
       }else if(tt&&tt.course&&inTerm(date)&&!off(date)){p.course=tt.course;p.label=tt.label}
       periods.push(p);
     }
+    // tasks the teacher has dropped into periods and breaks for this day (daybook-plan.csv: id, date, slot, start, span, task)
+    const byId={};parseCSV(taskT).forEach((r,n)=>{if(r.title)byId[r.id||('t'+n)]={title:r.title,done:yes(r.done)}});
+    const planned={};
+    parseCSV(planT).filter(r=>r.date===date&&r.slot&&byId[r.task]).sort((x,y)=>(+x.start||0)-(+y.start||0)).forEach(r=>{(planned[r.slot]||(planned[r.slot]=[])).push({title:byId[r.task].title,done:byId[r.task].done,span:Math.max(1,+r.span||1)})});
     const open=parseCSV(taskT).filter(r=>r.title&&!yes(r.done)).map(r=>({title:r.title,due:/^\d{4}/.test(r.due)?r.due:'',start:/^\d{4}/.test(r.start)?r.start:'',pri:r.priority==='high'||yes(r.important)?'high':r.priority==='low'?'low':'normal',myday:/^\d{4}-/.test(r.myday)?r.myday:'',cat:r.category||''}));
     const tasks=open.filter(t=>(t.myday&&t.myday===date)||(t.due&&t.due<=date)||(t.start&&t.start<=date&&(!t.due||t.due>=date))).map(t=>Object.assign(t,{over:!!(t.due&&t.due<date)}));
     const rank={high:0,normal:1,low:2};
     tasks.sort((a,b)=>(b.over-a.over)||(rank[a.pri]-rank[b.pri])||String(a.due||'9').localeCompare(String(b.due||'9')));
-    return {date,today,isToday:date===today,school:inTerm(date)&&!off(date),periods,tasks,openCount:open.length};
+    return {date,today,isToday:date===today,school:inTerm(date)&&!off(date),periods,tasks,planned,openCount:open.length};
   }
   window.DDToday={getH,setH,clearH,perm,load,
     async connect(force){return F.pick({force})},
