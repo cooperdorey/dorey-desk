@@ -159,7 +159,7 @@ function route(){
   if (!M.site && parts[0]==='admin') return showAdmin();
   showStart();
 }
-function showHome(){ const dd = $('dash'); if (dd) dd.remove(); $('lesson').hidden = true; $('drb').hidden = true; $('tools').hidden = true; $('home').hidden = false; $('status').hidden = true; window.scrollTo(0,0) }
+function showHome(){ const dd = $('dash'); if (dd) dd.remove(); const sb = $('dsb'); if (sb) sb.remove(); $('home').classList.remove('dashmode'); $('tiles').hidden = false; $('lesson').hidden = true; $('drb').hidden = true; $('tools').hidden = true; $('home').hidden = false; $('status').hidden = true; window.scrollTo(0,0) }
 function crumbs(items, el){
   $(el||'homeCrumbs').innerHTML = items.map(i => i.href ? `<a href="${i.href}">${esc(i.label)}</a>` : `<span>${esc(i.label)}</span>`).join('');
 }
@@ -228,25 +228,70 @@ async function termLine(){
   } catch(e){}
   return day;
 }
+const courseColour = short => { for (const y of M.years) for (const c of y.courses) if ((c.short||c.name)===short) return c.colour || '#9AA1AB'; return '#9AA1AB' };
+const lessonFor = (short, code) => code ? LIST.find(l => (l.c.short||l.c.name)===short && l.code===code) : null;
+const plainT = t => String(t||'').replace(/\$/g,'');
 async function buildDash(tiles, courses){
   const h = new Date().getHours();
   $('prompt').textContent = h < 12 ? 'Good morning.' : h < 17 ? 'Good afternoon.' : 'Good evening.';
   $('promptSub').textContent = await termLine();
-  if (!$('home') || $('home').hidden || !$('prompt').textContent) return;
-  const last = byId(recall('lc-lesson') || '');
-  const cont = last
-    ? `<a class="dcard cont" href="#${esc(last.id)}"><span class="dk">Continue where you left off</span><span class="dt">${esc(last.code)} · ${esc(last.title.replace(/\$/g,''))}</span><span class="ds">${esc(last.c.short||last.c.name)}</span><span class="dgo">Open lesson</span></a>`
-    : `<a class="dcard cont" href="#lessons"><span class="dk">Start here</span><span class="dt">Choose a course and open a lesson</span><span class="dgo">Browse lessons</span></a>`;
-  const today = `<a class="dcard" href="classroom/daybook.html"><span class="dk">Today</span><span class="dt">Your timetable, lessons and tasks</span><span class="ds">Open your folder in the Day book to see today.</span><span class="dgo">Open Day book</span></a>`;
+  const home = $('home'); if (home.hidden || !$('prompt').textContent) return;
+  home.classList.add('dashmode'); tiles.hidden = true;
   const g = await loadGenerators(), nDrb = M.years.reduce((n,y)=>n+y.courses.reduce((m,c)=>m+c.topics.filter(t=>t.drb).length,0),0);
+  const nav = [['Home','#',1],['Lessons','#lessons'],['Day book','classroom/daybook.html'],['Classroom','#classroom'],['Generators','#generators'],['Admin','#admin']];
+  const sb = document.createElement('aside'); sb.id = 'dsb'; sb.className = 'dsb';
+  sb.innerHTML = `<a class="dlogo" href="#"><img src="assets/icons/icon.svg" alt="" width="28" height="28"><span>Dorey Desk</span></a><nav aria-label="Site">${nav.map(n=>`<a href="${n[1]}"${n[2]?' aria-current="page"':''}>${n[0]}</a>`).join('')}</nav>`;
   const stat = (n,l) => `<div class="dstat"><b>${n}</b><span>${l}</span></div>`;
   const chips = M.years.flatMap(y => y.courses.map(c => ({y, c}))).map(({y, c}) => `<a class="dchip" href="#${esc(y.id)}/${esc(c.id)}"><i style="background:${esc(c.colour||'#9AA1AB')}"></i>${esc(c.short||c.name)}</a>`).join('');
+  const last = byId(recall('lc-lesson') || '');
   const el = document.createElement('section'); el.id = 'dash'; el.className = 'dash'; el.setAttribute('aria-label','Dashboard');
-  el.innerHTML = `<div class="drow">${cont}${today}</div>
+  el.innerHTML = `<div class="dcard" id="dUp"></div>
+    <div class="drow"><div class="dcard" id="dToday"></div><div class="dcard" id="dTasks"></div></div>
     <div class="dstats">${stat(LIST.length,'lessons')}${stat(courses.length,'courses')}${stat(g.length||'–','generators')}${stat(nDrb,'resource books')}</div>
+    ${last ? `<a class="dcont" href="#${esc(last.id)}"><span>Continue where you left off</span><b>${esc(last.code)} · ${esc(plainT(last.title))}</b><i>${esc(last.c.short||last.c.name)}</i></a>` : ''}
     <div class="dchips"><span>Courses</span>${chips}</div>`;
-  const old = $('dash'); if (old) old.remove();
-  tiles.before(el);
+  const old = $('dash'); if (old) old.remove(); const os = $('dsb'); if (os) os.remove();
+  home.prepend(sb); tiles.before(el);
+  const T = window.DDToday;
+  const connectCards = (msg) => {
+    const btn = T && T.supported ? `<button class="dgo" id="dConn" type="button">${msg||'Show today'}</button>` : `<span class="ds">This browser can’t open folders. Use Chrome or Edge.</span>`;
+    $('dUp').innerHTML = `<span class="dk">Up next</span><span class="dt">Connect your Day book folder</span><span class="ds">Dorey Desk reads only the Day book files (lessons and tasks). Nothing is uploaded or stored.</span>${btn}`;
+    $('dToday').innerHTML = `<span class="dk">Today</span><span class="ds">Your periods appear here.</span>`;
+    $('dTasks').innerHTML = `<span class="dk">Tasks</span><span class="ds">Today’s and overdue tasks appear here.</span>`;
+    const b = $('dConn'); if (b) b.onclick = async () => {
+      try { let hd = await T.getH(); if (!hd || !(await T.perm(hd, true))) hd = await T.connect(); run(hd) }
+      catch(e){ if (!e || e.name !== 'AbortError') $('dUp').querySelector('.ds').textContent = 'Couldn’t open that folder. ' + (e && e.message || '') }
+    };
+  };
+  const run = async hd => {
+    try { fillDash(await T.load(hd)) }
+    catch(e){ connectCards('Try again') }
+  };
+  connectCards();
+  if (T && T.supported){ const hd = await T.getH(); if (hd){ if (await T.perm(hd, false)) run(hd); else connectCards('Reconnect your folder') } }
+}
+function fillDash(D){
+  const st = t => (t||'').slice(0,5), dn = D.isToday ? 'Today' : new Date(D.date + 'T00:00:00').toLocaleDateString('en-AU',{weekday:'long'});
+  const act = D.periods.filter(p => p.course && !p.skip);
+  const now = new Date(), hhmm = now.getHours()*100 + now.getMinutes();
+  const num = t => { const m = /^(\d{1,2}):(\d{2})/.exec(t||''); return m ? +m[1]*100 + +m[2] : null };
+  const next = act.find(p => !D.isToday || p.end === '' || num(p.end) === null || num(p.end) >= hhmm) || null;
+  const rowTxt = p => p.lessons.length ? p.lessons.map(l => (l.code ? l.code + ' ' : '') + plainT(l.title)).join(' + ') : (p.course === 'Extra' ? (p.notes||'Extra') : 'Choose a lesson');
+  if (next){
+    const L = next.lessons.length ? lessonFor(next.course, next.lessons[0].code) : null;
+    $('dUp').innerHTML = `<div class="dupl"><div><span class="dk">${D.isToday ? 'Up next' : dn} · Period ${next.i}${next.start ? ' · ' + esc(st(next.start)) : ''}</span>
+      <span class="dt">${esc(next.course)}${next.label ? ' ' + esc(next.label) : ''} · ${esc(rowTxt(next))}</span>
+      <span class="ds">${next.lessons.length ? esc(next.course) : 'Pick the lesson in the Day book'}</span></div>
+      ${L ? `<a class="dgo" href="#${esc(L.id)}">Open lesson cards</a>` : `<a class="dgo" href="classroom/daybook.html">Open Day book</a>`}</div>`;
+  } else if (D.school) $('dUp').innerHTML = `<span class="dk">${esc(dn)}</span><span class="dt">No more classes today</span><span class="ds">Enjoy the afternoon.</span>`;
+  else $('dUp').innerHTML = `<span class="dk">${esc(dn)}</span><span class="dt">No school</span><span class="ds">A day off or the holidays.</span>`;
+  $('dToday').innerHTML = `<span class="dk">${esc(dn)}</span>` + (D.school ? D.periods.map(p => {
+    const c = p.skip ? '' : p.course, L = c && p.lessons.length ? lessonFor(c, p.lessons[0].code) : null;
+    const body = p.skip ? '<span class="dpm">No class</span>' : c ? `<span class="dpt">${esc(c)}${p.label ? ' ' + esc(p.label) : ''} · ${esc(rowTxt(p))}</span>` : '<span class="dpm">Free</span>';
+    const inner = `<span class="dpn">P${p.i}</span><i style="background:${c ? esc(courseColour(c)) : 'var(--line)'}"></i>${body}`;
+    return L ? `<a class="dprow" href="#${esc(L.id)}">${inner}</a>` : `<div class="dprow">${inner}</div>`;
+  }).join('') : '<span class="ds">No periods to show.</span>') + '<a class="dmore" href="classroom/daybook.html">Open Day book</a>';
+  $('dTasks').innerHTML = `<span class="dk">Tasks</span>` + (D.tasks.length ? D.tasks.slice(0,8).map(t => `<div class="dtask${t.over ? ' over' : ''}">${t.pri === 'high' ? '<b title="High priority">!</b>' : '<i></i>'}<span>${esc(t.title)}</span><em>${t.over ? 'Overdue' : t.due === D.today ? 'Today' : ''}</em></div>`).join('') + (D.tasks.length > 8 ? `<span class="ds">+ ${D.tasks.length - 8} more</span>` : '') : '<span class="ds">Nothing starts or is due today.</span>') + '<a class="dmore" href="classroom/daybook.html">Open tasks</a>';
 }
 
 // ---------- home: admin ----------
