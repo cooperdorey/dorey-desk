@@ -37,14 +37,14 @@
       if((m=/^bell-(mon|other)-([1-5])$/.exec(r.key))){const t=r.value.split('-');s.bells[m[1]][+m[2]-1]=[t[0]||'',t[1]||'']}});
     return s;
   }
-  async function load(dir,site){
+  async function load(dir,forDate){
     const [dayT,setT,taskT]=await Promise.all([read(dir,'daybook.csv'),read(dir,'daybook-settings.csv'),read(dir,'daybook-tasks.csv')]);
     const S=settingsOf(parseCSV(setT));
     if(!S.terms.some(t=>t.start&&t.end)){ // same fallback as the Day book: the official NSW dates
       try{const N=await (await fetch('classroom/nsw-terms.json')).json(),now=ymd(new Date()),ys=Object.keys(N.years).sort(),y=ys.find(k=>N.years[k].terms[3][1]>=now)||ys[ys.length-1];
         if(y){S.terms=N.years[y].terms.map(t=>({start:t[0],end:t[1]}));S.off=S.off.concat(N.years[y].off.map(o=>({start:o.start,end:o.end})))}}catch(e){}}
     const inTerm=d=>S.terms.some(t=>t.start&&t.end&&t.start<=d&&d<=t.end), off=d=>S.off.some(o=>o.start<=d&&d<=(o.end||o.start));
-    const today=ymd(new Date());let date=today,g=parse(date).getDay();if(g===6)date=addDays(date,2);if(g===0)date=addDays(date,1);
+    const today=ymd(new Date());let date=forDate||today,g=parse(date).getDay();if(!forDate){if(g===6)date=addDays(date,2);if(g===0)date=addDays(date,1)}
     const wl=d=>{if(S.cycle!==2||!S.weekA)return 'A';const w=Math.round((parse(mondayOf(d))-parse(mondayOf(S.weekA)))/604800000);return ((w%2)+2)%2===0?'A':'B'};
     const dow=(parse(date).getDay()+6)%7+1,bells=S.bells[parse(date).getDay()===1?'mon':'other'];
     const rows=parseCSV(dayT).filter(r=>r.date===date&&/^[1-5]$/.test(r.period));
@@ -60,8 +60,8 @@
       }else if(tt&&tt.course&&inTerm(date)&&!off(date)){p.course=tt.course;p.label=tt.label}
       periods.push(p);
     }
-    const open=parseCSV(taskT).filter(r=>r.title&&!yes(r.done)).map(r=>({title:r.title,due:/^\d{4}/.test(r.due)?r.due:'',start:/^\d{4}/.test(r.start)?r.start:'',pri:r.priority==='high'||yes(r.important)?'high':r.priority==='low'?'low':'normal',myday:r.myday===today,cat:r.category||''}));
-    const tasks=open.filter(t=>t.myday||(t.due&&t.due<=today)||(t.start&&t.start<=today&&(!t.due||t.due>=today))).map(t=>Object.assign(t,{over:!!(t.due&&t.due<today)}));
+    const open=parseCSV(taskT).filter(r=>r.title&&!yes(r.done)).map(r=>({title:r.title,due:/^\d{4}/.test(r.due)?r.due:'',start:/^\d{4}/.test(r.start)?r.start:'',pri:r.priority==='high'||yes(r.important)?'high':r.priority==='low'?'low':'normal',myday:/^\d{4}-/.test(r.myday)?r.myday:'',cat:r.category||''}));
+    const tasks=open.filter(t=>(t.myday&&t.myday===date)||(t.due&&t.due<=date)||(t.start&&t.start<=date&&(!t.due||t.due>=date))).map(t=>Object.assign(t,{over:!!(t.due&&t.due<date)}));
     const rank={high:0,normal:1,low:2};
     tasks.sort((a,b)=>(b.over-a.over)||(rank[a.pri]-rank[b.pri])||String(a.due||'9').localeCompare(String(b.due||'9')));
     return {date,today,isToday:date===today,school:inTerm(date)&&!off(date),periods,tasks,openCount:open.length};

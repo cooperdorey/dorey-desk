@@ -231,6 +231,16 @@ async function termLine(){
 const courseColour = short => { for (const y of M.years) for (const c of y.courses) if ((c.short||c.name)===short) return c.colour || '#9AA1AB'; return '#9AA1AB' };
 const lessonFor = (short, code) => code ? LIST.find(l => (l.c.short||l.c.name)===short && l.code===code) : null;
 const plainT = t => String(t||'').replace(/\$/g,'');
+const DASH = { hd: null, date: null };
+const isoOf = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+/* step the Today and Tasks cards to another school day (weekends are skipped) */
+async function dashGo(step, toToday){
+  if (!DASH.hd) return;
+  const cur = new Date((DASH.date || isoOf(new Date())) + 'T00:00:00');
+  if (toToday) { DASH.date = null }
+  else { do { cur.setDate(cur.getDate() + step) } while (cur.getDay() === 0 || cur.getDay() === 6); DASH.date = isoOf(cur) }
+  try { fillDash(await window.DDToday.load(DASH.hd, DASH.date)) } catch(e){}
+}
 async function buildDash(tiles, courses){
   const h = new Date().getHours();
   $('prompt').textContent = h < 12 ? 'Good morning.' : h < 17 ? 'Good afternoon.' : 'Good evening.';
@@ -246,6 +256,7 @@ async function buildDash(tiles, courses){
   const last = byId(recall('lc-lesson') || '');
   const el = document.createElement('section'); el.id = 'dash'; el.className = 'dash'; el.setAttribute('aria-label','Dashboard');
   el.innerHTML = `<div class="dcard" id="dUp"></div>
+    <div class="dnav" id="dNav" hidden></div>
     <div class="drow"><div class="dcard" id="dToday"></div><div class="dcard" id="dTasks"></div></div>
     <div class="dstats">${stat(LIST.length,'lessons')}${stat(courses.length,'courses')}${stat(g.length||'–','generators')}${stat(nDrb,'resource books')}</div>
     ${last ? `<a class="dcont" href="#${esc(last.id)}"><span>Continue where you left off</span><b>${esc(last.code)} · ${esc(plainT(last.title))}</b><i>${esc(last.c.short||last.c.name)}</i></a>` : ''}
@@ -267,6 +278,7 @@ async function buildDash(tiles, courses){
     const f = $('dFolder');
     if (f){ f.innerHTML = `<span>School folder</span><b>${esc(hd.name)}</b><button type="button" id="dChange">Change folder</button>`;
       $('dChange').onclick = async () => { try { run(await T.connect(true)) } catch(e){} } }
+    DASH.hd = hd; DASH.date = null;
     try { fillDash(await T.load(hd)) }
     catch(e){ connectCards('Try again') }
   };
@@ -274,6 +286,11 @@ async function buildDash(tiles, courses){
   if (T && T.supported){ const hd = await T.getH(); if (hd){ if (await T.perm(hd, false)) run(hd); else connectCards('Reconnect your folder') } }
 }
 function fillDash(D){
+  const nv = $('dNav'); nv.hidden = false;
+  const long = new Date(D.date + 'T00:00:00').toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'});
+  nv.innerHTML = `<button type="button" class="dnb" id="dPrev" aria-label="Previous school day">\u2039</button><span class="dnd">${esc(long)}</span><button type="button" class="dnb" id="dNext" aria-label="Next school day">\u203A</button>${D.isToday ? '' : '<button type="button" class="dnt" id="dToday2">Back to today</button>'}`;
+  $('dPrev').onclick = () => dashGo(-1); $('dNext').onclick = () => dashGo(1);
+  const bt = $('dToday2'); if (bt) bt.onclick = () => dashGo(0, true);
   const st = t => (t||'').slice(0,5), dn = D.isToday ? 'Today' : new Date(D.date + 'T00:00:00').toLocaleDateString('en-AU',{weekday:'long'});
   const act = D.periods.filter(p => p.course && !p.skip);
   const now = new Date(), hhmm = now.getHours()*100 + now.getMinutes();
@@ -294,7 +311,7 @@ function fillDash(D){
     const inner = `<span class="dpn">P${p.i}</span><i style="background:${c ? esc(courseColour(c)) : 'var(--line)'}"></i>${body}`;
     return L ? `<a class="dprow" href="#${esc(L.id)}">${inner}</a>` : `<div class="dprow">${inner}</div>`;
   }).join('') : '<span class="ds">No periods to show.</span>') + '<a class="dmore" href="classroom/daybook.html">Open Day book</a>';
-  $('dTasks').innerHTML = `<span class="dk">Tasks</span>` + (D.tasks.length ? D.tasks.slice(0,8).map(t => `<div class="dtask${t.over ? ' over' : ''}">${t.pri === 'high' ? '<b title="High priority">!</b>' : '<i></i>'}<span>${esc(t.title)}</span><em>${t.over ? 'Overdue' : t.due === D.today ? 'Today' : ''}</em></div>`).join('') + (D.tasks.length > 8 ? `<span class="ds">+ ${D.tasks.length - 8} more</span>` : '') : '<span class="ds">Nothing starts or is due today.</span>') + '<a class="dmore" href="classroom/daybook.html">Open tasks</a>';
+  $('dTasks').innerHTML = `<span class="dk">Tasks</span>` + (D.tasks.length ? D.tasks.slice(0,8).map(t => `<div class="dtask${t.over ? ' over' : ''}">${t.pri === 'high' ? '<b title="High priority">!</b>' : '<i></i>'}<span>${esc(t.title)}</span><em>${t.over ? 'Overdue' : t.due === D.date ? (D.isToday ? 'Today' : 'Due') : ''}</em></div>`).join('') + (D.tasks.length > 8 ? `<span class="ds">+ ${D.tasks.length - 8} more</span>` : '') : '<span class="ds">Nothing starts or is due today.</span>') + '<a class="dmore" href="classroom/daybook.html">Open tasks</a>';
 }
 
 // ---------- home: admin ----------
