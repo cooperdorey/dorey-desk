@@ -3,6 +3,17 @@
 (function(){
   const me=document.currentScript;if(!me)return;
   const base=new URL('../',me.src).href;
+  /* theme: follows the system; the button overrides it. Saved only where no student data is held (Class Tracker and Day book just read it) */
+  (function(){
+    const keep=!/\/classroom\/(tracker|daybook)/.test(location.pathname),root=document.documentElement;
+    let t=null;try{t=localStorage.getItem('dd-theme')}catch(e){}
+    if(t==='light'||t==='dark')root.dataset.theme=t;
+    const dark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    const b=document.createElement('button');b.type='button';b.className='ddtheme';
+    const ic=()=>{b.innerHTML=dark()?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>';b.setAttribute('aria-label',dark()?'Switch to light mode':'Switch to dark mode');b.title=b.getAttribute('aria-label')};
+    b.onclick=()=>{const n=dark()?'light':'dark';root.dataset.theme=n;if(keep){try{localStorage.setItem('dd-theme',n)}catch(e){}}ic()};
+    ic();document.body.append(b);
+  })();
   const all=[...document.querySelectorAll('a.brand,a.home:not(#home),a.side-home,a.wordmark')];
   const brand=all[0];if(!brand||brand.dataset.logo)return;
   all.forEach(a=>{a.dataset.logo='1';const img=document.createElement('img');img.src=base+'assets/icons/icon.svg';img.alt='';img.width=img.height=22;

@@ -1,0 +1,38 @@
+/* Dorey Desk shared look: warm paper, Fraunces headings, Inter text, amber-on-charcoal dark mode, gentle motion.
+   Loaded after each page's own styles, so it only has to redefine the shared variables. Lesson CARDS keep their own typeface (--card). */
+@font-face{font-family:"Fraunces";src:url(fonts/fraunces-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Inter";src:url(fonts/inter-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--display:"Fraunces",Georgia,"Times New Roman",serif;--ui:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){
+  --paper:#F4F1EA;--sheet:#FFFDF8;--panel:#FFFDF8;--ink:#1F2A24;--muted:#5E635A;--line:#E2DBCB;--brand:#1F5E4B;--brand-ink:#FFFFFF;--tint:#E3EEE8;--course-tint:#ECE6D8}}
+:root[data-theme="light"]{
+  --paper:#F4F1EA;--sheet:#FFFDF8;--panel:#FFFDF8;--ink:#1F2A24;--muted:#5E635A;--line:#E2DBCB;--brand:#1F5E4B;--brand-ink:#FFFFFF;--tint:#E3EEE8;--course-tint:#ECE6D8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#0E1014;--sheet:#161A22;--panel:#161A22;--ink:#E8EAEE;--muted:#A4ABB8;--line:#252A36;--brand:#E9B44C;--brand-ink:#14110A;--tint:#2B2616;--course-tint:#1B1F29;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0E1014;--sheet:#161A22;--panel:#161A22;--ink:#E8EAEE;--muted:#A4ABB8;--line:#252A36;--brand:#E9B44C;--brand-ink:#14110A;--tint:#2B2616;--course-tint:#1B1F29;color-scheme:dark}
+body{font-family:var(--ui);font-feature-settings:"cv11","ss03";-webkit-font-smoothing:antialiased}
+/* headings and the name in Fraunces; anything inside the lesson deck keeps the card typeface */
+h1,h2,.brand,.home,.wordmark,.side-home,.choice .big,.side-head{font-family:var(--display)}
+#deck h1,#deck h2,#deck .c *{font-family:inherit}
+h1,.choice .big{letter-spacing:-.02em;font-weight:500}
+.brand,.home,.wordmark,.side-home{font-weight:600}
+/* motion */
+@keyframes ddUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes ddFade{from{opacity:0}to{opacity:1}}
+body{animation:ddFade .3s ease both}
+.tiles>*{animation:ddUp .45s cubic-bezier(.2,.7,.2,1) both}
+.tiles>*:nth-child(2){animation-delay:.05s}.tiles>*:nth-child(3){animation-delay:.1s}.tiles>*:nth-child(4){animation-delay:.15s}
+.tiles>*:nth-child(5){animation-delay:.2s}.tiles>*:nth-child(6){animation-delay:.25s}.tiles>*:nth-child(n+7){animation-delay:.3s}
+#deck>*{animation:ddUp .5s cubic-bezier(.2,.7,.2,1) both}
+#deck>*:nth-child(2){animation-delay:.06s}#deck>*:nth-child(3){animation-delay:.12s}#deck>*:nth-child(4){animation-delay:.18s}#deck>*:nth-child(n+5){animation-delay:.24s}
+.choice,.btn,button,a.chip,.chip{transition:transform .18s ease,box-shadow .2s ease,background-color .15s,border-color .15s,color .15s,filter .15s}
+.choice:hover{transform:translateY(-4px);box-shadow:0 18px 34px -18px rgba(0,0,0,.45)}
+.btn:hover:not(:disabled){transform:translateY(-1px)}
+.btn:active:not(:disabled){transform:none}
+#deck .c{transition:box-shadow .2s ease}
+.ddtheme{position:fixed;left:14px;bottom:14px;z-index:60;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--sheet);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 6px 16px -8px rgba(0,0,0,.4)}
+.ddtheme:hover{transform:translateY(-2px)}
+.ddtheme svg{width:18px;height:18px}
+@media print{.ddtheme{display:none!important}body{animation:none}.tiles>*,#deck>*{animation:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;transition-duration:.001ms!important}.choice:hover,.btn:hover{transform:none}}
