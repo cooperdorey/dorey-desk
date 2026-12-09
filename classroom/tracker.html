@@ -96,6 +96,7 @@ td.n,th.n{text-align:right}
 .pgrid th,.pgrid td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
 .pgrid thead th{background:var(--tint)}
 .pgrid td.cd{white-space:nowrap}
+.lgo{color:var(--brand);text-decoration:none;font-weight:700}.lgo:hover{text-decoration:underline}
 .bgrid{border-collapse:collapse;font-size:13px}
 .bgrid th,.bgrid td{border:1px solid var(--line);padding:5px 4px;text-align:center}
 .bgrid td.st,.bgrid th.st{position:sticky;left:0;z-index:1;background:var(--panel);text-align:left;white-space:nowrap;min-width:150px}
@@ -978,6 +979,8 @@ $('kCourse').onchange=async()=>{
   await persist();fillBookTopics();
 };
 
+/* a lesson code links to its cards on the main site */
+const lessonGo=l=>l.id?' <a class="lgo" href="../#'+encodeURI(l.id)+'" title="Open lesson cards" aria-label="Open lesson '+esc(l.code)+' cards">\u2197</a>':'';
 /* ---------- book work ---------- */
 function buildTopics(data){
   TOPICS.length=0;COURSES.length=0;LESSON_TITLE.clear();LESSON_ANY.clear();LESSON_AMBIG.clear();
@@ -986,7 +989,7 @@ function buildTopics(data){
     const label=c.short||((y.name?y.name+' ':'')+c.name);
     let any=false;
     (c.topics||[]).forEach(t=>{
-      const lessons=(t.lessons||[]).map(l=>({code:l.code,title:l.title}));
+      const lessons=(t.lessons||[]).map(l=>({code:l.code,title:l.title,id:l.id}));
       lessons.forEach(l=>{
         LESSON_TITLE.set(key+'|'+l.code,l.title);
         if(LESSON_ANY.has(l.code)){if(LESSON_ANY.get(l.code)!==l.title)LESSON_AMBIG.add(l.code)}
@@ -1038,7 +1041,7 @@ function drawBook(){
   const students=studentsIn(cls);
   if(!students.length){box.innerHTML='<p class="empty" style="padding:10px 12px;margin:0">No students in this class.</p>';return}
   const mm=missedMap(students,topic);
-  const head='<tr><th class="st">Student</th><th class="bm" title="Missed lessons">Missed</th>'+topic.lessons.map(l=>'<th data-lesson="'+esc(l.code)+'" title="'+esc(l.title)+'">'+esc(l.code)+'<small>'+esc(l.title.length>14?l.title.slice(0,13)+'…':l.title)+'</small></th>').join('')+'</tr>';
+  const head='<tr><th class="st">Student</th><th class="bm" title="Missed lessons">Missed</th>'+topic.lessons.map(l=>'<th data-lesson="'+esc(l.code)+'" title="'+esc(l.title)+'">'+esc(l.code)+lessonGo(l)+'<small>'+esc(l.title.length>14?l.title.slice(0,13)+'…':l.title)+'</small></th>').join('')+'</tr>';
   const body=students.map(s=>'<tr><td class="st">'+esc(fullName(s))+'</td><td class="bm" data-id="'+esc(s.id)+'">'+mm.get(s.id)+'</td>'+topic.lessons.map(l=>{
     const on=S.book.has(bKey(s.id,l.code));
     return '<td class="'+(on?'done':'')+'"><input type="checkbox"'+(on?' checked':'')+' data-id="'+esc(s.id)+'" data-lesson="'+esc(l.code)+'" aria-label="'+esc(fullName(s))+' lesson '+esc(l.code)+'"></td>';
@@ -1091,7 +1094,7 @@ $('bGrid').onchange=async ev=>{
   await persist();
 };
 $('bGrid').onclick=async ev=>{
-  const th=ev.target.closest('th[data-lesson]');if(!th)return;
+  if(ev.target.closest('a'))return;const th=ev.target.closest('th[data-lesson]');if(!th)return;
   const lesson=th.dataset.lesson,cls=$('bClass').value,students=studentsIn(cls);
   const allOn=students.every(s=>S.book.has(bKey(s.id,lesson)));
   students.forEach(s=>setBook(s.id,lesson,!allOn));
@@ -1134,7 +1137,7 @@ function progRows(){
 function progTable(g,print){
   return g.rows.map(r=>{
     const head=g.topics.length>1?'<tr><td colspan="3" style="font-weight:bold;'+(print?'':'background:var(--panel);')+'">'+esc(r.topic.label)+'</td></tr>':'';
-    return head+r.lessons.map(x=>'<tr><td class="cd">'+esc(x.l.code)+'</td><td>'+esc(x.l.title)+'</td><td class="dt">'+(print?esc(x.dates.length?showFull(lastDate(x.dates)):''):'<input type="date" data-lesson="'+esc(x.l.code)+'" value="'+esc(lastDate(x.dates))+'" aria-label="Date completed, lesson '+esc(x.l.code)+'">')+'</td></tr>').join('');
+    return head+r.lessons.map(x=>'<tr><td class="cd">'+esc(x.l.code)+(print?'':lessonGo(x.l))+'</td><td>'+esc(x.l.title)+'</td><td class="dt">'+(print?esc(x.dates.length?showFull(lastDate(x.dates)):''):'<input type="date" data-lesson="'+esc(x.l.code)+'" value="'+esc(lastDate(x.dates))+'" aria-label="Date completed, lesson '+esc(x.l.code)+'">')+'</td></tr>').join('');
   }).join('');
 }
 const lastDate=ds=>ds.length?ds[ds.length-1]:'';
@@ -1937,5 +1940,6 @@ loadNawardConfig();
 loadTopics();
 if(!FSA)setMsg('This browser can’t open folders, so use Open files… and download your changes. (Chrome or Edge can open a folder and save straight back.)');
 </script>
+<script src="../assets/nav.js?v=dev"></script>
 </body>
 </html>

@@ -74,6 +74,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 .tbar .eh.l{left:0}.tbar .eh.r{right:0}
 .slot{display:flex;flex-direction:column;min-width:0;position:relative}
 .slot>.cell{flex:1}
+.cellgo{position:absolute;top:7px;right:9px;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.75);color:#1F2A24;font-size:15px;text-decoration:none;z-index:2;opacity:.8;transition:transform .15s,opacity .15s}.cellgo:hover{opacity:1;transform:scale(1.12)}
 .upc{display:flex;flex-direction:column;gap:3px;min-width:0;padding:4px;border-radius:10px;background:color-mix(in srgb,var(--line) 35%,transparent);min-height:64px}
 .upc.today{background:color-mix(in srgb,var(--brand) 10%,transparent)}
 .upc.dropok{outline:2px dashed var(--brand);outline-offset:1px}
@@ -235,6 +236,8 @@ const DC=['date','period','course','label','code','lesson','notes','done','skip'
 /* a slot's lessons: the main one (code/title) plus any extra ones in e.more ([{lessonId,code,title}]) */
 const lessonsOf=e=>e?[...(e.title||e.code?[{code:e.code||'',title:e.title||''}]:[]),...(e.more||[]).map(m=>({code:m.code||'',title:m.title||''}))]:[];
 const lessonTxt=l=>(l.code?l.code+' ':'')+l.title;
+let PLAN=null;
+const planBanner=()=>{if(PLAN)banner('Planning '+PLAN.c+' '+PLAN.code+' '+PLAN.title+': open a period and press \u201cPut it here\u201d.');else banner('')};
 const lessonHref=(course,l)=>{const z=l.lessonId?DATA.lessons.find(q=>q.id===l.lessonId):(l.code?DATA.lessons.find(q=>q.c===course&&q.code===l.code):null);return z?'../#'+encodeURI(z.id):''};
 const lessonLinks=(course,e,cls)=>{const out=[];lessonsOf(e).forEach(l=>{const h=lessonHref(course,l);if(h)out.push(el('a',{class:cls||'btn',href:h,style:'text-decoration:none',title:'Open this lesson\u2019s cards'},'Open '+(l.code||'lesson')+' cards \u2192'))});return out};
 let dir=null, handles={}, dirty=false, saveTimer=null, saving=Promise.resolve();
@@ -609,7 +612,8 @@ function render(){
     kids.push(el('div',{class:'pl'},'P'+(i+1)));
     for(let k=0;k<5;k++){
       const d=addDays(mon,k),e=entry(d,i),info=slotInfo(d,i),cls='cell'+(d===today?' today':'');
-      const push=n=>kids.push(slotWrap(d,'p'+(i+1),n));
+      const push=n=>{const w=slotWrap(d,'p'+(i+1),n);const k=info&&!info.skip?lessonLinks(info.course,e,'cellgo'):[];
+        if(k.length){const g=k[0];g.textContent='\u2197';g.setAttribute('aria-label',g.title);w.append(g)}kids.push(w)};
       const tm=bellText(d,i);
       if(!info){push(el('button',{type:'button',class:cls+' empty',onclick:()=>openEdit(d,i),'aria-label':'Add a lesson'},el('span',{class:'etm'},'P'+(i+1)+(tm?' · '+tm:'')),el('span',{class:'plus'},'+')));continue}
       if(info.skip){push(el('button',{type:'button',class:cls+' empty skip',onclick:()=>openEdit(d,i)},el('span',{class:'etm'},'P'+(i+1)+(tm?' · '+tm:'')),el('span',{class:'plus',style:'font-size:14px'},'No class'+(e.notes?' · '+e.notes:''))));continue}
@@ -662,6 +666,7 @@ function openEdit(d,i){
     put(body,
       el('h2',{},'Period '+(i+1)),
       el('div',{class:'sub'},DOWLONG[x.getDay()]+' '+x.getDate()+' '+MON[x.getMonth()]+(bellText(d,i)?' · '+bellText(d,i):'')),
+      PLAN?el('button',{type:'button',class:'btn solid',style:'margin-top:8px',onclick:()=>{e.course=PLAN.c;e.custom=false;e.lessonId=PLAN.id;e.code=PLAN.code;e.title=PLAN.title;commit();PLAN=null;planBanner();draw()}},'Put '+PLAN.c+' '+PLAN.code+' here'):null,
       el('h3',{},'Class'),
       ...DATA.years.map(y=>el('div',{},el('div',{class:'yr'},y.name),el('div',{class:'chips'},
         ...y.courses.map(c=>el('button',{type:'button',class:'chip'+(c.short===e.course?' sel':''),style:colours(c.short),
@@ -1592,10 +1597,12 @@ render();defaultTerms();
     });
     DATA=site;COURSE.clear();DATA.years.forEach(y=>y.courses.forEach(c=>COURSE.set(c.short,c)));
     $('taskBtn').classList.toggle('solid',sideOn&&sideWide());layoutSide();
+    const pm=decodeURIComponent(location.hash.slice(1)).match(/^plan\/(.+)$/);if(pm){PLAN=DATA.lessons.find(l=>l.id===pm[1])||null;planBanner()}
     render();
   }catch(e){banner('Could not load the site’s lessons (manifest.json). Open this page from the Dorey Desk site.',true)}
 })();
 })();
 </script>
+<script src="../assets/nav.js?v=dev"></script>
 </body>
 </html>

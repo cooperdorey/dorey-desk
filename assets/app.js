@@ -549,6 +549,7 @@ async function openLesson(L){
   pdf.href = 'pdf/' + L.id + sfx + '.pdf';
   pdf.download = `${L.code}${vname} ${L.title.replace(/\$/g,'')}${showSheet ? ' - sheet' : showRe ? ' - re-teach' : ''}${showSol ? ' - answers' : ''}.pdf`;
   pdf.textContent = (showSheet ? 'Download sheet ' : showRe ? 'Download re-teach ' : 'Download ') + (showSol ? 'answers PDF' : 'PDF');
+  const plan = $('planBtn'); plan.hidden = !!M.site; plan.href = 'classroom/daybook.html#plan/' + encodeURI(L.version ? L.id.replace(/\.[A-Za-z0-9]+$/,'') : L.id);
   const deck = $('deck');
   deck.replaceChildren(Object.assign(document.createElement('p'),{className:'status',textContent:'Loading…'}));
   let data;
