@@ -235,6 +235,8 @@ const DC=['date','period','course','label','code','lesson','notes','done','skip'
 /* a slot's lessons: the main one (code/title) plus any extra ones in e.more ([{lessonId,code,title}]) */
 const lessonsOf=e=>e?[...(e.title||e.code?[{code:e.code||'',title:e.title||''}]:[]),...(e.more||[]).map(m=>({code:m.code||'',title:m.title||''}))]:[];
 const lessonTxt=l=>(l.code?l.code+' ':'')+l.title;
+const lessonHref=(course,l)=>{const z=l.lessonId?DATA.lessons.find(q=>q.id===l.lessonId):(l.code?DATA.lessons.find(q=>q.c===course&&q.code===l.code):null);return z?'../#'+encodeURI(z.id):''};
+const lessonLinks=(course,e,cls)=>{const out=[];lessonsOf(e).forEach(l=>{const h=lessonHref(course,l);if(h)out.push(el('a',{class:cls||'btn',href:h,style:'text-decoration:none',title:'Open this lesson\u2019s cards'},'Open '+(l.code||'lesson')+' cards \u2192'))});return out};
 let dir=null, handles={}, dirty=false, saveTimer=null, saving=Promise.resolve();
 function parseCSV(t){
   t=String(t||'').replace(/^\ufeff/,'');
@@ -677,6 +679,7 @@ function openEdit(d,i){
       el('label',{class:'f',style:'margin-top:8px'},el('span',{},'Or write your own (not doing a lesson from the site)'),
         el('input',{type:'text',value:e.custom?e.title:'',placeholder:'e.g. Revision, assessment, excursion, catch-up',
           oninput:ev=>{const v=ev.target.value;if(v){e.custom=true;e.lessonId='';e.code='';e.more=[];e.title=v;if(sel.value)sel.value=''}else{e.custom=false;e.title=''}commit()}})),
+      lessonLinks(e.course,e).length?el('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:8px'},...lessonLinks(e.course,e)):null,
       el('h3',{},'Notes'),
       el('textarea',{placeholder:'Extra notes (shown under the lesson in grey)',oninput:ev=>{e.notes=ev.target.value;commit()}},e.notes),
       el('label',{class:'chk'},el('input',{type:'checkbox',checked:!!(e.course&&(ttSlot(d,i)||{}).course===e.course),onchange:ev=>{
@@ -791,7 +794,7 @@ function renderToday(){
   const periodMain=(i)=>{const info=slotInfo(d,i),e=entry(d,i);
     if(info&&!info.skip){const les=lessonsOf(e).map(lessonTxt).join('\n');
       return el('div',{},el('span',{class:'chip',style:colours(info.course)+';cursor:default;padding:3px 10px;font-size:13px'},[info.course,info.label].filter(Boolean).join(' · ')),
-        les?el('div',{style:'font-weight:600;margin-top:4px;white-space:pre-line'},les):el('div',{class:'sub',style:'margin-top:4px;font-style:italic'},'Choose a lesson'),e.notes?el('div',{class:'sub',style:'white-space:pre-wrap'},e.notes):null)}
+        les?el('div',{},el('div',{style:'font-weight:600;margin-top:4px;white-space:pre-line'},les),(()=>{const k=lessonLinks(info.course,e);return k.length?el('div',{style:'display:flex;gap:8px;flex-wrap:wrap;margin-top:6px'},...k):null})()):el('div',{class:'sub',style:'margin-top:4px;font-style:italic'},'Choose a lesson'),e.notes?el('div',{class:'sub',style:'white-space:pre-wrap'},e.notes):null)}
     return el('div',{class:'sub'},info&&info.skip?'No class':'Free period')};
   const bandMain=(bk)=>{const b=bandInfo(d,bk),K=b&&KINDS[b.kind];return K?el('span',{class:'chip',style:'--cc:'+K.cc+';--ci:'+inkFor(K.cc)+';cursor:default;padding:3px 10px;font-size:13px'},K.n+(b.text?': '+b.text:'')):el('div',{class:'sub'},'')};
   const sched=[];
