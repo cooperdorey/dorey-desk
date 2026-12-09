@@ -238,7 +238,7 @@ async function buildDash(tiles, courses){
   const home = $('home'); if (home.hidden || !$('prompt').textContent) return;
   home.classList.add('dashmode'); tiles.hidden = true;
   const g = await loadGenerators(), nDrb = M.years.reduce((n,y)=>n+y.courses.reduce((m,c)=>m+c.topics.filter(t=>t.drb).length,0),0);
-  const nav = [['Home','#',1],['Lessons','#lessons'],['Day book','classroom/daybook.html'],['Classroom','#classroom'],['Generators','#generators'],['Admin','#admin']];
+  const nav = [['Home','#',1],['Lessons','#lessons'],['Day book','classroom/daybook.html'],['Class Tracker','classroom/tracker.html'],['Classroom','#classroom'],['Generators','#generators'],['Admin','#admin']];
   const sb = document.createElement('aside'); sb.id = 'dsb'; sb.className = 'dsb';
   sb.innerHTML = `<a class="dlogo" href="#"><img src="assets/icons/icon.svg" alt="" width="28" height="28"><span>Dorey Desk</span></a><nav aria-label="Site">${nav.map(n=>`<a href="${n[1]}"${n[2]?' aria-current="page"':''}>${n[0]}</a>`).join('')}</nav><div class="dfolder" id="dFolder"></div>`;
   const stat = (n,l) => `<div class="dstat"><b>${n}</b><span>${l}</span></div>`;

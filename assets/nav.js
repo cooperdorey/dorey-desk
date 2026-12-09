@@ -20,12 +20,12 @@
     img.style.cssText='vertical-align:-5px;margin-right:8px;border-radius:5px';a.prepend(img)});
   const path=location.pathname;
   if(!/\/(classroom|generators|admin)\//.test(path))return;
-  const items=[['Lessons',base+'#lessons',''],['Day book',base+'classroom/daybook.html','/classroom/daybook'],['Classroom',base+'#classroom','/classroom/'],['Generators',base+'#generators','/generators/'],['Admin',base+'#admin','/admin/']];
+  const items=[['Lessons',base+'#lessons',''],['Day book',base+'classroom/daybook.html','/classroom/daybook'],['Class Tracker',base+'classroom/tracker.html','/classroom/tracker'],['Classroom',base+'#classroom','/classroom/'],['Generators',base+'#generators','/generators/'],['Admin',base+'#admin','/admin/']];
   const nav=document.createElement('nav');nav.setAttribute('aria-label','Site');
   nav.style.cssText='display:inline-flex;gap:4px;margin-left:18px;vertical-align:middle;font:600 13px/1 system-ui,sans-serif;flex-wrap:wrap';
   items.forEach(([t,h,m])=>{
     const a=document.createElement('a');a.href=h;a.textContent=t;
-    const on=m&&path.indexOf(m)>-1&&!(m==='/classroom/'&&path.indexOf('/classroom/daybook')>-1);
+    const on=m&&path.indexOf(m)>-1&&!(m==='/classroom/'&&/\/classroom\/(daybook|tracker)/.test(path));
     a.style.cssText='padding:6px 10px;border-radius:8px;text-decoration:none;color:inherit;opacity:'+(on?'1':'.7')+';'+(on?'background:rgba(127,127,127,.18)':'');
     if(on)a.setAttribute('aria-current','page');
     nav.append(a);
