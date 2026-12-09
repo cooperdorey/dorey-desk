@@ -123,6 +123,7 @@ td.n,th.n{text-align:right}
 .rgrid .rmk.over{border-color:var(--bad);color:var(--bad)}
 .rgrid .rdl{display:block;font-size:10.5px;color:var(--muted);margin-top:3px}
 .rgrid .rdt{width:122px;padding:2px 4px;font-size:12px}
+.rgrid .rdone.dflt{color:var(--muted)}
 .rgrid .rdone.late{border-color:var(--warn,#C9850A);background:color-mix(in srgb,var(--warn,#C9850A) 15%,transparent)}
 .rgrid .rim{display:flex;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:600;margin-top:3px}
 .rgrid .rim[hidden]{display:none}
@@ -1152,7 +1153,7 @@ function drawResults(kind){
     head+=row('Course SD (marks)',items.map(it=>'<th><input type="text" inputmode="decimal" autocomplete="off" class="rnum" data-f="csd" data-item="'+esc(it.item)+'" value="'+esc(it.csd)+'" aria-label="Course standard deviation"></th>').join(''),'rrow');
   }
   const body=students.map(s=>'<tr><td class="st">'+esc(fullName(s))+'</td>'+items.map(it=>
-    '<td class="rc" data-id="'+esc(s.id)+'" data-item="'+esc(it.item)+'"><input type="text" inputmode="decimal" autocomplete="off" class="rmk" value="'+esc(getRes(kind,cls,it.item,s.id))+'" data-id="'+esc(s.id)+'" data-item="'+esc(it.item)+'" aria-label="'+esc(fullName(s))+' '+esc(it.name)+'"><span class="rp"></span>'+(K.course?'<span class="rp rz"></span><label class="rdl">Completed<input type="date" class="rdt rdone" data-id="'+esc(s.id)+'" data-item="'+esc(it.item)+'" value="'+esc(getRes(kind,cls,it.item,s.id,'done'))+'" aria-label="'+esc(fullName(s))+' date completed, '+esc(it.name)+'"></label><label class="rim" hidden title="Tick if an IM form was filled in and the student is receiving marks"><input type="checkbox" class="rimc" data-id="'+esc(s.id)+'" data-item="'+esc(it.item)+'"'+(getRes(kind,cls,it.item,s.id,'im')?' checked':'')+'> IM form</label>':'')+'</td>').join('')+
+    '<td class="rc" data-id="'+esc(s.id)+'" data-item="'+esc(it.item)+'"><input type="text" inputmode="decimal" autocomplete="off" class="rmk" value="'+esc(getRes(kind,cls,it.item,s.id))+'" data-id="'+esc(s.id)+'" data-item="'+esc(it.item)+'" aria-label="'+esc(fullName(s))+' '+esc(it.name)+'"><span class="rp"></span>'+(K.course?'<span class="rp rz"></span><label class="rdl">Completed<input type="date" class="rdt rdone" data-id="'+esc(s.id)+'" data-item="'+esc(it.item)+'" value="'+esc(getRes(kind,cls,it.item,s.id,'done')||it.date||'')+'" aria-label="'+esc(fullName(s))+' date completed, '+esc(it.name)+'"></label><label class="rim" hidden title="Tick if an IM form was filled in and the student is receiving marks"><input type="checkbox" class="rimc" data-id="'+esc(s.id)+'" data-item="'+esc(it.item)+'"'+(getRes(kind,cls,it.item,s.id,'im')?' checked':'')+'> IM form</label>':'')+'</td>').join('')+
     '<td class="ravg" data-id="'+esc(s.id)+'"></td></tr>').join('');
   const sumRow=(label,key,end)=>'<tr><th class="st">'+label+'</th>'+items.map(it=>'<td data-s="'+key+'" data-item="'+esc(it.item)+'"></td>').join('')+'<td data-s="'+key+'-all">'+(end||'')+'</td></tr>';
   let foot=sumRow('Class average (marks)','cm')+(K.course?sumRow('Class SD (marks)','csd'):'')+sumRow('Class average (%)','cp');
@@ -1191,7 +1192,9 @@ function calcResults(kind){
         const imL=td.querySelector('.rim');
         if(imL){
           const dn=getRes(kind,cls,it.item,s.id,'done'),late=!!(dn&&it.date&&dn>it.date);
-          imL.hidden=!late;td.querySelector('.rdone').classList.toggle('late',late);
+          imL.hidden=!late;
+          const dI=td.querySelector('.rdone');dI.classList.toggle('late',late);dI.classList.toggle('dflt',!dn);
+          if(!dn&&document.activeElement!==dI)dI.value=it.date||''; /* no override: follows the task date */
           if(!late&&getRes(kind,cls,it.item,s.id,'im')){setRes(kind,cls,it.item,s.id,{im:''});imL.querySelector('input').checked=false}
         }
       }
@@ -1230,7 +1233,7 @@ function resultsFor(kind){
     const el=ev.target;
     if(el.classList.contains('rdt')){
       if(el.dataset.f==='date'){const it=itemOf(el);if(it){it.date=el.value;calcResults(kind)}}
-      else{setRes(kind,$(K.cls).value,el.dataset.item,el.dataset.id,{done:el.value});calcResults(kind)}
+      else{const it=itemOf(el);setRes(kind,$(K.cls).value,el.dataset.item,el.dataset.id,{done:(it&&el.value===it.date)?'':el.value});calcResults(kind)}
       return;
     }
     if(el.classList.contains('rimc')){setRes(kind,$(K.cls).value,el.dataset.item,el.dataset.id,{im:el.checked?'yes':''});return}
