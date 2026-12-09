@@ -374,7 +374,7 @@ dialog .row{margin-top:12px}
     <div class="row">
       <label class="f">Class<select id="kkClass"></select></label>
       <select id="kkBy" hidden><option value="topic">Topic</option></select>
-      <label class="f">View<select id="kkView"><option value="class">Class, task by task</option><option value="student">Each student</option></select></label>
+      <label class="f">View<select id="kkView"><option value="class">Class, task by task</option><option value="student">Each student</option><option value="task">One task: questions and topics</option></select></label>
       <label class="f">Tasks<select id="kkTask"></select></label>
       <span id="kkMsg" class="note" style="margin:0"></span>
     </div>
@@ -1533,6 +1533,53 @@ function skillData(cls,by){
   });
   return {items,students,tags:[...tags].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})),cells};
 }
+/* One task: which questions and topics did the class struggle with? */
+const STRUGGLE=50; /* class % below this is flagged */
+function corr(a,b){const n=a.length;if(n<5)return null;const ma=a.reduce((x,y)=>x+y,0)/n,mb=b.reduce((x,y)=>x+y,0)/n;
+  let sab=0,saa=0,sbb=0;for(let i=0;i<n;i++){sab+=(a[i]-ma)*(b[i]-mb);saa+=(a[i]-ma)**2;sbb+=(b[i]-mb)**2}
+  return saa>0&&sbb>0?sab/Math.sqrt(saa*sbb):null}
+function drawTaskAnalysis(cls,it,box){
+  const defs=(S.qdef.get(qKey(cls,it.item))||[]).filter(d=>Number(d.outof)>0),k=qKey(cls,it.item);
+  const students=studentsIn(cls);
+  const mark=(d,st)=>{const m=S.qmk.get(k+'|'+d.q+'|'+st.id);return m==null||!isFinite(Number(m))?null:Number(m)};
+  /* students who sat it: at least one mark */
+  const sat=students.filter(st=>defs.some(d=>mark(d,st)!=null));
+  if(!sat.length){box.innerHTML='<p class="empty" style="padding:10px 12px;margin:0">No marks for '+esc(it.name)+' yet. Paste them on the Question marks tab.</p>';$('kkMsg').textContent='';return}
+  const total=st=>defs.reduce((a,d)=>a+(mark(d,st)||0),0),out=defs.reduce((a,d)=>a+Number(d.outof),0);
+  const taskPct=sat.reduce((a,st)=>a+total(st),0)/sat.length/out*100;
+  const qs=defs.map(d=>{
+    const o=Number(d.outof),got=sat.map(st=>mark(d,st)),have=got.filter(v=>v!=null),n=have.length;
+    const avg=n?have.reduce((a,b)=>a+b,0)/n/o*100:null;
+    const blank=sat.length-n,zero=have.filter(v=>v===0).length,full=have.filter(v=>v>=o).length;
+    const pairs=sat.map(st=>({m:mark(d,st),r:total(st)-(mark(d,st)||0)})).filter(x=>x.m!=null);
+    const disc=corr(pairs.map(x=>x.m),pairs.map(x=>x.r));
+    return {d,o,n,avg,blank,blankPct:blank/sat.length*100,zeroPct:n?zero/n*100:null,fullPct:n?full/n*100:null,disc};
+  });
+  /* topics */
+  const tmap=new Map();
+  defs.forEach(d=>{const t=(d.topic||'').trim()||'No topic';if(!tmap.has(t))tmap.set(t,[]);tmap.get(t).push(d)});
+  const topics=[...tmap].map(([t,ds])=>{
+    const o=ds.reduce((a,d)=>a+Number(d.outof),0);
+    const per=sat.map(st=>{const got=ds.filter(d=>mark(d,st)!=null);if(!got.length)return null;
+      const g=got.reduce((a,d)=>a+mark(d,st),0),oo=got.reduce((a,d)=>a+Number(d.outof),0);return {st,g,oo}}).filter(Boolean);
+    const G=per.reduce((a,x)=>a+x.g,0),O=per.reduce((a,x)=>a+x.oo,0);
+    const pct=O?G/O*100:null,low=per.filter(x=>x.oo>0&&x.g/x.oo*100<STRUGGLE);
+    return {t,qn:ds.length,o,pct,below:per.length?low.length/per.length*100:null,names:low.sort((a,b)=>a.g/a.oo-b.g/b.oo).map(x=>fullName(x.st)),rel:pct==null?null:pct-taskPct};
+  }).sort((a,b)=>(a.pct==null)-(b.pct==null)||a.pct-b.pct);
+  const flag=q=>{const f=[];if(q.avg!=null&&q.avg<STRUGGLE)f.push('<span class="zdn">Struggled</span>');if(q.blankPct>=25)f.push('<span class="zdn" title="Left blank by '+q.blank+' of '+sat.length+' students who sat the task">Often blank</span>');
+    if(q.disc!=null&&q.disc<0.1&&q.avg!=null&&q.avg>=STRUGGLE)f.push('<span class="zfl" title="Strong and weak students did about as well: the question may not separate them">Low separation</span>');return f.join(' ')};
+  const th='<th>',tdc=(v,bg)=>'<td class="zc"'+(bg?' style="background:'+bg+'"':'')+'>'+v+'</td>';
+  const tTop='<table class="rgrid zgrid"><thead><tr><th class="st">Topic (weakest first)</th><th>Questions</th><th>Marks</th><th>Class %</th><th>vs whole task</th><th>Students below '+STRUGGLE+'%</th><th class="st">Who</th></tr></thead><tbody>'+
+    topics.map(x=>'<tr><td class="st">'+esc(x.t)+'</td>'+tdc(x.qn)+tdc(x.o)+tdc('<b>'+(x.pct==null?'':Math.round(x.pct)+'%')+'</b>',pctBg(x.pct))+
+      tdc(x.rel==null?'':'<span class="'+(x.rel<=-10?'zdn':x.rel>=10?'zup':'zfl')+'">'+(x.rel>0?'+':'')+Math.round(x.rel)+'</span>')+
+      tdc(x.below==null?'':Math.round(x.below)+'% ('+x.names.length+')')+'<td class="st" style="white-space:normal;min-width:180px">'+esc(x.names.slice(0,8).join(', ')+(x.names.length>8?' +'+(x.names.length-8)+' more':''))+'</td></tr>').join('')+'</tbody></table>';
+  const tQ='<table class="rgrid zgrid"><thead><tr><th class="st">Question</th><th>Topic</th><th>Out of</th><th>Class %</th><th>Zero</th><th>Full marks</th><th>Left blank</th><th title="Correlation of the question with the rest of the task: low means it doesn’t separate strong from weak students">Separation</th><th class="st">Flags</th></tr></thead><tbody>'+
+    qs.map(q=>'<tr><td class="st">'+esc(q.d.q)+'</td>'+tdc(esc(q.d.topic||''))+tdc(q.o)+tdc('<b>'+(q.avg==null?'':Math.round(q.avg)+'%')+'</b>',pctBg(q.avg))+tdc(q.zeroPct==null?'':Math.round(q.zeroPct)+'%')+tdc(q.fullPct==null?'':Math.round(q.fullPct)+'%')+
+      tdc(q.blank?q.blank+' ('+Math.round(q.blankPct)+'%)':'')+tdc(q.disc==null?'':q.disc.toFixed(2))+'<td class="st" style="white-space:normal">'+flag(q)+'</td></tr>').join('')+'</tbody></table>';
+  const worst=qs.filter(q=>q.avg!=null).sort((a,b)=>a.avg-b.avg).slice(0,3).map(q=>q.d.q+' ('+Math.round(q.avg)+'%)');
+  box.innerHTML='<div style="padding:10px 14px"><b>'+esc(it.name)+'</b> · '+sat.length+' students sat it · class average '+Math.round(taskPct)+'%'+(worst.length?' · hardest questions: '+esc(worst.join(', ')):'')+'</div>'+tTop+'<div style="height:10px"></div>'+tQ;
+  $('kkMsg').textContent='Showing '+it.name+(('' +$('kkTask').value)==='all'?' (the latest task: pick another in Tasks)':'')+' · “Struggled” = class average under '+STRUGGLE+'% · Separation = how well the question tells strong from weak students';
+}
 function drawSkills(){
   const box=$('kkGrid');if(!box)return;
   const say=t=>{box.innerHTML='<p class="empty" style="padding:10px 12px;margin:0">'+t+'</p>';$('kkMsg').textContent=''};
@@ -1547,6 +1594,7 @@ function drawSkills(){
   const P=(g,o)=>o>0?g/o*100:null,pc=v=>v==null?'':Math.round(v)+'%';
   const sum=(tag,items,ids)=>{let g=0,o=0;items.forEach(it=>ids.forEach(id=>{const c=D.cells.get(tag+'|'+it.item+'|'+id);if(c){g+=c.got;o+=c.out}}));return {g,o}};
   const ids=D.students.map(s=>s.id);
+  if(view==='task'){drawTaskAnalysis(cls,view==='task'&&sel.value!=='all'?D.items.find(it=>it.item===sel.value):D.items[D.items.length-1],box);return}
   if(view==='class'){
     const head='<tr><th class="st">'+(by==='outcome'?'Outcome':'Topic')+'</th>'+D.items.map(it=>'<th>'+esc(it.name)+'<small>'+esc(it.date?showShort(it.date):'no date')+'</small></th>').join('')+'<th>Change</th></tr>';
     const body=D.tags.map(t=>{
