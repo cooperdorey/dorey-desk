@@ -121,6 +121,10 @@ td.n,th.n{text-align:right}
 .rgrid .rnum{width:64px;text-align:center}
 .rgrid .rmk{width:60px;text-align:center;padding:4px 4px}
 .rgrid .rmk.over{border-color:var(--bad);color:var(--bad)}
+.zgrid th small{display:block;font-weight:400;color:var(--muted)}
+.zgrid .zc{text-align:center;white-space:nowrap}
+.zgrid .zc b{display:block}
+.zdn{color:var(--bad);font-weight:600}.zup{color:var(--good,#2E9E6B);font-weight:600}.zfl{color:var(--muted)}
 .rgrid .rdl{display:block;font-size:10.5px;color:var(--muted);margin-top:3px}
 .rgrid .rdt{width:122px;padding:2px 4px;font-size:12px}
 .rgrid .rdone.dflt{color:var(--muted)}
@@ -259,6 +263,7 @@ dialog .row{margin-top:12px}
     <button role="tab" aria-selected="false" data-t="naw">N-awards</button>
     <button role="tab" aria-selected="false" data-t="lsq">LSQ results</button>
     <button role="tab" aria-selected="false" data-t="asm">Assessments</button>
+    <button role="tab" aria-selected="false" data-t="prg">Progress</button>
     <button role="tab" aria-selected="false" data-t="cls">Classes</button>
   </div>
 
@@ -345,6 +350,15 @@ dialog .row{margin-top:12px}
       <span id="mMsg" class="note" style="margin:0"></span>
     </div>
     <div class="card" style="padding:0;overflow-x:auto"><div id="mGrid"></div></div>
+  </section>
+
+  <section id="t-prg" hidden>
+    <div class="row">
+      <label class="f">Class<select id="rClass"></select></label>
+      <label class="f">Sort<select id="rSort"><option value="name">Name</option><option value="drop">Biggest drop first</option><option value="mean">Lowest mean z first</option></select></label>
+      <span id="rMsg" class="note" style="margin:0"></span>
+    </div>
+    <div class="card" style="padding:0;overflow-x:auto"><div id="rGrid"></div></div>
   </section>
 
   <section id="t-sum" hidden>
@@ -630,11 +644,11 @@ async function persist(){markDirty();if(S.dir)await saveAll()}
 /* ---------- tabs ---------- */
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
-  ['dash','entry','catch','prog','book','lsq','asm','sum','naw','cls'].forEach(t=>$('t-'+t).hidden=(t!==b.dataset.t));
+  ['dash','entry','catch','prog','book','lsq','asm','prg','sum','naw','cls'].forEach(t=>$('t-'+t).hidden=(t!==b.dataset.t));
   showGroup(groupOf(b.dataset.t));
   refreshAll();
 });
-const GROUPS={over:['dash'],att:['entry','sum'],work:['book','catch','prog','naw'],assess:['lsq','asm'],setup:['cls']};
+const GROUPS={over:['dash'],att:['entry','sum'],work:['book','catch','prog','naw'],assess:['lsq','asm','prg'],setup:['cls']};
 const groupOf=t=>Object.keys(GROUPS).find(g=>GROUPS[g].includes(t));
 function showGroup(g){
   document.querySelectorAll('#groups button').forEach(x=>x.setAttribute('aria-selected',x.dataset.g===g));
@@ -1279,6 +1293,51 @@ function resultsFor(kind){
 }
 resultsFor('lsq');resultsFor('task');
 
+/* ---------- progress: z-scores of each assessment task against the course (cohort) average and SD ---------- */
+const zBg=z=>z==null?'':'hsla('+Math.round(60+Math.max(-1.5,Math.min(1.5,z))/1.5*60)+',65%,50%,.25)';
+const fz=z=>z==null?'':(z>0?'+':'')+z.toFixed(2);
+function sparkZ(zs){
+  const pts=zs.map((z,i)=>({z,i})).filter(q=>q.z!=null);
+  if(pts.length<2)return '';
+  const W=96,H=26,n=zs.length,x=i=>n<2?W/2:4+i*(W-8)/(n-1),y=z=>H/2-Math.max(-2.5,Math.min(2.5,z))/2.5*(H/2-3);
+  return '<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><line x1="0" x2="'+W+'" y1="'+H/2+'" y2="'+H/2+'" stroke="#9aa5b1" stroke-dasharray="2 2"/><polyline fill="none" stroke="#0F766E" stroke-width="1.6" points="'+pts.map(q=>x(q.i).toFixed(1)+','+y(q.z).toFixed(1)).join(' ')+'"/>'+pts.map(q=>'<circle cx="'+x(q.i).toFixed(1)+'" cy="'+y(q.z).toFixed(1)+'" r="2.2" fill="#0F766E"/>').join('')+'</svg>';
+}
+function drawProgress(){
+  const box=$('rGrid');if(!box)return;
+  const say=t=>{box.innerHTML='<p class="empty" style="padding:10px 12px;margin:0">'+t+'</p>';$('rMsg').textContent=''};
+  if(!S.loaded)return say('Open your folder or files first.');
+  const cls=$('rClass').value;
+  if(!cls)return say('No classes yet. Add students on the Classes tab.');
+  const students=studentsIn(cls);
+  if(!students.length)return say('Nobody in this class. Add students on the Classes tab.');
+  const all=itemsFor('task',cls).slice().sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')||(+a.item)-(+b.item));
+  const items=all.filter(it=>{const o=numOrNull(it.outof),m=numOrNull(it.cmean),sd=numOrNull(it.csd);return o>0&&m!=null&&sd>0});
+  if(!all.length)return say('No assessment tasks for this class yet. Add them on the Assessments tab.');
+  if(!items.length)return say('Type each task’s course average and SD (in marks) on the Assessments tab to see z-scores.');
+  const zOf=(s,it)=>{const m=numOrNull(getRes('task',cls,it.item,s.id));return m==null?null:(m-numOrNull(it.cmean))/numOrNull(it.csd)};
+  const rows=students.map(s=>{
+    const zs=items.map(it=>zOf(s,it)),got=zs.filter(z=>z!=null);
+    const mean=meanOf(got);
+    const last=got.length?got[got.length-1]:null,before=got.slice(0,-1);
+    const change=(got.length>=2)?last-meanOf(before):null;
+    return {s,zs,mean,change};
+  });
+  const by=$('rSort').value;
+  if(by==='drop')rows.sort((a,b)=>(a.change==null)-(b.change==null)||(a.change||0)-(b.change||0));
+  else if(by==='mean')rows.sort((a,b)=>(a.mean==null)-(b.mean==null)||(a.mean||0)-(b.mean||0));
+  const arrow=c=>c==null?'':c<=-0.5?'<span class="zdn" title="Latest z is '+Math.abs(c).toFixed(2)+' SD below this student’s earlier average">▼ '+fz(c)+'</span>':c>=0.5?'<span class="zup" title="Latest z is '+c.toFixed(2)+' SD above this student’s earlier average">▲ '+fz(c)+'</span>':'<span class="zfl" title="Change from earlier average">→ '+fz(c)+'</span>';
+  const head='<tr><th class="st">Student</th>'+items.map(it=>'<th title="'+esc(it.name)+'">'+esc(it.name)+'<small>'+esc(it.date?showShort(it.date):'no date')+'</small></th>').join('')+'<th>Mean z</th><th>Change</th><th>Trend</th></tr>';
+  const body=rows.map(r=>'<tr><td class="st">'+esc(fullName(r.s))+'</td>'+items.map((it,i)=>{
+    const z=r.zs[i],m=numOrNull(getRes('task',cls,it.item,r.s.id)),o=numOrNull(it.outof);
+    return '<td class="zc" style="background:'+zBg(z)+'">'+(z==null?'':'<b>'+fz(z)+'</b><span class="rp">'+Math.round(m/o*100)+'%</span>')+'</td>'}).join('')+
+    '<td class="zc" style="background:'+zBg(r.mean)+'"><b>'+fz(r.mean)+'</b></td><td class="zc">'+arrow(r.change)+'</td><td class="zc">'+sparkZ(r.zs)+'</td></tr>').join('');
+  const foot='<tr><th class="st">Class mean z</th>'+items.map((it,i)=>{const v=rows.map(r=>r.zs[i]).filter(z=>z!=null);return '<td class="zc"><b>'+fz(meanOf(v))+'</b></td>'}).join('')+'<td class="zc"><b>'+fz(meanOf(rows.map(r=>r.mean).filter(z=>z!=null)))+'</b></td><td></td><td></td></tr>';
+  box.innerHTML='<table class="rgrid zgrid"><thead>'+head+'</thead><tbody>'+body+'</tbody><tfoot>'+foot+'</tfoot></table>';
+  const skipped=all.length-items.length;
+  $('rMsg').textContent=students.length+' students · '+items.length+' task'+(items.length===1?'':'s')+' scored'+(skipped?' · '+skipped+' left out (no course average / SD)':'')+' · z = (mark − course average) ÷ course SD; Change = latest z minus the earlier average';
+}
+$('rClass').onchange=drawProgress;$('rSort').onchange=drawProgress;
+
 /* ---------- N-awards ---------- */
 async function loadNawardConfig(){
   try{const r=await fetch('./naward.json',{cache:'no-store'});
@@ -1500,7 +1559,7 @@ $('dPrint').onclick=()=>{
 $('dClass').onchange=drawDash;$('dEnd').oninput=drawDash;$('dN').oninput=drawDash;
 
 /* ---------- one class for every tab (each tab can still override) ---------- */
-const CLS_SELECTS=['eClass','cClass','sClass','bClass','pClass','lClass','mClass','nClass','dClass','kClass'];
+const CLS_SELECTS=['eClass','cClass','sClass','bClass','pClass','lClass','mClass','rClass','nClass','dClass','kClass'];
 const OVR=new Set();
 function syncClass(){
   const g=$('gClass').value;
@@ -1527,6 +1586,7 @@ function refreshAll(){
   fillSelect($('pClass'),active);
   fillSelect($('lClass'),active);
   fillSelect($('mClass'),active);
+  fillSelect($('rClass'),active);
   fillSelect($('nClass'),active);
   fillSelect($('dClass'),active);
   fillSelect($('kClass'),any);
@@ -1536,7 +1596,7 @@ function refreshAll(){
   if(!$('nDate').value)$('nDate').value=todayISO();
   if(!$('dEnd').value)$('dEnd').value=todayISO();
   if(S.loaded)loadMarks();else drawRoll();
-  drawCatch();drawSummary();fillBookTopics();fillProgTopics();fillNTopics();drawNaw();drawDash();drawClasses();drawResults('lsq');drawResults('task');
+  drawCatch();drawSummary();fillBookTopics();fillProgTopics();fillNTopics();drawNaw();drawDash();drawClasses();drawResults('lsq');drawResults('task');drawProgress();
 }
 $('eDate').value=todayISO();
 refreshAll();
