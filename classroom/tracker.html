@@ -121,6 +121,7 @@ td.n,th.n{text-align:right}
 .rgrid .rnum{width:64px;text-align:center}
 .rgrid .rmk{width:60px;text-align:center;padding:4px 4px}
 .rgrid .rmk.over{border-color:var(--bad);color:var(--bad)}
+.qmgrid select.qmi{width:120px;font-size:12px}
 .qmgrid .qmi{width:62px;text-align:center;padding:4px 4px;font-size:13px}
 .qmgrid th .qmi{font-weight:600}
 .qmgrid .qmt b,.qmgrid .qmf b{display:inline}
@@ -361,6 +362,7 @@ dialog .row{margin-top:12px}
     <div class="row">
       <label class="f">Class<select id="qqClass"></select></label>
       <label class="f">Task<select id="qqTask"></select></label>
+      <button class="solid" id="qqPaste" title="Paste what you copied from your spreadsheet, starting at the cell you last clicked">Paste</button>
       <button class="quiet" id="qqAdd">Add column</button>
       <button class="quiet" id="qqClear">Clear this task’s marks</button>
       <span id="qqMsg" class="note" style="margin:0"></span>
@@ -371,7 +373,7 @@ dialog .row{margin-top:12px}
   <section id="t-skl" hidden>
     <div class="row">
       <label class="f">Class<select id="kkClass"></select></label>
-      <label class="f">Group by<select id="kkBy"><option value="outcome">Outcome</option><option value="topic">Topic</option></select></label>
+      <select id="kkBy" hidden><option value="topic">Topic</option></select>
       <label class="f">View<select id="kkView"><option value="class">Class, task by task</option><option value="student">Each student</option></select></label>
       <label class="f">Tasks<select id="kkTask"></select></label>
       <span id="kkMsg" class="note" style="margin:0"></span>
@@ -1342,13 +1344,32 @@ function dropQuestions(cls,item){
   const k=qKey(cls,item);S.qdef.delete(k);
   [...S.qmk.keys()].forEach(m=>{if(m.startsWith(k+'|'))S.qmk.delete(m)});
 }
-/* Question marks: a paste-in grid. Rows are Topic, Outcome, Question, Out of, then one row per student (tracker order);
-   paste a block copied from a spreadsheet into any cell and it fills down and across (extra columns are added). */
-const QM_ROWS=['topic','outcome','q','outof'];
-const QM_LABEL={topic:'Topic',outcome:'Outcome',q:'Question',outof:'Out of'};
-const qmDefs=(cls,item,make)=>{const k=qKey(cls,item);if(!S.qdef.has(k)&&make)S.qdef.set(k,[]);return S.qdef.get(k)||[]};
+/* Question marks: a paste-in grid. Rows are Topic (a drop-down of the class's course), Question and Out of, then one row per
+   student (tracker order). A task starts with 15 questions; paste a block copied from a spreadsheet into any cell and it fills
+   down and across (extra columns are added). */
+const QM_ROWS=['topic','q','outof'];
+const QM_LABEL={topic:'Topic',q:'Question',outof:'Out of'};
+const QM_DEFAULT=15;
+const qmDefs=(cls,item,make)=>{
+  const k=qKey(cls,item);
+  if(!S.qdef.has(k)&&make)S.qdef.set(k,Array.from({length:QM_DEFAULT},(_,i)=>({q:String(i+1),outcome:'',topic:'',outof:''})));
+  return S.qdef.get(k)||[];
+};
 const qmNum=v=>{v=String(v==null?'':v).trim().replace(/%$/,'');if(v==='')return null;const n=Number(v);return isFinite(n)?n:NaN};
 function qmCur(){const cls=$('qqClass').value,item=$('qqTask').value;return {cls,item,it:S.ritems.find(r=>r.kind==='task'&&r.class===cls&&r.item===item)}}
+function qmTopics(cls){
+  let cc=classCourse(cls);if(cc&&!COURSES.some(c=>c.key===cc))cc='';
+  return TOPICS.filter(t=>!cc||t.course===cc).map(t=>t.label);
+}
+/* a pasted topic is matched to the course's topics (by label, name or number); anything else is kept as typed */
+function qmMatchTopic(cls,v){
+  v=String(v||'').trim();if(!v)return '';
+  const all=qmTopics(cls),low=v.toLowerCase();
+  let m=all.find(l=>l.toLowerCase()===low);if(m)return m;
+  const ts=TOPICS.filter(t=>all.includes(t.label));
+  m=ts.find(t=>t.name.toLowerCase()===low)||ts.find(t=>t.num&&String(t.num)===v);
+  return m?m.label:v;
+}
 function qmTotals(cls,item){
   /* keep each student's task total (and the task's Out of) in step with the question marks */
   const defs=qmDefs(cls,item);if(!defs.length)return;
@@ -1361,9 +1382,10 @@ function qmTotals(cls,item){
     setRes('task',cls,item,st.id,{mark:any?String(Math.round(sum*100)/100):''});
   });
 }
-function qmFresh(defs,base){let n=defs.length+1,q=base||('Q'+n);while(defs.some(d=>d.q===q))q=(base||'Q')+'_'+(n++);return q}
+function qmFresh(defs,base){let n=defs.length+1,q=base||String(n);while(defs.some(d=>d.q===q))q=base?base+'_'+(n++):String(n++);return q}
+function qmGrow(defs,c){while(defs.length<=c)defs.push({q:qmFresh(defs),outcome:'',topic:'',outof:''})}
 function qmSetHead(cls,item,c,field,val){
-  const defs=qmDefs(cls,item,true);while(defs.length<=c)defs.push({q:qmFresh(defs),outcome:'',topic:'',outof:''});
+  const defs=qmDefs(cls,item,true);qmGrow(defs,c);
   const d=defs[c];
   if(field==='q'){
     let nq=String(val).trim()||d.q;
@@ -1373,10 +1395,10 @@ function qmSetHead(cls,item,c,field,val){
       studentsIn(cls).forEach(st=>{const ok=k+'|'+old+'|'+st.id,m=S.qmk.get(ok);if(m!=null){S.qmk.delete(ok);S.qmk.set(k+'|'+nq+'|'+st.id,m)}});
       d.q=nq;
     }
-  }else d[field]=String(val).trim();
+  }else d[field]=field==='topic'?qmMatchTopic(cls,val):String(val).trim();
 }
 function qmSetMark(cls,item,c,id,val){
-  const defs=qmDefs(cls,item,true);while(defs.length<=c)defs.push({q:qmFresh(defs),outcome:'',topic:'',outof:''});
+  const defs=qmDefs(cls,item,true);qmGrow(defs,c);
   const key=qKey(cls,item)+'|'+defs[c].q+'|'+id,n=qmNum(val);
   if(n==null)S.qmk.delete(key);else if(!isNaN(n))S.qmk.set(key,String(n));else return false;
   return true;
@@ -1392,32 +1414,35 @@ function drawQM(focus){
   if(!tasks.length)return say('Add a task on the Assessments tab first, then paste its question marks here.');
   const item=sel.value,students=studentsIn(cls);
   if(!students.length)return say('Nobody in this class. Add students on the Classes tab.');
-  const defs=qmDefs(cls,item),k=qKey(cls,item),n=Math.max(defs.length,1);
-  const cols=[...Array(n).keys()];
+  let defs=qmDefs(cls,item);const k=qKey(cls,item);
+  if(!defs.length)defs=Array.from({length:QM_DEFAULT},(_,i)=>({q:String(i+1),outcome:'',topic:'',outof:''})); /* shown, saved on the first edit */
+  const cols=[...defs.keys()],topics=qmTopics(cls);
   const inp=(r,c,v,extra)=>'<input type="text" class="qmi" autocomplete="off" data-r="'+r+'" data-c="'+c+'" value="'+esc(v)+'"'+(extra||'')+'>';
-  let head='<tr class="rrow"><th class="st"></th>'+cols.map(c=>'<th>'+(defs[c]?'<button class="quiet sm" data-qdel="'+c+'" title="Delete this question" aria-label="Delete this question">×</button>':'')+'</th>').join('')+'<th></th><th></th></tr>';
-  QM_ROWS.forEach((f,ri)=>{head+='<tr class="rrow"><th class="st">'+QM_LABEL[f]+'</th>'+cols.map(c=>'<th>'+inp(ri,c,defs[c]?defs[c][f]:'',f==='outof'?' inputmode="decimal"':'')+'</th>').join('')+'<th>'+(f==='outof'?'Total':'')+'</th><th>'+(f==='outof'?'%':'')+'</th></tr>'});
+  const topicSel=(c,v)=>{const opts=topics.slice();if(v&&!opts.includes(v))opts.push(v);
+    return '<select class="qmi qmtop" data-r="0" data-c="'+c+'" aria-label="Topic of question '+esc(defs[c].q)+'"><option value="">–</option>'+opts.map(o=>'<option value="'+esc(o)+'"'+(o===v?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>'};
+  let head='<tr class="rrow"><th class="st"></th>'+cols.map(c=>'<th><button class="quiet sm" data-qdel="'+c+'" title="Delete this question" aria-label="Delete this question">×</button></th>').join('')+'<th></th><th></th></tr>';
+  QM_ROWS.forEach((f,ri)=>{head+='<tr class="rrow"><th class="st">'+QM_LABEL[f]+'</th>'+cols.map(c=>'<th>'+(f==='topic'?topicSel(c,defs[c].topic):inp(ri,c,defs[c][f],f==='outof'?' inputmode="decimal"':''))+'</th>').join('')+'<th>'+(f==='outof'?'Total':'')+'</th><th>'+(f==='outof'?'%':'')+'</th></tr>'});
   const out=defs.reduce((a,d)=>a+(Number(d.outof)||0),0);
   const body=students.map((st,si)=>{
     let sum=0,any=false;
-    const tds=cols.map(c=>{const m=defs[c]?S.qmk.get(k+'|'+defs[c].q+'|'+st.id):null;if(m!=null&&isFinite(Number(m))){any=true;sum+=Number(m)}
-      return '<td class="rc"><input type="text" class="qmi" autocomplete="off" inputmode="decimal" data-r="'+(QM_ROWS.length+si)+'" data-c="'+c+'" data-id="'+esc(st.id)+'" value="'+esc(m==null?'':m)+'" aria-label="'+esc(fullName(st))+' '+esc(defs[c]?defs[c].q:'')+'"></td>'}).join('');
+    const tds=cols.map(c=>{const m=S.qmk.get(k+'|'+defs[c].q+'|'+st.id);if(m!=null&&isFinite(Number(m))){any=true;sum+=Number(m)}
+      return '<td class="rc"><input type="text" class="qmi" autocomplete="off" inputmode="decimal" data-r="'+(QM_ROWS.length+si)+'" data-c="'+c+'" data-id="'+esc(st.id)+'" value="'+esc(m==null?'':m)+'" aria-label="'+esc(fullName(st))+' '+esc(defs[c].q)+'"></td>'}).join('');
     return '<tr><td class="st">'+esc(fullName(st))+'</td>'+tds+'<td class="zc qmt" data-id="'+esc(st.id)+'"><b>'+(any?Math.round(sum*100)/100:'')+'</b></td><td class="zc qmp" data-id="'+esc(st.id)+'">'+(any&&out>0?Math.round(sum/out*100)+'%':'')+'</td></tr>'}).join('');
   const foot='<tr><th class="st">Class average (%)</th>'+cols.map(c=>{
-    const d=defs[c],o=Number(d&&d.outof)||0;if(!d||!(o>0))return '<td class="zc qmf" data-c="'+c+'"></td>';
+    const d=defs[c],o=Number(d.outof)||0;if(!(o>0))return '<td class="zc qmf" data-c="'+c+'"></td>';
     const v=students.map(st=>S.qmk.get(k+'|'+d.q+'|'+st.id)).filter(x=>x!=null&&isFinite(Number(x))).map(Number);
     const p=v.length?v.reduce((a,b)=>a+b,0)/v.length/o*100:null;
     return '<td class="zc qmf" data-c="'+c+'" style="background:'+pctBg(p)+'"><b>'+(p==null?'':Math.round(p)+'%')+'</b></td>'}).join('')+'<td></td><td></td></tr>';
   box.innerHTML='<table class="rgrid qmgrid"><thead>'+head+'</thead><tbody>'+body+'</tbody><tfoot>'+foot+'</tfoot></table>';
-  $('qqMsg').textContent=students.length+' students · '+defs.length+' questions · '+out+' marks · copy from your spreadsheet and paste into the first cell you want to fill';
-  if(focus){const e=box.querySelector('input[data-r="'+focus.r+'"][data-c="'+focus.c+'"]');if(e){e.focus();e.select()}}
+  $('qqMsg').textContent=students.length+' students · '+defs.length+' questions · '+out+' marks · copy from your spreadsheet, click a cell and use Paste (or Ctrl+V)';
+  if(focus){const e=box.querySelector('[data-r="'+focus.r+'"][data-c="'+focus.c+'"]');if(e){e.focus();if(e.select)e.select()}}
 }
 (function(){
-  const box=$('qqGrid');
+  const box=$('qqGrid');let last={r:0,c:0};
   const refresh=(focus)=>{const {cls,item}=qmCur();qmTotals(cls,item);drawQM(focus);drawResults('task');drawProgress();drawSkills()};
-  const apply=(e)=>{ /* one cell edited by typing */
+  const apply=(e)=>{ /* one cell edited by typing or choosing */
     const {cls,item}=qmCur(),r=+e.dataset.r,c=+e.dataset.c;
-    if(r===2)return; /* the question label is applied when the cell is left */
+    if(r===1)return; /* the question label is applied when the cell is left */
     if(r<QM_ROWS.length){
       let v=e.value;if(QM_ROWS[r]==='outof')v=v.replace(/[^0-9.]/g,'').replace(/(\..*)\./g,'$1');
       if(v!==e.value)e.value=v;
@@ -1432,25 +1457,23 @@ function drawQM(focus){
     box.querySelectorAll('td.qmt').forEach(td=>{let any=false,sum=0;defs.forEach(d=>{const m=S.qmk.get(k+'|'+d.q+'|'+td.dataset.id);if(m!=null){any=true;sum+=Number(m)}});
       td.firstChild.textContent=any?Math.round(sum*100)/100:'';const pc=box.querySelector('td.qmp[data-id="'+CSS.escape(td.dataset.id)+'"]');if(pc)pc.textContent=any&&out>0?Math.round(sum/out*100)+'%':''});
   };
-  box.addEventListener('input',ev=>{if(ev.target.classList.contains('qmi'))apply(ev.target)});
   const updateFoot=()=>{ /* class average row, in place */
     const {cls,item}=qmCur(),defs=qmDefs(cls,item),k=qKey(cls,item),ids=studentsIn(cls).map(s=>s.id);
     box.querySelectorAll('td.qmf').forEach(td=>{const d=defs[+td.dataset.c],o=Number(d&&d.outof)||0;
       if(!d||!(o>0)){td.textContent='';td.style.background='';return}
       const v=ids.map(id=>S.qmk.get(k+'|'+d.q+'|'+id)).filter(x=>x!=null).map(Number),pp=v.length?v.reduce((a,b)=>a+b,0)/v.length/o*100:null;
       td.innerHTML='<b>'+(pp==null?'':Math.round(pp)+'%')+'</b>';td.style.background=pctBg(pp)})};
+  box.addEventListener('focusin',ev=>{const e=ev.target;if(e.classList&&e.classList.contains('qmi'))last={r:+e.dataset.r,c:+e.dataset.c}});
+  box.addEventListener('input',ev=>{if(ev.target.classList.contains('qmi')&&ev.target.tagName!=='SELECT')apply(ev.target)});
   box.addEventListener('change',ev=>{if(!ev.target.classList.contains('qmi'))return;
     const {cls,item}=qmCur();
-    if(+ev.target.dataset.r===2){qmSetHead(cls,item,+ev.target.dataset.c,'q',ev.target.value);const d=qmDefs(cls,item)[+ev.target.dataset.c];if(d)ev.target.value=d.q}
+    if(ev.target.tagName==='SELECT')apply(ev.target);
+    if(+ev.target.dataset.r===1){qmSetHead(cls,item,+ev.target.dataset.c,'q',ev.target.value);const d=qmDefs(cls,item)[+ev.target.dataset.c];if(d)ev.target.value=d.q}
     qmTotals(cls,item);updateFoot();drawResults('task');drawProgress();drawSkills();persist()});
-  box.addEventListener('paste',async ev=>{
-    const e=ev.target;if(!e.classList||!e.classList.contains('qmi'))return;
-    const text=(ev.clipboardData||window.clipboardData).getData('text');
-    if(!/[\t\n]/.test(text.replace(/\n$/,'')))return; /* a single value pastes normally */
-    ev.preventDefault();
+  const doPaste=async(text,r0,c0)=>{
     const {cls,item}=qmCur(),students=studentsIn(cls);
     const rows=text.replace(/\r/g,'').split('\n');while(rows.length&&rows[rows.length-1]==='')rows.pop();
-    const r0=+e.dataset.r,c0=+e.dataset.c;let skipped=0,cut=0,done=0;
+    let skipped=0,cut=0,done=0;
     rows.forEach((line,ri)=>{
       const r=r0+ri;
       line.split('\t').forEach((raw,ci)=>{
@@ -1468,17 +1491,29 @@ function drawQM(focus){
     refresh({r:r0,c:c0});
     $('qqMsg').textContent='Pasted '+done+' cells'+(skipped?' · '+skipped+' weren’t numbers and were skipped':'')+(cut?' · '+cut+' cells were below the last student and were left out':'');
     await persist();
+  };
+  document.addEventListener('paste',ev=>{
+    const e=document.activeElement;if(!e||!box.contains(e)||!e.classList.contains('qmi'))return;
+    const text=(ev.clipboardData||window.clipboardData).getData('text');
+    if(e.tagName!=='SELECT'&&!/[\t\n]/.test(text.replace(/\n$/,'')))return; /* a single value pastes normally into a text cell */
+    ev.preventDefault();doPaste(text,+e.dataset.r,+e.dataset.c);
   });
+  $('qqPaste').onclick=async()=>{
+    try{const t=await navigator.clipboard.readText();if(!t){$('qqMsg').textContent='The clipboard is empty.';return}
+      if(!qmCur().item){$('qqMsg').textContent='Choose a task first.';return}
+      await doPaste(t,last.r,last.c)}
+    catch(e){$('qqMsg').textContent='Couldn’t read the clipboard here. Click a cell and press Ctrl+V instead.'}
+  };
   box.addEventListener('click',async ev=>{
     const b=ev.target.closest('[data-qdel]');if(!b)return;
-    const {cls,item}=qmCur(),c=+b.dataset.qdel,defs=qmDefs(cls,item),d=defs[c];if(!d)return;
+    const {cls,item}=qmCur(),c=+b.dataset.qdel,defs=qmDefs(cls,item,true),d=defs[c];if(!d)return;
     const k=qKey(cls,item),n=studentsIn(cls).filter(st=>S.qmk.has(k+'|'+d.q+'|'+st.id)).length;
     if(n&&!confirm('Delete question '+d.q+' and its '+n+' mark'+(n===1?'':'s')+'?'))return;
     studentsIn(cls).forEach(st=>S.qmk.delete(k+'|'+d.q+'|'+st.id));
-    defs.splice(c,1);if(!defs.length)S.qdef.delete(k);
+    defs.splice(c,1);
     refresh();await persist();
   });
-  $('qqAdd').onclick=async()=>{const {cls,item}=qmCur();if(!item)return;const defs=qmDefs(cls,item,true);defs.push({q:qmFresh(defs),outcome:'',topic:'',outof:''});drawQM({r:2,c:defs.length-1});await persist()};
+  $('qqAdd').onclick=async()=>{const {cls,item}=qmCur();if(!item)return;const defs=qmDefs(cls,item,true);defs.push({q:qmFresh(defs),outcome:'',topic:'',outof:''});drawQM({r:1,c:defs.length-1});await persist()};
   $('qqClear').onclick=async()=>{const {cls,item,it}=qmCur();if(!item)return;
     if(!qmDefs(cls,item).length)return;
     if(!confirm('Clear all question marks for '+(it?it.name:'this task')+'? The task totals stay as they are.'))return;
