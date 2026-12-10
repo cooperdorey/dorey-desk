@@ -884,7 +884,7 @@ async function startPresent(){
   if (!current) return;
   const data = await fetchLesson(current);
   const main = data.cards.filter(c=>!isRe(labelOf(c)) && !isQ(labelOf(c))), re = data.cards.filter(c=>isRe(labelOf(c))), qs = data.cards.filter(c=>isQ(labelOf(c)));
-  P = {rows: presRows(main), re, qs, i:0, sub:null, ans:false};
+  P = {rows: presRows(main), re, qs, i:0, sub:null, ans:false, w:0, wn:0};
   // the overlay sits outside the lesson view, so give it the course's card colours too
   const cs = getComputedStyle($('lesson'));
   ['--card-head','--card-ink','--card-sub','--card-title'].forEach(v => $('pres').style.setProperty(v, cs.getPropertyValue(v)));
@@ -892,11 +892,63 @@ async function startPresent(){
   const el = document.documentElement; if (el.requestFullscreen) el.requestFullscreen().catch(()=>{});
   presDraw();
 }
+// I Do / We Do worked solutions: each line of every `.ws` becomes a step, the lines laid out in a grid so the first '=' of each line
+// sits in one column (a line that starts with \phantom{…}= or '=' has an empty left side). Lines with text, figures or no '=' span the width.
+function presEqSplit(h){
+  const m = /^\$([^$]+)\$\s*([^$<]*)$/.exec(h); if (!m) return null;
+  let t = m[1].trim(); const note = m[2].trim(), ds = /^\\displaystyle\b\s*/.exec(t);
+  if (ds) t = t.slice(ds[0].length);
+  let i = 0, left = '';
+  if (t.startsWith('\\phantom{')){
+    let d = 0; for (i = t.indexOf('{'); i < t.length; i++){ if (t[i] === '{') d++; else if (t[i] === '}' && --d === 0){ i++; break } }
+    t = t.slice(i).trim(); if (t[0] !== '=') return null;
+  } else {
+    let d = 0, at = -1;
+    for (i = 0; i < t.length; i++){
+      const rest = t.slice(i);
+      if (/^\\(left|begin)(?![a-zA-Z])/.test(rest)) d++;
+      else if (/^\\(right|end)(?![a-zA-Z])/.test(rest)) d--;
+      else if (t[i] === '{') d++;
+      else if (t[i] === '}') d--;
+      else if (t[i] === '\\') i++;
+      else if (t[i] === '=' && d === 0){ at = i; break }
+    }
+    if (at < 0) return null;
+    left = t.slice(0, at).trim(); t = t.slice(at);
+  }
+  const pre = ds ? '\\displaystyle ' : '';
+  return {l: left ? '$' + pre + left + '$' : '', r: '$' + pre + '{}' + t + '$' + (note ? ' ' + note : '')};
+}
+function presSteps(sheet){
+  let n = 0;
+  sheet.querySelectorAll('.ws').forEach(ws=>{
+    const lines = []; let cur = [];
+    const flush = ()=>{ if (cur.length) lines.push(cur); cur = [] };
+    [...ws.childNodes].forEach(nd=>{
+      if (nd.nodeName === 'BR') flush();
+      else if (nd.nodeType === 1 && /^(DIV|TABLE|UL|OL|P)$/i.test(nd.nodeName)){ flush(); lines.push([nd]) }
+      else cur.push(nd);
+    });
+    flush();
+    const html = lines.map(ns=>{ const t = document.createElement('div'); ns.forEach(x=>t.append(x.cloneNode(true))); return t.innerHTML.trim() }).filter(Boolean);
+    if (!html.length) return;
+    ws.classList.add('wsx'); ws.replaceChildren();
+    html.forEach(h=>{
+      const li = document.createElement('div'), sp = presEqSplit(h); li.className = 'wl';
+      if (sp) li.innerHTML = '<span class="wlh">' + sp.l + '</span><span class="wlr">' + sp.r + '</span>';
+      else { li.classList.add('full'); li.innerHTML = h }
+      ws.append(li); n++;
+    });
+  });
+  return n;
+}
 function presApply(){
   const st = $('presStage').querySelectorAll('.step');
   st.forEach((e,i)=>e.classList.toggle('hid', i >= P.k));
+  $('presStage').querySelectorAll('.wl').forEach((e,i)=>e.classList.toggle('hid', i >= P.w));
+  $('pAns').textContent = P.wn ? (P.w === 0 ? 'Show answers' : P.w < P.wn ? 'Show all' : 'Hide answers') : ($('pres').classList.contains('ans') ? 'Hide answers' : 'Show answers');
   const base = P.sub ? P.reList.length : P.rows.length;
-  $('pPos').textContent = (P.sub ? `${P.subName} ${P.si + 1} of ${P.reList.length}` : `${P.i + 1} / ${P.rows.length}`) + (P.n ? ` · step ${P.k}/${P.n}` : '');
+  $('pPos').textContent = (P.sub ? `${P.subName} ${P.si + 1} of ${P.reList.length}` : `${P.i + 1} / ${P.rows.length}`) + (P.n ? ` · step ${P.k}/${P.n}` : '') + (P.wn && P.w ? ` · working ${P.w}/${P.wn}` : '');
 }
 // A Questions slide with many lines (parts, diagrams) tries 1, 2 or 3 columns and keeps the one that scales largest
 function presQLayout(sheet){
@@ -922,6 +974,9 @@ function presDraw(full){
   const sheet = document.createElement('div'); sheet.className = 'sheet one' + (P.sub && P.subName === 'Questions' ? ' wideq' : '');
   const row = document.createElement('div'); row.className = 'row'; const l = document.createElement('div'); row.append(l); sheet.append(row);
   cards.forEach(c=>l.append(c.cloneNode(true)));
+  // an I Do / We Do slide steps its worked solution line by line (A, then arrows); other slides keep Show answers
+  P.wn = !P.sub && cards.some(c=>/^(i do|we do)/i.test(labelOf(c))) ? presSteps(sheet) : 0;
+  P.w = P.wn && full ? P.wn : 0;
   stage.replaceChildren(sheet); math(sheet); presMap();
   // size for what is showing now (answers hidden = bigger); Show answers / Hide answers refit it
   if (P.sub && P.subName === 'Questions') presQLayout(sheet);
@@ -938,6 +993,7 @@ function presDraw(full){
 function presNext(){
   if (!P) return;
   if (P.k < P.n){ P.k++; return presApply(); }
+  if (P.wn && P.w > 0 && P.w < P.wn){ P.w++; return presApply(); }
   if (P.sub){
     if (P.si < P.reList.length - 1){ P.si++; P.sub = [P.reList[P.si]]; } else { P.sub = null; if (P.i < P.rows.length - 1) P.i++; }
   } else if (P.i < P.rows.length - 1) P.i++;
@@ -946,6 +1002,7 @@ function presNext(){
 }
 function presBack(){
   if (!P) return;
+  if (P.wn && P.w > 0){ P.w--; return presApply(); }
   if (P.k > 1){ P.k--; return presApply(); }
   if (P.sub){ if (P.si > 0){ P.si--; P.sub = [P.reList[P.si]]; } else P.sub = null; }
   else if (P.i > 0) P.i--;
@@ -981,9 +1038,11 @@ $('pBack').addEventListener('click', presBack);
 $('pRe').addEventListener('click', presRe);
 $('pQs').addEventListener('click', presQs);
 $('pExit').addEventListener('click', presExit);
+// Answers: on an I Do / We Do, A shows line 1, arrows reveal the rest, A again shows all, A again hides all.
+// Elsewhere it shows or hides every solution at once.
 $('pAns').addEventListener('click', ()=>{
-  const on = $('pres').classList.toggle('ans'); $('pAns').textContent = on ? 'Hide answers' : 'Show answers';
-  presFit();
+  if (P && P.wn){ P.w = P.w === 0 ? 1 : P.w < P.wn ? P.wn : 0; return presApply(); }
+  $('pres').classList.toggle('ans'); presApply(); presFit();
 });
 window.addEventListener('keydown', e=>{
   if ($('pres').hidden) return;
@@ -994,6 +1053,6 @@ window.addEventListener('keydown', e=>{
   else if ((e.key==='r' || e.key==='R') && !$('pRe').hidden) presRe();
   else if ((e.key==='q' || e.key==='Q') && (!$('pQs').hidden || (P && P.sub && P.subName === 'Questions'))) presQs();
 });
-window.addEventListener('resize', ()=>{ if (P && !$('pres').hidden) presDraw(); });
+window.addEventListener('resize', ()=>{ if (P && !$('pres').hidden){ const k = P.k, w = P.w; presDraw(); P.k = Math.min(k, P.n); P.w = Math.min(w, P.wn); presApply() } });
 
 

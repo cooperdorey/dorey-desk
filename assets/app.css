@@ -334,6 +334,12 @@ math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",math,serif}
 #presMap .dot.ido{background:#F5C400}
 #presMap .dot.wedo{background:#2E9E4F}
 #pres .step.hid{visibility:hidden}
+#pres .ws.wsx{display:grid;grid-template-columns:max-content 1fr;align-items:baseline}
+#pres .ws.wsx .wl{display:contents}
+#pres .ws.wsx .wl.full{display:block;grid-column:1/-1}
+#pres .ws.wsx .wlh{justify-self:end;text-align:right}
+#pres .ws.wsx .wlr{justify-self:start}
+#pres .ws.wsx .wl.hid{visibility:hidden}
 
 /* Cover site: days away, then periods 1 to 6 */
 .year.day{min-height:170px}
