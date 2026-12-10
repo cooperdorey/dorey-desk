@@ -261,8 +261,8 @@ async function buildDash(tiles, courses){
   const el = document.createElement('section'); el.id = 'dash'; el.className = 'dash'; el.setAttribute('aria-label','Dashboard');
   el.innerHTML = `<div class="dnav" id="dNav" hidden></div>
     <div class="dcols">
-      <div class="dstack"><div class="dcard" id="dUp"></div><div class="dcard" id="dPrep" hidden></div><div class="dcard" id="dToday"></div></div>
-      <div class="dstack"><div class="dcard" id="dAttn" hidden></div><div class="dcard" id="dWeek" hidden></div><div class="dcard" id="dTasks"></div>
+      <div class="dstack"><div class="dcard" id="dUp"></div><div class="dcard" id="dToday"></div></div>
+      <div class="dstack"><div class="dcard" id="dAttn" hidden></div><div class="dcard" id="dWeek" hidden></div><div class="dcard" id="dConc" hidden></div><div class="dcard" id="dTasks"></div>
       ${last ? `<a class="dcont" href="#${esc(last.id)}"><span>Continue where you left off</span><b>${esc(last.code)} · ${esc(plainT(last.title))}</b><i>${esc(last.c.short||last.c.name)}</i></a>` : ''}</div>
     </div>
     <div class="dstats">${stat(LIST.length,'lessons')}${stat(courses.length,'courses')}${stat(g.length||'–','generators')}${stat(nDrb,'resource books')}</div>
@@ -272,10 +272,10 @@ async function buildDash(tiles, courses){
   const T = window.DDToday;
   const connectCards = (msg) => {
     const btn = T && T.supported ? `<button class="dgo" id="dConn" type="button">${msg||'Show today'}</button>` : `<span class="ds">This browser can’t open folders. Use Chrome or Edge.</span>`;
-    $('dUp').innerHTML = `<span class="dk">Up next</span><span class="dt">Connect your Day book folder</span><span class="ds">Dorey Desk reads only the Day book files (lessons and tasks). Nothing is uploaded or stored.</span>${btn}`;
+    $('dUp').innerHTML = `<span class="dk">Up next</span><span class="dt">Connect your Day book folder</span><span class="ds">Dorey Desk reads your Day book and Class Tracker files in memory only. Nothing is uploaded or stored.</span>${btn}`;
     $('dToday').innerHTML = `<span class="dk">Today</span><span class="ds">Your periods appear here.</span>`;
     $('dTasks').innerHTML = `<span class="dk">Tasks</span><span class="ds">Today’s and overdue tasks appear here.</span>`;
-    ['dPrep','dAttn','dWeek'].forEach(id => $(id).hidden = true);
+    ['dAttn','dWeek','dConc'].forEach(id => $(id).hidden = true);
     const b = $('dConn'); if (b) b.onclick = async () => {
       try { let hd = await T.getH(); if (!hd || !(await T.perm(hd, true))) hd = await T.connect(); run(hd) }
       catch(e){ if (!e || e.name !== 'AbortError') $('dUp').querySelector('.ds').textContent = 'Couldn’t open that folder. ' + (e && e.message || '') }
@@ -329,26 +329,6 @@ function fillDash(D){
   const P = D.periods, seq = [brk('bs','Before school'), perRow(P[0]), perRow(P[1]), brk('re','Recess'), perRow(P[2]), perRow(P[3]), brk('lu','Lunch'), perRow(P[4])];
   $('dToday').innerHTML = `<span class="dk">${esc(dn)}</span>` + (D.school || Object.keys(pl).length ? seq.join('') : '<span class="ds">No periods to show.</span>') + '<a class="dmore" href="classroom/daybook.html">Open Day book</a>';
   $('dTasks').innerHTML = `<span class="dk">Tasks</span>` + (D.tasks.length ? D.tasks.slice(0,8).map(t => `<div class="dtask${t.over ? ' over' : ''}">${t.pri === 'high' ? '<b title="High priority">!</b>' : '<i></i>'}<span>${esc(t.title)}</span><em>${t.over ? 'Overdue' : t.due === D.date ? (D.isToday ? 'Today' : 'Due') : ''}</em></div>`).join('') + (D.tasks.length > 8 ? `<span class="ds">+ ${D.tasks.length - 8} more</span>` : '') : '<span class="ds">Nothing starts or is due today.</span>') + '<a class="dmore" href="classroom/daybook.html">Open tasks</a>';
-  // Prep this lesson: ticks are kept in this browser (lesson ids and dates only, nothing about students)
-  const prep = $('dPrep');
-  if (upL){
-    const key = D.date + '|' + upL.id; let PR = {}; try { PR = JSON.parse(localStorage.getItem('dd-prep') || '{}') } catch(e){}
-    const sheetOk = upL.sheet || (upL.versions && upL.versions.some(v => v.sheet));
-    const items = [['Cards reviewed', ''], ['Copied to OneNote', '']].concat(sheetOk ? [['Practice sheet printed', `<a class="dgo q" href="pdf/${esc(upL.id)}-sheet.pdf" target="_blank" rel="noopener">Open sheet PDF</a>`]] : []);
-    const draw = () => {
-      const got = PR[key] || [];
-      prep.hidden = false;
-      prep.innerHTML = `<span class="dk">Prep this lesson</span><ul class="dcheck">${items.map((it,i) => `<li class="${got.includes(i) ? 'done' : ''}"><button type="button" class="dbox" data-i="${i}" aria-pressed="${got.includes(i)}" aria-label="${esc(it[0])}">${got.includes(i) ? '\u2713' : ''}</button><span>${esc(it[0])}</span>${it[1]}</li>`).join('')}</ul>
-        <div class="dbar"><i style="width:${Math.round(got.length / items.length * 100)}%"></i></div><span class="ds">${got.length} of ${items.length} done</span>`;
-      prep.querySelectorAll('.dbox').forEach(b => b.onclick = () => {
-        const i = +b.dataset.i, cur = new Set(PR[key] || []); cur.has(i) ? cur.delete(i) : cur.add(i);
-        PR[key] = [...cur]; Object.keys(PR).sort().slice(0, -60).forEach(k => delete PR[k]);
-        try { localStorage.setItem('dd-prep', JSON.stringify(PR)) } catch(e){}
-        draw();
-      });
-    };
-    draw();
-  } else prep.hidden = true;
   // Needs attention
   const at = $('dAttn'), rowsA = [], pill = (n, c) => `<span class="dpill ${c}">${n}</span>`;
   if (D.overdue) rowsA.push(`<div class="dalert"><span>Overdue tasks</span>${pill(D.overdue,'red')}</div>`);
@@ -359,6 +339,14 @@ function fillDash(D){
   if (D.school && noLesson) rowsA.push(`<a class="dalert" href="classroom/daybook.html"><span>${noLesson === 1 ? 'A class has' : noLesson + ' classes have'} no lesson chosen ${D.isToday ? 'today' : 'that day'}</span>${pill(noLesson,'amb')}</a>`);
   (D.events || []).filter(e => e.date <= isoOf(new Date(Date.now() + 7*864e5))).slice(0,4).forEach(e => rowsA.push(`<div class="dalert"><span>${esc(e.title)}</span><span class="dpill amb">${e.date === D.today ? 'Today' : esc(new Date(e.date + 'T00:00:00').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'}))}</span></div>`));
   at.hidden = false; at.innerHTML = `<span class="dk">Needs attention</span>` + (rowsA.length ? rowsA.join('') : '<span class="ds">Nothing needs attention.</span>');
+  // Students of concern: a small list from the Class Tracker files (8+ lessons of book work missing, or fortnight attendance under 80%)
+  const cn = $('dConc');
+  if (D.concern){
+    const c = D.concern; cn.hidden = false;
+    cn.innerHTML = `<span class="dk">Students of concern${c.length ? ` · ${c.length}` : ''}</span>` + (c.length
+      ? c.slice(0,6).map(r => `<div class="dalert"><span>${esc(r.name)} <small class="dsm">${esc(r.cls)}</small></span><span class="dwhy">${r.why.map(w => `<i>${esc(w)}</i>`).join('')}</span></div>`).join('') + (c.length > 6 ? `<span class="ds">+ ${c.length - 6} more</span>` : '') + '<a class="dmore" href="classroom/tracker.html">Open Class Tracker</a>'
+      : '<span class="ds">None right now.</span>');
+  } else cn.hidden = true;
   // This week
   const wk = $('dWeek');
   wk.hidden = false;
