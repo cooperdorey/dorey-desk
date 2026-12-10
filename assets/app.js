@@ -159,7 +159,7 @@ function route(){
   if (!M.site && parts[0]==='admin') return showAdmin();
   showStart();
 }
-function showHome(){ const dd = $('dash'); if (dd) dd.remove(); const sb = $('dsb'); if (sb) sb.remove(); $('home').classList.remove('dashmode'); $('tiles').hidden = false; $('lesson').hidden = true; $('drb').hidden = true; $('tools').hidden = true; $('home').hidden = false; $('status').hidden = true; window.scrollTo(0,0) }
+function showHome(){ const dd = $('dash'); if (dd) dd.remove(); $('home').classList.remove('dashmode'); $('tiles').hidden = false; $('lesson').hidden = true; $('drb').hidden = true; $('tools').hidden = true; $('home').hidden = false; $('status').hidden = true; window.scrollTo(0,0) }
 function crumbs(items, el){
   $(el||'homeCrumbs').innerHTML = items.map(i => i.href ? `<a href="${i.href}">${esc(i.label)}</a>` : `<span>${esc(i.label)}</span>`).join('');
 }
@@ -248,9 +248,6 @@ async function buildDash(tiles, courses){
   const home = $('home'); if (home.hidden || !$('prompt').textContent) return;
   home.classList.add('dashmode'); tiles.hidden = true;
   const g = await loadGenerators(), nDrb = M.years.reduce((n,y)=>n+y.courses.reduce((m,c)=>m+c.topics.filter(t=>t.drb).length,0),0);
-  const nav = [['Home','#',1],['Lessons','#lessons'],['Day book','classroom/daybook.html'],['Class Tracker','classroom/tracker.html'],['Classroom','#classroom'],['Generators','#generators'],['Admin','#admin']];
-  const sb = document.createElement('aside'); sb.id = 'dsb'; sb.className = 'dsb';
-  sb.innerHTML = `<a class="dlogo" href="#"><img src="assets/icons/icon.svg" alt="" width="28" height="28"><span>Dorey Desk</span></a><nav aria-label="Site">${nav.map(n=>`<a href="${n[1]}"${n[2]?' aria-current="page"':''}>${n[0]}</a>`).join('')}</nav><div class="dfolder" id="dFolder"></div>`;
   const stat = (n,l) => `<div class="dstat"><b>${n}</b><span>${l}</span></div>`;
   const chips = M.years.flatMap(y => y.courses.map(c => ({y, c}))).map(({y, c}) => `<a class="dchip" href="#${esc(y.id)}/${esc(c.id)}"><i style="background:${esc(c.colour||'#9AA1AB')}"></i>${esc(c.short||c.name)}</a>`).join('');
   const last = byId(recall('lc-lesson') || '');
@@ -261,8 +258,8 @@ async function buildDash(tiles, courses){
     <div class="dstats">${stat(LIST.length,'lessons')}${stat(courses.length,'courses')}${stat(g.length||'–','generators')}${stat(nDrb,'resource books')}</div>
     ${last ? `<a class="dcont" href="#${esc(last.id)}"><span>Continue where you left off</span><b>${esc(last.code)} · ${esc(plainT(last.title))}</b><i>${esc(last.c.short||last.c.name)}</i></a>` : ''}
     <div class="dchips"><span>Courses</span>${chips}</div>`;
-  const old = $('dash'); if (old) old.remove(); const os = $('dsb'); if (os) os.remove();
-  home.prepend(sb); tiles.before(el);
+  const old = $('dash'); if (old) old.remove();
+  tiles.before(el);
   const T = window.DDToday;
   const connectCards = (msg) => {
     const btn = T && T.supported ? `<button class="dgo" id="dConn" type="button">${msg||'Show today'}</button>` : `<span class="ds">This browser can’t open folders. Use Chrome or Edge.</span>`;
@@ -777,34 +774,33 @@ $('sideToggle').addEventListener('click',e=>{
 $('shotClose').addEventListener('click',()=>$('shot').hidden=true);
 window.addEventListener('hashchange',route);
 
-// ---------- site nav: the start page's side bar on every other page; a slim icon rail in a lesson (its side panel lists the topic) ----------
-const GNAV = [
-  ['Home','',    '<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>'],
-  ['Lessons','#lessons','<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 19a2 2 0 012-2h13"/>'],
-  ['Day book','classroom/daybook.html','<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'],
-  ['Class Tracker','classroom/tracker.html','<path d="M5 20V10M12 20V4M19 20v-7"/>'],
-  ['Classroom','#classroom','<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>'],
-  ['Generators','#generators','<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="12" cy="12" r="1"/>'],
-  ['Admin','#admin','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>']
-];
+// ---------- site nav (assets/nav.js DDNav): full side bar on every page; a slim icon rail beside a lesson's own side panel ----------
 function gnavSync(){
-  let n = $('gnav');
+  if (!window.DDNav) return;
   const vis = id => $(id) && !$(id).hidden;
-  const mode = !M || M.site || vis('pres') ? '' : vis('lesson') ? 'rail' : (vis('home') && !$('home').classList.contains('dashmode')) || vis('drb') || vis('tools') ? 'full' : '';
-  if (!mode){ if (n) n.hidden = true; document.body.classList.remove('gn-full','gn-rail'); return }
-  if (!n){
-    n = document.createElement('aside'); n.id = 'gnav'; n.setAttribute('aria-label','Site');
-    n.innerHTML = `<a class="gn-logo" href="#" title="Dorey Desk"><img src="assets/icons/icon.svg" alt="" width="28" height="28"><span>Dorey Desk</span></a><nav>` +
-      GNAV.map(([t,h,ic]) => `<a href="${h||'#'}" data-h="${h}" title="${t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><span>${t}</span></a>`).join('') + `</nav>`;
-    document.body.prepend(n);
-  }
-  n.hidden = false; n.className = 'gn-' + mode;
-  document.body.classList.toggle('gn-full', mode === 'full'); document.body.classList.toggle('gn-rail', mode === 'rail');
-  const h = location.hash, cur = /^#(generators|classroom|admin)/.test(h) ? h.match(/^#(\w+)/)[0] : '#lessons';
-  n.querySelectorAll('nav a').forEach(a => { const on = a.dataset.h === cur; if (on) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current') });
+  DDNav.set(!M || M.site || vis('pres') ? '' : vis('lesson') ? 'rail' : vis('home') || vis('drb') || vis('tools') ? 'full' : '');
 }
 ['home','drb','tools','lesson','pres'].forEach(id => { const e = $(id); if (e) new MutationObserver(gnavSync).observe(e,{attributes:true,attributeFilter:['hidden','class']}) });
 window.addEventListener('hashchange',gnavSync);
+
+// ---------- polish: fade each view in, and put the page back where you were when you go Back ----------
+const SCR = (() => { try { return JSON.parse(sessionStorage.getItem('dd-scroll') || '{}') } catch(e){ return {} } })();
+let scrY = 0, freshNav = false;
+addEventListener('scroll', () => { scrY = scrollY }, {passive:true});
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); if (a) freshNav = true }, true);
+function viewIn(restore){
+  const el = ['lesson','drb','tools','home'].map($).find(e => e && !e.hidden); if (!el) return;
+  el.classList.remove('vt'); void el.offsetWidth; el.classList.add('vt');
+  const y = restore ? SCR[location.hash || '#'] : 0;
+  if (y > 0) [0, 120, 400, 900].forEach(t => setTimeout(() => { if (Math.abs(scrollY - scrY) < 2 || t === 0) scrollTo(0, y) }, t));
+  else if (restore === false) scrollTo(0, 0);
+}
+window.addEventListener('hashchange', e => {
+  try { SCR[new URL(e.oldURL).hash || '#'] = scrY; sessionStorage.setItem('dd-scroll', JSON.stringify(SCR)) } catch(_){}
+  const back = !freshNav; freshNav = false;
+  requestAnimationFrame(() => viewIn(back));
+});
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 (async()=>{
   try { await loadManifest() }
@@ -816,7 +812,7 @@ window.addEventListener('hashchange',gnavSync);
   }
   // keep the button label right for wide screens
   if (!matchMedia('(max-width:900px)').matches){ $('sideToggle').textContent='Hide lessons'; $('sideToggle').setAttribute('aria-expanded','true') }
-  route(); gnavSync();
+  route(); gnavSync(); viewIn(true);
 })();
 
 

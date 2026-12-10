@@ -3,6 +3,49 @@
 (function(){
   const me=document.currentScript;if(!me)return;
   const base=new URL('../',me.src).href;
+
+  /* One site nav for every page. Modes: 'full' (labelled side bar), 'rail' (slim icons, beside a lesson's own side panel), '' (none).
+     Index calls DDNav.set(mode) as the view changes; the sub-pages (classroom, generators, admin) get 'full' below. */
+  const ICONS=[['Home','home','<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>'],
+    ['Lessons','lessons','<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 19a2 2 0 012-2h13"/>'],
+    ['Day book','daybook','<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'],
+    ['Class Tracker','tracker','<path d="M5 20V10M12 20V4M19 20v-7"/>'],
+    ['Classroom','classroom','<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>'],
+    ['Generators','generators','<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="12" cy="12" r="1"/>'],
+    ['Admin','admin','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>']];
+  const HREF={home:'#',lessons:'#lessons',daybook:'classroom/daybook.html',tracker:'classroom/tracker.html',classroom:'#classroom',generators:'#generators',admin:'#admin'};
+  const here=()=>{const p=location.pathname,h=location.hash;
+    if(/\/classroom\/daybook/.test(p))return'daybook';if(/\/classroom\/tracker/.test(p))return'tracker';
+    if(/\/classroom\//.test(p))return'classroom';if(/\/generators\//.test(p))return'generators';if(/\/admin\//.test(p))return'admin';
+    const m=h.match(/^#(generators|classroom|admin|lessons)/);if(m)return m[1];return h.length>1?'lessons':'home'};
+  let nav=null,cssDone=false;
+  const css=()=>{if(cssDone)return;cssDone=true;const st=document.createElement('style');
+    st.textContent='#ddnav{position:fixed;inset:0 auto 0 0;z-index:25;background:var(--paper,var(--bg,#F2F3F5));border-right:1px solid var(--line,#D9DDE3);display:flex;flex-direction:column;box-sizing:border-box;overflow-y:auto;font-family:var(--ui,system-ui,sans-serif)}'
+    +'#ddnav[hidden]{display:none}#ddnav nav{display:flex;flex-direction:column;gap:4px}'
+    +'#ddnav a{display:flex;align-items:center;gap:12px;border-radius:10px;color:var(--muted,#5E6672);text-decoration:none;font-size:14px;transition:background .15s,color .15s}'
+    +'#ddnav nav a:hover{background:var(--course-tint,var(--tint,rgba(127,127,127,.15)));color:var(--ink,#1D232B)}'
+    +'#ddnav nav a[aria-current]{background:var(--sheet,var(--panel,#fff));color:var(--ink,#1D232B);font-weight:600;border:1px solid var(--line,#D9DDE3)}'
+    +'#ddnav svg{width:20px;height:20px;flex:none}'
+    +'#ddnav .dd-logo{color:var(--ink,#1D232B);font-family:var(--display,var(--card,Georgia,serif));font-size:20px;font-weight:600}'
+    +'#ddnav.full{width:200px;padding:22px 14px}#ddnav.full .dd-logo{padding:0 8px 18px}#ddnav.full nav a{padding:9px 12px}#ddnav.full nav svg{display:none}'
+    +'#ddnav.rail{width:56px;padding:14px 8px;align-items:center}#ddnav.rail .dd-logo{padding-bottom:14px}#ddnav.rail .dd-logo span,#ddnav.rail nav a span,#ddnav.rail .dfolder{display:none}'
+    +'#ddnav.rail nav a{justify-content:center;width:40px;height:40px;padding:0}'
+    +'body.dd-full{padding-left:200px}body.dd-rail{padding-left:56px}'
+    +'@media (max-width:900px){body.dd-rail{padding-left:0}#ddnav.rail{display:none}}'
+    +'@media (max-width:820px){#ddnav.full{position:static;width:auto;border-right:0;border-bottom:1px solid var(--line,#D9DDE3);padding:12px}#ddnav.full nav{flex-direction:row;flex-wrap:wrap}#ddnav.full .dd-logo{padding-bottom:8px}#ddnav.full .dfolder{display:none}body.dd-full{padding-left:0}}'
+    +'@media print{#ddnav{display:none!important}body.dd-full,body.dd-rail{padding-left:0!important}}';
+    document.head.append(st)};
+  window.DDNav={set(mode){
+    const b=document.body;
+    if(!mode){if(nav)nav.hidden=true;b.classList.remove('dd-full','dd-rail');return}
+    css();
+    if(!nav){nav=document.createElement('aside');nav.id='ddnav';nav.setAttribute('aria-label','Site');
+      nav.innerHTML='<a class="dd-logo" href="'+base+'#" title="Dorey Desk"><img src="'+base+'assets/icons/icon.svg" alt="" width="28" height="28"><span>Dorey Desk</span></a><nav>'
+        +ICONS.map(([t,k,ic])=>'<a href="'+base+HREF[k]+'" data-k="'+k+'" title="'+t+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ic+'</svg><span>'+t+'</span></a>').join('')
+        +'</nav><div class="dfolder" id="dFolder"></div>';
+      b.prepend(nav)}
+    nav.hidden=false;nav.className=mode;b.classList.toggle('dd-full',mode==='full');b.classList.toggle('dd-rail',mode==='rail');
+    const k=here();nav.querySelectorAll('nav a').forEach(a=>a.dataset.k===k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}};
   /* theme: follows the system; the button overrides it. Saved only where no student data is held (Class Tracker and Day book just read it) */
   (function(){
     const keep=!/\/classroom\/(tracker|daybook)/.test(location.pathname),root=document.documentElement;
@@ -20,35 +63,5 @@
     img.style.cssText='vertical-align:-5px;margin-right:8px;border-radius:5px';a.prepend(img)});
   const path=location.pathname;
   if(!/\/(classroom|generators|admin)\//.test(path))return;
-  /* Day book and Class Tracker: the start page's left side bar instead of the inline nav */
-  if(/\/classroom\/(tracker|daybook)/.test(path)&&!/[?&]embed=1/.test(location.search)){
-    const st=document.createElement('style');
-    st.textContent='.ddsb{position:fixed;inset:0 auto 0 0;width:200px;z-index:30;border-right:1px solid var(--line);background:var(--paper);padding:22px 14px;display:flex;flex-direction:column;gap:6px;box-sizing:border-box;overflow-y:auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}'
-    +'.ddsb .ddlogo{display:flex;align-items:center;gap:10px;padding:0 8px 18px;text-decoration:none;color:var(--ink);font:700 18px/1.1 "Palatino Linotype",Palatino,Georgia,serif}'
-    +'.ddsb nav{display:flex;flex-direction:column;gap:4px}'
-    +'.ddsb nav a{padding:9px 12px;border-radius:10px;font-size:14px;color:var(--muted);text-decoration:none}'
-    +'.ddsb nav a:hover{background:var(--tint);color:var(--ink)}'
-    +'.ddsb nav a[aria-current]{background:var(--tint);color:var(--ink);font-weight:600;border:1px solid var(--line)}'
-    +'body.hasddsb{padding-left:200px}'
-    +'@media (max-width:820px){.ddsb{position:static;width:auto;border-right:0;border-bottom:1px solid var(--line);padding:12px}.ddsb nav{flex-direction:row;flex-wrap:wrap}.ddsb .ddlogo{padding-bottom:8px}body.hasddsb{padding-left:0}}'
-    +'@media print{.ddsb{display:none!important}body.hasddsb{padding-left:0!important}}';
-    document.head.append(st);
-    const sb=document.createElement('aside');sb.className='ddsb';
-    const cur=/daybook/.test(path)?'Day book':'Class Tracker';
-    const rows=[['Home',base+'#'],['Lessons',base+'#lessons'],['Day book',base+'classroom/daybook.html'],['Class Tracker',base+'classroom/tracker.html'],['Classroom',base+'#classroom'],['Generators',base+'#generators'],['Admin',base+'#admin']];
-    sb.innerHTML='<a class="ddlogo" href="'+base+'#"><img src="'+base+'assets/icons/icon.svg" alt="" width="28" height="28"><span>Dorey Desk</span></a><nav aria-label="Site">'+rows.map(r=>'<a href="'+r[1]+'"'+(r[0]===cur?' aria-current="page"':'')+'>'+r[0]+'</a>').join('')+'</nav>';
-    document.body.prepend(sb);document.body.classList.add('hasddsb');
-    return;
-  }
-  const items=[['Lessons',base+'#lessons',''],['Day book',base+'classroom/daybook.html','/classroom/daybook'],['Class Tracker',base+'classroom/tracker.html','/classroom/tracker'],['Classroom',base+'#classroom','/classroom/'],['Generators',base+'#generators','/generators/'],['Admin',base+'#admin','/admin/']];
-  const nav=document.createElement('nav');nav.setAttribute('aria-label','Site');
-  nav.style.cssText='display:inline-flex;gap:4px;margin-left:18px;vertical-align:middle;font:600 13px/1 system-ui,sans-serif;flex-wrap:wrap';
-  items.forEach(([t,h,m])=>{
-    const a=document.createElement('a');a.href=h;a.textContent=t;
-    const on=m&&path.indexOf(m)>-1&&!(m==='/classroom/'&&/\/classroom\/(daybook|tracker)/.test(path));
-    a.style.cssText='padding:6px 10px;border-radius:8px;text-decoration:none;color:inherit;opacity:'+(on?'1':'.7')+';'+(on?'background:rgba(127,127,127,.18)':'');
-    if(on)a.setAttribute('aria-current','page');
-    nav.append(a);
-  });
-  brand.after(nav);
+  if(!/[?&]embed=1/.test(location.search))window.DDNav.set('full');
 })();
