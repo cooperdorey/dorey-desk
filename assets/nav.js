@@ -37,6 +37,8 @@
     +'body.dd-full,body.dd-rail{padding-left:56px}'
     +'@media (max-width:900px){body.dd-rail{padding-left:0}#ddnav.rail{display:none}}'
     +'@media (max-width:820px){#ddnav.full{position:static;width:auto;border-right:0;border-bottom:1px solid var(--line,#D9DDE3);padding:12px;box-shadow:none!important;overflow:visible;white-space:normal}#ddnav.full nav{flex-direction:row;flex-wrap:wrap}#ddnav.full a{padding:0 12px}#ddnav.full a span,#ddnav.full .dd-logo span{opacity:1}#ddnav.full svg{display:none}#ddnav.full .dfolder{display:none!important}body.dd-full{padding-left:0}}'
+    +'body.dd-full a.brand,body.dd-rail a.brand,body.dd-full a.home:not(#home),body.dd-rail a.home:not(#home),body.dd-full .wordmark,body.dd-rail .wordmark,body.dd-full .side-home,body.dd-rail .side-home{display:none}'
+    +'@media (prefers-reduced-motion:reduce){#ddnav,#ddnav a,#ddnav a span{transition:none!important}}'
     +'@media print{#ddnav{display:none!important}body.dd-full,body.dd-rail{padding-left:0!important}}';
     document.head.append(st)};
 
@@ -89,16 +91,10 @@
     }
     box.hidden=false;inp.value='';run();inp.focus();sxLoad().then(()=>{if(!box.hidden)run()})};
   window.DDSearch={open,close};
-  let keysOn=false;
-  const keys=()=>{if(keysOn)return;keysOn=true;document.addEventListener('keydown',e=>{
-    const t=e.target,typing=t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
-    if((e.key==='k'||e.key==='K')&&(e.ctrlKey||e.metaKey)){e.preventDefault();open()}
-    else if(e.key==='/'&&!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();open()}
-    else if(e.key==='Escape'&&box&&!box.hidden)close()})};
   window.DDNav={set(mode){
     const b=document.body;
     if(!mode){if(nav)nav.hidden=true;b.classList.remove('dd-full','dd-rail');return}
-    css();keys();
+    css();
     if(!nav){nav=document.createElement('aside');nav.id='ddnav';nav.setAttribute('aria-label','Site');
       nav.innerHTML='<a class="dd-logo" href="'+base+'#" title="Dorey Desk"><img src="'+base+'assets/icons/icon.svg" alt="" width="28" height="28"><span>Dorey Desk</span></a><nav>'
         +ICONS.map(([t,k,ic])=>'<a href="'+(k==='search'?'#':base+HREF[k])+'" data-k="'+k+'" title="'+t+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ic+'</svg><span>'+t+'</span></a>').join('')

@@ -958,6 +958,7 @@ function presQList(){
   return m ? P.qs.filter(c=>(c.dataset.forwd||'').split(',').includes(m[1])) : [];
 }
 function presQs(){
+  if (P && P.sub && P.subName === 'Questions'){ P.sub = null; return presDraw(); }   // pressed again: back to the lesson
   const list = presQList(); if (!list.length) return;
   P.reList = list; P.subName = 'Questions'; P.si = 0; P.sub = [list[0]]; presDraw();
 }
@@ -991,7 +992,8 @@ window.addEventListener('keydown', e=>{
   else if (e.key==='Escape') presExit();
   else if ((e.key==='a' || e.key==='A') && !$('pAns').hidden) $('pAns').click();
   else if ((e.key==='r' || e.key==='R') && !$('pRe').hidden) presRe();
-  else if ((e.key==='q' || e.key==='Q') && !$('pQs').hidden) presQs();
+  else if ((e.key==='q' || e.key==='Q') && (!$('pQs').hidden || (P && P.sub && P.subName === 'Questions'))) presQs();
 });
 window.addEventListener('resize', ()=>{ if (P && !$('pres').hidden) presDraw(); });
+
 
