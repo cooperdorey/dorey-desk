@@ -326,6 +326,17 @@ dialog .row{margin-top:12px}
       <button class="solid" id="pPrint">Print</button>
     </div>
     <div class="card" style="padding:0;overflow:auto"><div id="pList"></div></div>
+    <div class="card" id="soBox" style="padding:12px;margin-top:12px">
+      <h2 style="margin:0 0 6px">Sign a program PDF</h2>
+      <p class="note" style="margin:0 0 10px">Writes each lesson’s date completed (the dates above, for the class and topic chosen) and your signature onto your program PDF. The PDF is read and edited on this device; nothing is uploaded.</p>
+      <div id="soSig"></div>
+      <canvas id="soPad" width="900" height="225" style="display:block;width:100%;max-width:520px;height:auto;aspect-ratio:4/1;background:#fff;border:1px dashed var(--line);border-radius:12px;touch-action:none;margin-top:8px"></canvas>
+      <div class="row" style="margin-top:8px"><button id="soClear" type="button">Clear</button><button class="solid" id="soSave" type="button">Save signature</button></div>
+      <div class="row"><label class="f">Program PDF<input type="file" id="soFile" accept="application/pdf"></label><span id="soMsg" class="note" style="margin:0"></span></div>
+      <div id="soNums" class="row" hidden></div>
+      <div id="soPrev"></div>
+      <div class="row"><button class="solid" id="soDl" type="button" hidden>Download signed PDF</button></div>
+    </div>
   </section>
 
   <section id="t-book" hidden>
@@ -1150,6 +1161,7 @@ function drawProg(){
   const box=$('pList');
   if(!S.loaded){box.innerHTML='<p class="empty" style="padding:10px 12px;margin:0">Open your folder or files first.</p>';return}
   if(!TOPICS.length){box.innerHTML='<p class="empty" style="padding:10px 12px;margin:0">Lesson list not loaded yet.</p>';return}
+  soLoadSig();
   const g=progRows();
   if(!g||!g.topics.length||!g.topics.some(t=>t.lessons.length)){box.innerHTML='<p class="empty" style="padding:10px 12px;margin:0">Choose a class with lessons on Dorey Desk.</p>';$('pMsg').textContent='';return}
   box.innerHTML='<table class="pgrid"><thead>'+PROG_HEAD+'</thead><tbody>'+progTable(g,false)+'</tbody></table>';
@@ -1169,9 +1181,123 @@ $('pPrint').onclick=()=>{
 $('pList').onchange=async ev=>{
   const i=ev.target.closest('input[type=date][data-lesson]');if(!i)return;
   setTaught($('pClass').value,i.dataset.lesson,i.value);
-  drawProg();await persist();
+  drawProg();if(SO.pages)soAnalyse();await persist();
 };
-$('pClass').onchange=fillProgTopics;$('pTopic').onchange=drawProg;
+$('pClass').onchange=()=>{fillProgTopics();if(SO.pages)soAnalyse()};$('pTopic').onchange=drawProg;
+
+/* ---------- sign a program PDF: dates from this tab + the drawn signature (signature.png in the folder) ---------- */
+const SOV='../assets/vendor/';
+const SO={dx:0,sx:0,dy:0,size:10,sigH:22,sig:'',buf:null,name:'',pages:null,place:[],missing:[],pv:0,cache:{}};
+let soLibs=null;
+const soScript=src=>new Promise((res,rej)=>{const t=document.createElement('script');t.src=src;t.onload=res;t.onerror=()=>rej(new Error('Could not load '+src));document.head.appendChild(t)});
+const soLoad=()=>soLibs||(soLibs=(async()=>{await soScript(SOV+'pdf-lib.min.js');await soScript(SOV+'pdf.min.js');window.pdfjsLib.GlobalWorkerOptions.workerSrc=SOV+'pdf.worker.min.js'})().catch(e=>{soLibs=null;throw e}));
+const soFmt=d=>{const [y,m,x]=d.split('-');return x+'/'+m+'/'+y};
+const soMsg=t=>{$('soMsg').textContent=t||''};
+function soTrim(cv){
+  const w=cv.width,h=cv.height,d=cv.getContext('2d').getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>10){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<0)return '';
+  const pd=6,cw=x1-x0+1+pd*2,ch=y1-y0+1+pd*2,o=document.createElement('canvas');o.width=cw;o.height=ch;
+  o.getContext('2d').drawImage(cv,x0-pd,y0-pd,cw,ch,0,0,cw,ch);return o.toDataURL('image/png');
+}
+function soShowSig(){$('soSig').innerHTML=SO.sig?'<div style="background:#fff;border-radius:10px;padding:8px;display:inline-block"><img alt="Your saved signature" style="display:block;max-height:60px;max-width:100%" src="'+SO.sig+'"></div>':'<span class="note">No signature saved yet.</span>'}
+(function(){
+  const cv=$('soPad'),g=cv.getContext('2d');g.lineWidth=5;g.lineCap='round';g.lineJoin='round';g.strokeStyle='#111';
+  let down=false,last=null;const pt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+  cv.addEventListener('pointerdown',e=>{down=true;cv.setPointerCapture(e.pointerId);last=pt(e);g.beginPath();g.moveTo(...last);g.lineTo(last[0]+.1,last[1]+.1);g.stroke();e.preventDefault()});
+  cv.addEventListener('pointermove',e=>{if(!down)return;const p=pt(e);g.beginPath();g.moveTo(...last);g.lineTo(...p);g.stroke();last=p;e.preventDefault()});
+  ['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>{down=false}));
+  $('soClear').onclick=()=>g.clearRect(0,0,cv.width,cv.height);
+  $('soSave').onclick=async()=>{
+    const png=soTrim(cv);if(!png){soMsg('Draw your signature first.');return}
+    SO.sig=png;soShowSig();
+    try{
+      const blob=await (await fetch(png)).blob();
+      if(S.dir){const h=await S.dir.getFileHandle('signature.png',{create:true});const w=await h.createWritable();await w.write(blob);await w.close();soMsg('Signature saved to your folder.')}
+      else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='signature.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);soMsg('signature.png downloaded. Keep it in your folder.')}
+    }catch(e){soMsg('Could not save the signature: '+(e&&e.message||e))}
+  };
+})();
+async function soLoadSig(){
+  if(!S.dir||SO.sig)return;
+  try{const h=await S.dir.getFileHandle('signature.png');const f=await h.getFile();
+    SO.sig=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});soShowSig()}catch(e){}
+}
+/* lesson code → date completed, for the class and every topic of its course */
+function soDates(){
+  const cls=$('pClass').value,m={};if(!cls)return m;
+  let cc=classCourse(cls);if(cc&&!COURSES.some(c=>c.key===cc))cc='';
+  TOPICS.filter(t=>!cc||t.course===cc).forEach(t=>t.lessons.forEach(l=>{const d=lastDate(taughtDates(cls,l.code));if(d)m[l.code]=d}));
+  return m;
+}
+const SO_CODE=/^(\d{1,2}\.\d{2})(?!\d)/;
+async function soRead(file){
+  soMsg('Reading '+file.name+'…');
+  try{
+    await soLoad();SO.buf=await file.arrayBuffer();SO.name=file.name;SO.cache={};
+    const doc=await pdfjsLib.getDocument({data:SO.buf.slice(0)}).promise;SO.pages=[];
+    for(let n=1;n<=doc.numPages;n++){
+      const pg=await doc.getPage(n),vp=pg.getViewport({scale:1}),tc=await pg.getTextContent();
+      const items=tc.items.filter(i=>i.str&&i.str.trim()).map(i=>({s:i.str.trim(),x:i.transform[4],y:i.transform[5]}));
+      const dh=items.find(i=>/^date\b/i.test(i.s)),sh=items.find(i=>/^sign/i.test(i.s));
+      SO.pages.push({n,pg,w:vp.width,h:vp.height,rot:pg.rotate||0,items,dateX:dh?dh.x:null,sigX:sh?sh.x:null});
+    }
+    soAnalyse();
+  }catch(e){SO.pages=null;soMsg('Could not read that PDF: '+(e&&e.message||e));soDraw()}
+}
+function soAnalyse(){
+  const map=soDates(),best={};SO.place=[];SO.missing=[];
+  SO.pages.forEach(p=>p.items.forEach(it=>{const m=SO_CODE.exec(it.s);if(!m||!map[m[1]])return;
+    const hasH=p.dateX!=null||p.sigX!=null,cand={code:m[1],page:p.n-1,y:it.y,date:map[m[1]],hasH};
+    const b=best[m[1]];if(!b||(!b.hasH&&hasH))best[m[1]]=cand}));
+  SO.place=Object.values(best);SO.missing=Object.keys(map).filter(c=>!best[c]).sort();
+  SO.pv=SO.place.length?SO.place[0].page:0;
+  soMsg('Found '+SO.place.length+' of '+(SO.place.length+SO.missing.length)+' dated lessons in the PDF.'+(SO.missing.length?' Not found: '+SO.missing.join(', ')+'.':'')+(SO.pages.some(p=>p.rot)?' Some pages are rotated; those rows may land in the wrong place.':''));
+  soDraw();
+}
+const soPosX=(p,k)=>{const pg=SO.pages[p];return k==='d'?(pg.dateX!=null?pg.dateX+2:pg.w*.62)+SO.dx:(pg.sigX!=null?pg.sigX+2:pg.w*.8)+SO.sx};
+function soDraw(){
+  const nums=$('soNums'),prev=$('soPrev'),dl=$('soDl');
+  if(!SO.pages||!SO.place.length){nums.hidden=true;prev.innerHTML='';dl.hidden=true;return}
+  nums.hidden=false;dl.hidden=false;
+  const num=(k,l,a,b)=>'<label class="f">'+l+'<input type="number" data-so="'+k+'" min="'+a+'" max="'+b+'" value="'+SO[k]+'" style="width:90px"></label>';
+  const pgs=[...new Set(SO.place.map(x=>x.page))];
+  nums.innerHTML=num('dx','Date left/right (pt)',-300,300)+num('sx','Signature left/right (pt)',-300,300)+num('dy','Up/down (pt)',-30,30)+num('size','Date size',6,18)+num('sigH','Signature height',10,60)+
+    (pgs.length>1?'<label class="f">Preview page<select id="soPg">'+pgs.map(n=>'<option value="'+n+'"'+(n===SO.pv?' selected':'')+'>Page '+(n+1)+'</option>').join('')+'</select></label>':'');
+  prev.innerHTML='<canvas id="soCv" style="max-width:100%;border:1px solid var(--line);border-radius:8px;margin-top:8px"></canvas>';
+  soPaint();
+}
+async function soPaint(){
+  const cv=$('soCv');if(!cv||!SO.pages)return;const p=SO.pages[SO.pv];
+  let b=SO.cache[SO.pv];
+  if(!b){const sc=Math.min(2,900/p.w),vp=p.pg.getViewport({scale:sc}),o=document.createElement('canvas');o.width=vp.width;o.height=vp.height;
+    await p.pg.render({canvasContext:o.getContext('2d'),viewport:vp}).promise;b=SO.cache[SO.pv]={c:o,sc}}
+  cv.width=b.c.width;cv.height=b.c.height;const g=cv.getContext('2d');g.drawImage(b.c,0,0);
+  const sc=b.sc;g.fillStyle='#1a2a8a';g.font=(SO.size*sc)+'px Helvetica,Arial,sans-serif';
+  let img=null;if(SO.sig){img=new Image();img.src=SO.sig;try{await img.decode()}catch(e){img=null}}
+  SO.place.filter(x=>x.page===SO.pv).forEach(x=>{
+    const y=(p.h-(x.y+SO.dy))*sc;g.fillText(soFmt(x.date),soPosX(SO.pv,'d')*sc,y);
+    if(img){const h=SO.sigH*sc,w=img.width/img.height*h;g.drawImage(img,soPosX(SO.pv,'s')*sc,y-h*.25,w,h)}});
+}
+$('soNums').addEventListener('change',e=>{
+  if(e.target.id==='soPg'){SO.pv=+e.target.value;soPaint();return}
+  const k=e.target.dataset.so;if(k){SO[k]=+e.target.value||0;soPaint()}
+});
+$('soFile').onchange=e=>{const f=e.target.files[0];if(f)soRead(f)};
+$('soDl').onclick=async()=>{
+  soMsg('Building the signed PDF…');
+  try{
+    await soLoad();const L=window.PDFLib;
+    const pdf=await L.PDFDocument.load(SO.buf),font=await pdf.embedFont(L.StandardFonts.Helvetica),img=SO.sig?await pdf.embedPng(SO.sig):null;
+    SO.place.forEach(x=>{const pg=pdf.getPage(x.page),y=x.y+SO.dy;
+      pg.drawText(soFmt(x.date),{x:soPosX(x.page,'d'),y,size:SO.size,font,color:L.rgb(.1,.16,.54)});
+      if(img){const h=SO.sigH,w=img.width/img.height*h;pg.drawImage(img,{x:soPosX(x.page,'s'),y:y-h*.25,width:w,height:h})}});
+    const bytes=await pdf.save(),a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));a.download=SO.name.replace(/\.pdf$/i,'')+' - signed.pdf';
+    document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);soMsg('Signed PDF downloaded.');
+  }catch(e){soMsg('Could not make the PDF: '+(e&&e.message||e))}
+};
+soShowSig();
 
 
 /* ---------- results: LSQs and assessment tasks ---------- */
