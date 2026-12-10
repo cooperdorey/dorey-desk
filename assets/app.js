@@ -262,7 +262,7 @@ async function buildDash(tiles, courses){
   el.innerHTML = `<div class="dnav" id="dNav" hidden></div>
     <div class="dcols">
       <div class="dstack"><div class="dcard" id="dUp"></div><div class="dcard" id="dToday"></div></div>
-      <div class="dstack"><div class="dcard" id="dAttn" hidden></div><div class="dcard" id="dWeek" hidden></div><div class="dcard" id="dConc" hidden></div><div class="dcard" id="dTasks"></div>
+      <div class="dstack"><div class="dcard" id="dAttn" hidden></div><div class="dcard" id="dWeek" hidden></div><div class="dcard" id="dTasks"></div>
       ${last ? `<a class="dcont" href="#${esc(last.id)}"><span>Continue where you left off</span><b>${esc(last.code)} · ${esc(plainT(last.title))}</b><i>${esc(last.c.short||last.c.name)}</i></a>` : ''}</div>
     </div>
     <div class="dstats">${stat(LIST.length,'lessons')}${stat(courses.length,'courses')}${stat(g.length||'–','generators')}${stat(nDrb,'resource books')}</div>
@@ -272,10 +272,10 @@ async function buildDash(tiles, courses){
   const T = window.DDToday;
   const connectCards = (msg) => {
     const btn = T && T.supported ? `<button class="dgo" id="dConn" type="button">${msg||'Show today'}</button>` : `<span class="ds">This browser can’t open folders. Use Chrome or Edge.</span>`;
-    $('dUp').innerHTML = `<span class="dk">Up next</span><span class="dt">Connect your Day book folder</span><span class="ds">Dorey Desk reads your Day book and Class Tracker files in memory only. Nothing is uploaded or stored.</span>${btn}`;
+    $('dUp').innerHTML = `<span class="dk">Up next</span><span class="dt">Connect your Day book folder</span><span class="ds">Dorey Desk reads only the Day book files (lessons and tasks). Nothing is uploaded or stored.</span>${btn}`;
     $('dToday').innerHTML = `<span class="dk">Today</span><span class="ds">Your periods appear here.</span>`;
     $('dTasks').innerHTML = `<span class="dk">Tasks</span><span class="ds">Today’s and overdue tasks appear here.</span>`;
-    ['dAttn','dWeek','dConc'].forEach(id => $(id).hidden = true);
+    ['dAttn','dWeek'].forEach(id => $(id).hidden = true);
     const b = $('dConn'); if (b) b.onclick = async () => {
       try { let hd = await T.getH(); if (!hd || !(await T.perm(hd, true))) hd = await T.connect(); run(hd) }
       catch(e){ if (!e || e.name !== 'AbortError') $('dUp').querySelector('.ds').textContent = 'Couldn’t open that folder. ' + (e && e.message || '') }
@@ -339,14 +339,6 @@ function fillDash(D){
   if (D.school && noLesson) rowsA.push(`<a class="dalert" href="classroom/daybook.html"><span>${noLesson === 1 ? 'A class has' : noLesson + ' classes have'} no lesson chosen ${D.isToday ? 'today' : 'that day'}</span>${pill(noLesson,'amb')}</a>`);
   (D.events || []).filter(e => e.date <= isoOf(new Date(Date.now() + 7*864e5))).slice(0,4).forEach(e => rowsA.push(`<div class="dalert"><span>${esc(e.title)}</span><span class="dpill amb">${e.date === D.today ? 'Today' : esc(new Date(e.date + 'T00:00:00').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'}))}</span></div>`));
   at.hidden = false; at.innerHTML = `<span class="dk">Needs attention</span>` + (rowsA.length ? rowsA.join('') : '<span class="ds">Nothing needs attention.</span>');
-  // Students of concern: a small list from the Class Tracker files (8+ lessons of book work missing, or fortnight attendance under 80%)
-  const cn = $('dConc');
-  if (D.concern){
-    const c = D.concern; cn.hidden = false;
-    cn.innerHTML = `<span class="dk">Students of concern${c.length ? ` · ${c.length}` : ''}</span>` + (c.length
-      ? c.slice(0,6).map(r => `<div class="dalert"><span>${esc(r.name)} <small class="dsm">${esc(r.cls)}</small></span><span class="dwhy">${r.why.map(w => `<i>${esc(w)}</i>`).join('')}</span></div>`).join('') + (c.length > 6 ? `<span class="ds">+ ${c.length - 6} more</span>` : '') + '<a class="dmore" href="classroom/tracker.html">Open Class Tracker</a>'
-      : '<span class="ds">None right now.</span>');
-  } else cn.hidden = true;
   // This week
   const wk = $('dWeek');
   wk.hidden = false;
