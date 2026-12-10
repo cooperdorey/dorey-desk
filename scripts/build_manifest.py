@@ -29,6 +29,7 @@ import hashlib, json, os, re, sys, zlib
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LESSONS = os.path.join(ROOT, 'lessons')
 problems = []
+SC = {}   # lesson id -> its cards' search text (see search_cards)
 
 def read_meta(path):
     f = os.path.join(path, '_meta.json')
@@ -54,6 +55,43 @@ def subdirs(path):
 def code_key(code):
     return [int(p) if p.isdigit() else p for p in re.split(r'[.\-]', code)]
 
+import html as _html
+
+def strip_ws(h):
+    """Remove every <div class="ws">…</div> (worked solutions), counting nested divs."""
+    out, i = [], 0
+    while True:
+        j = h.find('<div class="ws">', i)
+        if j < 0:
+            out.append(h[i:]); break
+        out.append(h[i:j])
+        depth, k = 0, j
+        for m in re.finditer(r'<(/?)div\b', h[j:]):
+            depth += -1 if m.group(1) else 1
+            if depth == 0:
+                k = j + m.end(); break
+        k = h.find('>', k) + 1 if depth == 0 else len(h)
+        i = k
+    return ''.join(out)
+
+def plain(h):
+    h = re.sub(r'<svg.*?</svg>', ' ', h, flags=re.S)
+    h = re.sub(r'<(br|/div|/p|/li|/tr)\s*/?>', ' ', h)
+    h = re.sub(r'<[^>]+>', ' ', h)
+    h = _html.unescape(h)
+    h = re.sub(r'\\(left|right|displaystyle|,|;|!|quad)', ' ', h).replace('$', '')
+    return re.sub(r'\s+', ' ', h).strip()
+
+def search_cards(main):
+    """[(index, label, text)] for each top-level card of a lesson (worked solutions left out)."""
+    out = []
+    for n, part in enumerate(main.split('<div class="c">')[1:]):
+        m = re.match(r'<div class="h">(.*?)(?:<span>.*?</span>)?</div>', part, re.S)
+        label = plain(m.group(1)) if m else ''
+        text = plain(strip_ws(part[m.end():] if m else part))[:1200]
+        out.append((n, label, text))
+    return out
+
 def read_lesson(path, rel):
     with open(path, encoding='utf-8') as fh:
         text = fh.read()
@@ -75,7 +113,9 @@ def read_lesson(path, rel):
         problems.append(f'{rel}: unbalanced <div> tags ({body.count("<div")} open, {body.count("</div>")} close)')
     if re.sub(r'\\\$', '', body).count('$') % 2:
         problems.append(f'{rel}: odd number of $ signs (an unclosed maths expression)')
-    return {'code': fm['code'], 'title': fm['title'], 'cards': cards}
+    sc = search_cards(main)
+    return {'code': fm['code'], 'title': fm['title'], 'cards': cards,
+            'sheet': any(l.lower().startswith('questions') for _, l, _ in sc), 'sc': sc}
 
 def pdf_info(path, rel):
     with open(path, 'rb') as fh:
@@ -152,9 +192,11 @@ for y in subdirs(LESSONS):
                     vm = re.match(r'(.+)\.([A-Z])$', lid)
                     if vm:
                         versioned.setdefault(vm.group(1), []).append(dict(info, v=vm.group(2), id=lid, path=rel))
+                        SC[lid] = info['sc']
                         continue
                     lessons.append({'id': lid, 'code': info['code'], 'title': info['title'],
-                                    'path': rel, 'cards': info['cards']})
+                                    'path': rel, 'cards': info['cards'], 'sheet': info['sheet']})
+                    SC[lid] = info['sc']
             for base, vs in versioned.items():
                 vs.sort(key=lambda v: v['v'])
                 if len({v['code'] for v in vs}) > 1:
@@ -163,7 +205,8 @@ for y in subdirs(LESSONS):
                     problems.append(f'lessons/{base}: lesson {vs[0]["code"]} exists both with and without versions')
                 lessons.append({'id': base, 'code': vs[0]['code'], 'title': vs[0]['title'],
                                 'path': vs[0]['path'], 'cards': vs[0]['cards'],
-                                'versions': [{'v': v['v'], 'id': v['id'], 'path': v['path'], 'cards': v['cards']}
+                                'sheet': any(v['sheet'] for v in vs),
+                                'versions': [{'v': v['v'], 'id': v['id'], 'path': v['path'], 'cards': v['cards'], 'sheet': v['sheet']}
                                              for v in vs]})
             lessons.sort(key=lambda l: code_key(l['code']))
             drb = read_drb(tp)
@@ -219,6 +262,24 @@ if os.path.exists(s1_path):
 
 with open(os.path.join(ROOT, 'manifest.json'), 'w', encoding='utf-8') as fh:
     json.dump({'years': years}, fh, ensure_ascii=False, indent=1)
+
+# search.json: one lookup table of lessons plus every card's text, for the site's search box (assets/nav.js)
+S_L, S_C = [], []
+for y in years:
+    for c in y['courses']:
+        for t in c['topics']:
+            for l in t['lessons']:
+                seen = set()
+                for v in (l.get('versions') or [{'id': l['id'], 'v': ''}]):
+                    S_L.append([v['id'], l['code'], l['title'], c.get('short') or c['name'], t['name'], v['v'], y['id']])
+                    for i, lab, txt in SC.get(v['id'], []):
+                        if (lab, txt) in seen:
+                            continue
+                        seen.add((lab, txt))
+                        if txt:
+                            S_C.append([len(S_L) - 1, i, lab, txt])
+with open(os.path.join(ROOT, 'search.json'), 'w', encoding='utf-8') as fh:
+    json.dump({'l': S_L, 'c': S_C}, fh, ensure_ascii=False, separators=(',', ':'))
 
 n = sum(len(t['lessons']) for y in years for c in y['courses'] for t in c['topics'])
 d = sum(1 for y in years for c in y['courses'] for t in c['topics'] if t['drb'])

@@ -465,3 +465,7 @@ html[data-site]::before{content:"";position:fixed;top:0;left:0;right:0;height:6p
 .status .sk{display:block;height:18px;border-radius:9px;margin:14px auto;max-width:520px;background:linear-gradient(90deg,var(--line) 25%,color-mix(in srgb,var(--line) 40%,var(--bg)) 50%,var(--line) 75%);background-size:200% 100%;animation:skel 1.3s linear infinite}
 .status .sk:nth-child(1){height:44px;max-width:360px;margin-bottom:26px}.status .sk:nth-child(3){max-width:420px}
 @media print{.vt{animation:none}}
+
+/* the card a search result opened */
+@keyframes hitFlash{0%,60%{box-shadow:0 0 0 4px var(--brand,#0F766E)}100%{box-shadow:0 0 0 0 transparent}}
+.c.hit{animation:hitFlash 2.2s ease-out}

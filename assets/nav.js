@@ -6,16 +6,18 @@
 
   /* One site nav for every page. Modes: 'full' (labelled side bar), 'rail' (slim icons, beside a lesson's own side panel), '' (none).
      Index calls DDNav.set(mode) as the view changes; the sub-pages (classroom, generators, admin) get 'full' below. */
-  const ICONS=[['Home','home','<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>'],
+  const ICONS=[['Search','search','<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>'],
+    ['Home','home','<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>'],
     ['Lessons','lessons','<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 19a2 2 0 012-2h13"/>'],
+    ['Sheets','sheets','<rect x="6" y="3" width="12" height="15" rx="1.5"/><path d="M9 8h6M9 11h6M9 14h3M4 7v13h11"/>'],
     ['Day book','daybook','<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'],
     ['Class Tracker','tracker','<path d="M5 20V10M12 20V4M19 20v-7"/>'],
     ['Classroom','classroom','<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>'],
     ['Generators','generators','<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="12" cy="12" r="1"/>'],
     ['Admin','admin','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>']];
-  const HREF={home:'#',lessons:'#lessons',daybook:'classroom/daybook.html',tracker:'classroom/tracker.html',classroom:'#classroom',generators:'#generators',admin:'#admin'};
+  const HREF={search:'#',sheets:'classroom/sheets.html',home:'#',lessons:'#lessons',daybook:'classroom/daybook.html',tracker:'classroom/tracker.html',classroom:'#classroom',generators:'#generators',admin:'#admin'};
   const here=()=>{const p=location.pathname,h=location.hash;
-    if(/\/classroom\/daybook/.test(p))return'daybook';if(/\/classroom\/tracker/.test(p))return'tracker';
+    if(/\/classroom\/sheets/.test(p))return'sheets';if(/\/classroom\/daybook/.test(p))return'daybook';if(/\/classroom\/tracker/.test(p))return'tracker';
     if(/\/classroom\//.test(p))return'classroom';if(/\/generators\//.test(p))return'generators';if(/\/admin\//.test(p))return'admin';
     const m=h.match(/^#(generators|classroom|admin|lessons)/);if(m)return m[1];return h.length>1?'lessons':'home'};
   let nav=null,cssDone=false;
@@ -37,17 +39,74 @@
     +'@media (max-width:820px){#ddnav.full{position:static;width:auto;border-right:0;border-bottom:1px solid var(--line,#D9DDE3);padding:12px;box-shadow:none!important;overflow:visible;white-space:normal}#ddnav.full nav{flex-direction:row;flex-wrap:wrap}#ddnav.full a{padding:0 12px}#ddnav.full a span,#ddnav.full .dd-logo span{opacity:1}#ddnav.full svg{display:none}#ddnav.full .dfolder{display:none!important}body.dd-full{padding-left:0}}'
     +'@media print{#ddnav{display:none!important}body.dd-full,body.dd-rail{padding-left:0!important}}';
     document.head.append(st)};
+
+  /* Search (Ctrl/Cmd+K or /): lessons by code or title, and the text of every card, from search.json (built by build_manifest.py) */
+  let SX=null,SXp=null;
+  const sxLoad=()=>SXp||(SXp=fetch(base+'search.json').then(r=>r.json()).then(d=>{SX=d;return d}).catch(()=>{SXp=null;return null}));
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  let box=null,inp,list,hits=[],sel=0;
+  const snip=(t,toks)=>{const lo=t.toLowerCase();let at=-1;for(const k of toks){const i=lo.indexOf(k);if(i>=0&&(at<0||i<at))at=i}
+    const a=Math.max(0,(at<0?0:at)-40),seg=t.slice(a,a+150);let h=esc(seg);
+    toks.forEach(k=>{h=h.replace(new RegExp('('+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<mark>$1</mark>')});
+    return(a>0?'… ':'')+h+(a+150<t.length?' …':'')};
+  const run=()=>{
+    const q=inp.value.trim().toLowerCase(),toks=q.split(/\s+/).filter(Boolean);hits=[];
+    if(!SX||!toks.length){list.innerHTML='<p class="dds-n">'+(SX?'Type a lesson code, a title, or any words from a card.':'Loading…')+'</p>';return}
+    SX.l.forEach((l,i)=>{const hay=(l[1]+' '+l[2]+' '+l[3]+' '+l[4]).toLowerCase();
+      if(toks.every(k=>hay.includes(k)))hits.push({k:'l',i,s:(l[1].toLowerCase()===q?0:1)})});
+    hits.sort((a,b)=>a.s-b.s);hits=hits.slice(0,8);
+    const cards=[];
+    SX.c.forEach((c,n)=>{const hay=(c[2]+' '+c[3]).toLowerCase();
+      if(toks.every(k=>hay.includes(k))){const lab=c[2].toLowerCase();let sc=0;toks.forEach(k=>{sc+=(hay.split(k).length-1)+(lab.includes(k)?3:0)});if(hay.includes(q))sc+=12;cards.push({k:'c',n,s:-sc})}});
+    cards.sort((a,b)=>a.s-b.s);const total=cards.length;hits=hits.concat(cards.slice(0,40));sel=0;
+    let h='',sec='';
+    hits.forEach((x,j)=>{const grp=x.k==='l'?'Lessons':'Cards';if(grp!==sec){sec=grp;h+='<div class="dds-h">'+grp+(grp==='Cards'?' · '+total+' match'+(total===1?'':'es')+(total>40?', showing 40':''):'')+'</div>'}
+      if(x.k==='l'){const l=SX.l[x.i];h+='<a href="#" data-j="'+j+'"><b>'+esc(l[1])+'</b> '+esc(l[2].replace(/\$/g,''))+'<small>'+esc(l[3]+' · '+l[4]+(l[5]?' · Version '+l[5]:''))+'</small></a>'}
+      else{const c=SX.c[x.n],l=SX.l[c[0]];h+='<a href="#" data-j="'+j+'"><b>'+esc(l[1])+'</b> <em>'+esc(c[2])+'</em><span>'+snip(c[3],toks)+'</span><small>'+esc(l[3]+' · '+l[2].replace(/\$/g,''))+'</small></a>'}});
+    list.innerHTML=h||'<p class="dds-n">No matches.</p>';mark()};
+  const mark=()=>{list.querySelectorAll('a').forEach(a=>{const on=+a.dataset.j===sel;a.classList.toggle('on',on);if(on)a.scrollIntoView({block:'nearest'})})};
+  const go=j=>{const x=hits[j];if(!x)return;let id,i=null,lab='';
+    if(x.k==='l')id=SX.l[x.i][0];else{const c=SX.c[x.n];id=SX.l[c[0]][0];i=c[1];lab=c[2]}
+    try{if(i!=null)sessionStorage.setItem('dd-goto',JSON.stringify({id,i,lab}));else sessionStorage.removeItem('dd-goto')}catch(e){}
+    close();const to=base+'#'+id;if(new URL(to,location.href).pathname===location.pathname&&location.hash==='#'+id)location.reload();else location.href=to;};
+  const close=()=>{if(box)box.hidden=true};
+  const open=()=>{
+    if(!box){const st=document.createElement('style');
+      st.textContent='#dds{position:fixed;inset:0;z-index:90;background:rgba(15,20,25,.45);display:flex;justify-content:center;align-items:flex-start;padding:10vh 16px 0;font-family:var(--ui,system-ui,sans-serif)}#dds[hidden]{display:none}'
+      +'#dds .dds-b{width:min(680px,100%);max-height:76vh;display:flex;flex-direction:column;background:var(--sheet,var(--panel,#fff));color:var(--ink,#1D232B);border:1px solid var(--line,#D9DDE3);border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.35);overflow:hidden}'
+      +'#dds input{border:0;border-bottom:1px solid var(--line,#D9DDE3);background:transparent;padding:18px 20px;font-size:18px;outline:none;color:inherit;font-family:inherit}'
+      +'#dds .dds-l{overflow-y:auto;padding:6px 8px 10px}#dds .dds-h{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted,#5E6672);font-weight:700;padding:10px 12px 4px}'
+      +'#dds a{display:block;padding:9px 12px;border-radius:10px;color:inherit;text-decoration:none;font-size:14px;line-height:1.35}#dds a.on{background:var(--course-tint,var(--tint,rgba(127,127,127,.16)))}'
+      +'#dds a b{color:var(--brand,#0F766E)}#dds a em{font-style:normal;font-weight:600}#dds a span{display:block;color:var(--muted,#5E6672);font-size:13px;overflow-wrap:anywhere}#dds a small{display:block;color:var(--muted,#5E6672);font-size:12px}'
+      +'#dds mark{background:color-mix(in srgb,var(--brand,#0F766E) 26%,transparent);color:inherit;border-radius:3px}#dds .dds-n{padding:18px 14px;margin:0;color:var(--muted,#5E6672);font-size:14px}#dds .dds-k{padding:8px 14px;font-size:12px;color:var(--muted,#5E6672);border-top:1px solid var(--line,#D9DDE3)}';
+      document.head.append(st);
+      box=document.createElement('div');box.id='dds';box.hidden=true;box.innerHTML='<div class="dds-b" role="dialog" aria-label="Search"><input type="search" placeholder="Search lessons and cards…" aria-label="Search" autocomplete="off"><div class="dds-l"></div><div class="dds-k">↑ ↓ to move · Enter to open · Esc to close</div></div>';
+      document.body.append(box);inp=box.querySelector('input');list=box.querySelector('.dds-l');
+      box.addEventListener('mousedown',e=>{if(e.target===box)close()});
+      list.addEventListener('click',e=>{const a=e.target.closest('a');if(a){e.preventDefault();go(+a.dataset.j)}});
+      inp.addEventListener('input',run);
+      inp.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();sel=Math.min(hits.length-1,sel+1);mark()}else if(e.key==='ArrowUp'){e.preventDefault();sel=Math.max(0,sel-1);mark()}else if(e.key==='Enter'){e.preventDefault();go(sel)}else if(e.key==='Escape'){close()}});
+    }
+    box.hidden=false;inp.value='';run();inp.focus();sxLoad().then(()=>{if(!box.hidden)run()})};
+  window.DDSearch={open,close};
+  let keysOn=false;
+  const keys=()=>{if(keysOn)return;keysOn=true;document.addEventListener('keydown',e=>{
+    const t=e.target,typing=t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+    if((e.key==='k'||e.key==='K')&&(e.ctrlKey||e.metaKey)){e.preventDefault();open()}
+    else if(e.key==='/'&&!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();open()}
+    else if(e.key==='Escape'&&box&&!box.hidden)close()})};
   window.DDNav={set(mode){
     const b=document.body;
     if(!mode){if(nav)nav.hidden=true;b.classList.remove('dd-full','dd-rail');return}
-    css();
+    css();keys();
     if(!nav){nav=document.createElement('aside');nav.id='ddnav';nav.setAttribute('aria-label','Site');
       nav.innerHTML='<a class="dd-logo" href="'+base+'#" title="Dorey Desk"><img src="'+base+'assets/icons/icon.svg" alt="" width="28" height="28"><span>Dorey Desk</span></a><nav>'
-        +ICONS.map(([t,k,ic])=>'<a href="'+base+HREF[k]+'" data-k="'+k+'" title="'+t+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ic+'</svg><span>'+t+'</span></a>').join('')
+        +ICONS.map(([t,k,ic])=>'<a href="'+(k==='search'?'#':base+HREF[k])+'" data-k="'+k+'" title="'+t+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ic+'</svg><span>'+t+'</span></a>').join('')
         +'</nav><div class="dfolder" id="dFolder"></div>';
       b.prepend(nav)}
     nav.hidden=false;nav.className=mode;b.classList.toggle('dd-full',mode==='full');b.classList.toggle('dd-rail',mode==='rail');
-    const k=here();nav.querySelectorAll('nav a').forEach(a=>a.dataset.k===k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}};
+    nav.querySelector('[data-k=search]').onclick=e=>{e.preventDefault();window.DDSearch.open()};
+    const k=here();nav.querySelectorAll('nav a').forEach(a=>a.dataset.k===k&&k!=='search'?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}};
   /* theme: follows the system; the button overrides it. Saved only where no student data is held (Class Tracker and Day book just read it) */
   (function(){
     const keep=!/\/classroom\/(tracker|daybook)/.test(location.pathname),root=document.documentElement;
