@@ -201,6 +201,7 @@ async function showStart(){
     <span class="big">Day book</span><span class="small">Weekly planner: class, lesson and notes for each period</span>`;
   tiles.replaceChildren(lessons, day, gens, room, adm);
   document.title = 'Dorey Desk';
+  $('home').classList.add('dashmode'); tiles.hidden = true;   // the dashboard layout from the first frame, so the old tile page never flashes
   buildDash(tiles, courses);
   const g = await loadGenerators();
   const c = $('genCount'); if (c && g.length) c.textContent = `Random questions with worked solutions · ${plural(g.length,'generator')}`;
