@@ -38,7 +38,7 @@
     return s;
   }
   async function load(dir,forDate){
-    const [dayT,setT,taskT,planT]=await Promise.all([read(dir,'daybook.csv'),read(dir,'daybook-settings.csv'),read(dir,'daybook-tasks.csv'),read(dir,'daybook-plan.csv')]);
+    const [dayT,setT,taskT,planT,evT]=await Promise.all([read(dir,'daybook.csv'),read(dir,'daybook-settings.csv'),read(dir,'daybook-tasks.csv'),read(dir,'daybook-plan.csv'),read(dir,'daybook-events.csv')]);
     const S=settingsOf(parseCSV(setT));
     if(!S.terms.some(t=>t.start&&t.end)){ // same fallback as the Day book: the official NSW dates
       try{const N=await (await fetch('classroom/nsw-terms.json')).json(),now=ymd(new Date()),ys=Object.keys(N.years).sort(),y=ys.find(k=>N.years[k].terms[3][1]>=now)||ys[ys.length-1];
@@ -46,8 +46,10 @@
     const inTerm=d=>S.terms.some(t=>t.start&&t.end&&t.start<=d&&d<=t.end), off=d=>S.off.some(o=>o.start<=d&&d<=(o.end||o.start));
     const today=ymd(new Date());let date=forDate||today,g=parse(date).getDay();if(!forDate){if(g===6)date=addDays(date,2);if(g===0)date=addDays(date,1)}
     const wl=d=>{if(S.cycle!==2||!S.weekA)return 'A';const w=Math.round((parse(mondayOf(d))-parse(mondayOf(S.weekA)))/604800000);return ((w%2)+2)%2===0?'A':'B'};
-    const dow=(parse(date).getDay()+6)%7+1,bells=S.bells[parse(date).getDay()===1?'mon':'other'];
-    const rows=parseCSV(dayT).filter(r=>r.date===date&&/^[1-5]$/.test(r.period));
+    const dayRows=parseCSV(dayT);
+    const periodsFor=date=>{
+      const dow=(parse(date).getDay()+6)%7+1,bells=S.bells[parse(date).getDay()===1?'mon':'other'];
+    const rows=dayRows.filter(r=>r.date===date&&/^[1-5]$/.test(r.period));
     const periods=[];
     for(let i=0;i<5;i++){
       const r=rows.find(x=>+x.period===i+1),b=bells[i]||['',''];
@@ -60,15 +62,25 @@
       }else if(tt&&tt.course&&inTerm(date)&&!off(date)){p.course=tt.course;p.label=tt.label}
       periods.push(p);
     }
+      return periods;
+    };
+    const periods=periodsFor(date);
     // tasks the teacher has dropped into periods and breaks for this day (daybook-plan.csv: id, date, slot, start, span, task)
     const byId={};parseCSV(taskT).forEach((r,n)=>{if(r.title)byId[r.id||('t'+n)]={title:r.title,done:yes(r.done)}});
     const planned={};
     parseCSV(planT).filter(r=>r.date===date&&r.slot&&byId[r.task]).sort((x,y)=>(+x.start||0)-(+y.start||0)).forEach(r=>{(planned[r.slot]||(planned[r.slot]=[])).push({title:byId[r.task].title,done:byId[r.task].done,span:Math.max(1,+r.span||1)})});
-    const open=parseCSV(taskT).filter(r=>r.title&&!yes(r.done)).map(r=>({title:r.title,due:/^\d{4}/.test(r.due)?r.due:'',start:/^\d{4}/.test(r.start)?r.start:'',pri:r.priority==='high'||yes(r.important)?'high':r.priority==='low'?'low':'normal',myday:/^\d{4}-/.test(r.myday)?r.myday:'',cat:r.category||''}));
+    const open=parseCSV(taskT).filter(r=>r.title&&!yes(r.done)).map(r=>({title:r.title,due:/^\d{4}/.test(r.due)?r.due:'',start:/^\d{4}/.test(r.start)?r.start:'',pri:r.priority==='high'||yes(r.important)?'high':r.priority==='low'?'low':'normal',myday:/^\d{4}-/.test(r.myday)?r.myday:'',cat:r.category||'',remind:r.remind||''}));
     const tasks=open.filter(t=>(t.myday&&t.myday===date)||(t.due&&t.due<=date)||(t.start&&t.start<=date&&(!t.due||t.due>=date))).map(t=>Object.assign(t,{over:!!(t.due&&t.due<date)}));
     const rank={high:0,normal:1,low:2};
     tasks.sort((a,b)=>(b.over-a.over)||(rank[a.pri]-rank[b.pri])||String(a.due||'9').localeCompare(String(b.due||'9')));
-    return {date,today,isToday:date===today,school:inTerm(date)&&!off(date),periods,tasks,planned,openCount:open.length};
+    // the school week this day is in (Monday to Friday), a course per period, for the week strip
+    const mon=mondayOf(date),week=[0,1,2,3,4].map(i=>{const d=addDays(mon,i);return {date:d,school:inTerm(d)&&!off(d),periods:periodsFor(d).map(p=>({course:p.skip?'':p.course,skip:p.skip}))}});
+    // key dates (daybook-events.csv: id, date, end, title, category) from today to two weeks ahead
+    const events=parseCSV(evT).filter(r=>r.title&&/^\d{4}-/.test(r.date)&&(r.end||r.date)>=today&&r.date<=addDays(today,14)).map(r=>({date:r.date,end:r.end||'',title:r.title,cat:r.category||''})).sort((x,y)=>x.date.localeCompare(y.date));
+    const nowT=new Date(),nowS=ymd(nowT)+'T'+pad(nowT.getHours())+':'+pad(nowT.getMinutes());
+    const reminders=open.filter(t=>t.remind&&t.remind<=nowS).length;
+    const dueTomorrow=open.filter(t=>t.due===addDays(today,1)).length,overdue=open.filter(t=>t.due&&t.due<today).length,dueToday=open.filter(t=>t.due===today).length;
+    return {date,today,isToday:date===today,school:inTerm(date)&&!off(date),periods,tasks,planned,openCount:open.length,week,events,reminders,dueTomorrow,overdue,dueToday};
   }
   window.DDToday={getH,setH,clearH,perm,load,
     async connect(force){return F.pick({force})},

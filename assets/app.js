@@ -241,6 +241,12 @@ async function dashGo(step, toToday){
   else { do { cur.setDate(cur.getDate() + step) } while (cur.getDay() === 0 || cur.getDay() === 6); DASH.date = isoOf(cur) }
   try { fillDash(await window.DDToday.load(DASH.hd, DASH.date)) } catch(e){}
 }
+async function dashDate(iso){
+  if (!DASH.hd) return;
+  DASH.date = iso === isoOf(new Date()) ? null : iso;
+  try { fillDash(await window.DDToday.load(DASH.hd, DASH.date)) } catch(e){}
+}
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[data-present]'); if (a) try { sessionStorage.setItem('dd-present', a.dataset.present) } catch(_){} }, true);
 async function buildDash(tiles, courses){
   const h = new Date().getHours();
   $('prompt').textContent = h < 12 ? 'Good morning.' : h < 17 ? 'Good afternoon.' : 'Good evening.';
@@ -252,11 +258,13 @@ async function buildDash(tiles, courses){
   const chips = M.years.flatMap(y => y.courses.map(c => ({y, c}))).map(({y, c}) => `<a class="dchip" href="#${esc(y.id)}/${esc(c.id)}"><i style="background:${esc(c.colour||'#9AA1AB')}"></i>${esc(c.short||c.name)}</a>`).join('');
   const last = byId(recall('lc-lesson') || '');
   const el = document.createElement('section'); el.id = 'dash'; el.className = 'dash'; el.setAttribute('aria-label','Dashboard');
-  el.innerHTML = `<div class="dcard" id="dUp"></div>
-    <div class="dnav" id="dNav" hidden></div>
-    <div class="drow"><div class="dcard" id="dToday"></div><div class="dcard" id="dTasks"></div></div>
+  el.innerHTML = `<div class="dnav" id="dNav" hidden></div>
+    <div class="dcols">
+      <div class="dstack"><div class="dcard" id="dUp"></div><div class="dcard" id="dPrep" hidden></div><div class="dcard" id="dToday"></div></div>
+      <div class="dstack"><div class="dcard" id="dAttn" hidden></div><div class="dcard" id="dWeek" hidden></div><div class="dcard" id="dTasks"></div>
+      ${last ? `<a class="dcont" href="#${esc(last.id)}"><span>Continue where you left off</span><b>${esc(last.code)} · ${esc(plainT(last.title))}</b><i>${esc(last.c.short||last.c.name)}</i></a>` : ''}</div>
+    </div>
     <div class="dstats">${stat(LIST.length,'lessons')}${stat(courses.length,'courses')}${stat(g.length||'–','generators')}${stat(nDrb,'resource books')}</div>
-    ${last ? `<a class="dcont" href="#${esc(last.id)}"><span>Continue where you left off</span><b>${esc(last.code)} · ${esc(plainT(last.title))}</b><i>${esc(last.c.short||last.c.name)}</i></a>` : ''}
     <div class="dchips"><span>Courses</span>${chips}</div>`;
   const old = $('dash'); if (old) old.remove();
   tiles.before(el);
@@ -266,6 +274,7 @@ async function buildDash(tiles, courses){
     $('dUp').innerHTML = `<span class="dk">Up next</span><span class="dt">Connect your Day book folder</span><span class="ds">Dorey Desk reads only the Day book files (lessons and tasks). Nothing is uploaded or stored.</span>${btn}`;
     $('dToday').innerHTML = `<span class="dk">Today</span><span class="ds">Your periods appear here.</span>`;
     $('dTasks').innerHTML = `<span class="dk">Tasks</span><span class="ds">Today’s and overdue tasks appear here.</span>`;
+    ['dPrep','dAttn','dWeek'].forEach(id => $(id).hidden = true);
     const b = $('dConn'); if (b) b.onclick = async () => {
       try { let hd = await T.getH(); if (!hd || !(await T.perm(hd, true))) hd = await T.connect(); run(hd) }
       catch(e){ if (!e || e.name !== 'AbortError') $('dUp').querySelector('.ds').textContent = 'Couldn’t open that folder. ' + (e && e.message || '') }
@@ -294,12 +303,15 @@ function fillDash(D){
   const num = t => { const m = /^(\d{1,2}):(\d{2})/.exec(t||''); return m ? +m[1]*100 + +m[2] : null };
   const next = act.find(p => !D.isToday || p.end === '' || num(p.end) === null || num(p.end) >= hhmm) || null;
   const rowTxt = p => p.lessons.length ? p.lessons.map(l => (l.code ? l.code + ' ' : '') + plainT(l.title)).join(' + ') : (p.course === 'Extra' ? (p.notes||'Extra') : 'Choose a lesson');
+  let upL = null;
   if (next){
-    const L = next.lessons.length ? lessonFor(next.course, next.lessons[0].code) : null;
+    const L = next.lessons.length ? lessonFor(next.course, next.lessons[0].code) : null; upL = L;
+    const sheetOk = L && (L.sheet || (L.versions && L.versions.some(v => v.sheet)));
+    const base = L && (L.baseId ? BASE[L.baseId] : L), sv = base && base.versions ? (base.versions.find(v => v.v === L.version) || {}) : base;
     $('dUp').innerHTML = `<div class="dupl"><div><span class="dk">${D.isToday ? 'Up next' : dn} · Period ${next.i}${next.start ? ' · ' + esc(st(next.start)) : ''}</span>
-      <span class="dt">${esc(next.course)}${next.label ? ' ' + esc(next.label) : ''} · ${esc(rowTxt(next))}</span>
-      <span class="ds">${next.lessons.length ? esc(next.course) : 'Pick the lesson in the Day book'}</span></div>
-      ${L ? `<a class="dgo" href="#${esc(L.id)}">Open lesson cards</a>` : `<a class="dgo" href="classroom/daybook.html">Open Day book</a>`}</div>`;
+      <span class="dt">${esc(rowTxt(next))}</span>
+      <span class="ds"><span class="dcc" style="background:${esc(courseColour(next.course))}">${esc(next.course)}${next.label ? ' ' + esc(next.label) : ''}</span>${L ? plural(L.cards,'card') : (next.lessons.length ? 'Not on the site yet' : 'Pick the lesson in the Day book')}</span></div>
+      <div class="dbtns">${L ? `<a class="dgo" href="#${esc(L.id)}" data-present="${esc(L.id)}">Present</a><a class="dgo q" href="#${esc(L.id)}">Open cards</a>${sheetOk ? `<a class="dgo q" href="pdf/${esc(L.id)}-sheet.pdf" target="_blank" rel="noopener">Sheet PDF</a>` : ''}` : `<a class="dgo" href="classroom/daybook.html">Open Day book</a>`}</div></div>`;
   } else if (D.school) $('dUp').innerHTML = `<span class="dk">${esc(dn)}</span><span class="dt">No more classes today</span><span class="ds">Enjoy the afternoon.</span>`;
   else $('dUp').innerHTML = `<span class="dk">${esc(dn)}</span><span class="dt">No school</span><span class="ds">A day off or the holidays.</span>`;
   const pl = D.planned || {};
@@ -308,14 +320,54 @@ function fillDash(D){
   const perRow = p => {
     const c = p.skip ? '' : p.course, L = c && p.lessons.length ? lessonFor(c, p.lessons[0].code) : null;
     const body = p.skip ? '<span class="dpm">No class</span>' : c ? `<span class="dpt">${esc(c)}${p.label ? ' ' + esc(p.label) : ''} · ${esc(rowTxt(p))}</span>` : '<span class="dpm">Free</span>';
-    const inner = `<span class="dpn">P${p.i}</span><i style="background:${c ? esc(courseColour(c)) : 'var(--line)'}"></i>${body}`;
+    const inner = `<span class="dpn">P${p.i}</span><i style="background:${c ? esc(courseColour(c)) : 'var(--line)'}"></i>${body}<span class="dtm">${esc(st(p.start))}</span>`;
     const ch = chips('p' + p.i);
-    return (L ? `<a class="dprow" href="#${esc(L.id)}">${inner}</a>` : `<div class="dprow">${inner}</div>`) + (ch ? `<div class="dplans">${ch}</div>` : '');
+    const nowc = next && next.i === p.i ? ' now' : '';
+    return (L ? `<a class="dprow${nowc}" href="#${esc(L.id)}">${inner}</a>` : `<div class="dprow${nowc}">${inner}</div>`) + (ch ? `<div class="dplans">${ch}</div>` : '');
   };
   const P = D.periods, seq = [brk('bs','Before school'), perRow(P[0]), perRow(P[1]), brk('re','Recess'), perRow(P[2]), perRow(P[3]), brk('lu','Lunch'), perRow(P[4])];
   $('dToday').innerHTML = `<span class="dk">${esc(dn)}</span>` + (D.school || Object.keys(pl).length ? seq.join('') : '<span class="ds">No periods to show.</span>') + '<a class="dmore" href="classroom/daybook.html">Open Day book</a>';
   $('dTasks').innerHTML = `<span class="dk">Tasks</span>` + (D.tasks.length ? D.tasks.slice(0,8).map(t => `<div class="dtask${t.over ? ' over' : ''}">${t.pri === 'high' ? '<b title="High priority">!</b>' : '<i></i>'}<span>${esc(t.title)}</span><em>${t.over ? 'Overdue' : t.due === D.date ? (D.isToday ? 'Today' : 'Due') : ''}</em></div>`).join('') + (D.tasks.length > 8 ? `<span class="ds">+ ${D.tasks.length - 8} more</span>` : '') : '<span class="ds">Nothing starts or is due today.</span>') + '<a class="dmore" href="classroom/daybook.html">Open tasks</a>';
+  // Prep this lesson: ticks are kept in this browser (lesson ids and dates only, nothing about students)
+  const prep = $('dPrep');
+  if (upL){
+    const key = D.date + '|' + upL.id; let PR = {}; try { PR = JSON.parse(localStorage.getItem('dd-prep') || '{}') } catch(e){}
+    const sheetOk = upL.sheet || (upL.versions && upL.versions.some(v => v.sheet));
+    const items = [['Cards reviewed', ''], ['Copied to OneNote', '']].concat(sheetOk ? [['Practice sheet printed', `<a class="dgo q" href="pdf/${esc(upL.id)}-sheet.pdf" target="_blank" rel="noopener">Open sheet PDF</a>`]] : []);
+    const draw = () => {
+      const got = PR[key] || [];
+      prep.hidden = false;
+      prep.innerHTML = `<span class="dk">Prep this lesson</span><ul class="dcheck">${items.map((it,i) => `<li class="${got.includes(i) ? 'done' : ''}"><button type="button" class="dbox" data-i="${i}" aria-pressed="${got.includes(i)}" aria-label="${esc(it[0])}">${got.includes(i) ? '\u2713' : ''}</button><span>${esc(it[0])}</span>${it[1]}</li>`).join('')}</ul>
+        <div class="dbar"><i style="width:${Math.round(got.length / items.length * 100)}%"></i></div><span class="ds">${got.length} of ${items.length} done</span>`;
+      prep.querySelectorAll('.dbox').forEach(b => b.onclick = () => {
+        const i = +b.dataset.i, cur = new Set(PR[key] || []); cur.has(i) ? cur.delete(i) : cur.add(i);
+        PR[key] = [...cur]; Object.keys(PR).sort().slice(0, -60).forEach(k => delete PR[k]);
+        try { localStorage.setItem('dd-prep', JSON.stringify(PR)) } catch(e){}
+        draw();
+      });
+    };
+    draw();
+  } else prep.hidden = true;
+  // Needs attention
+  const at = $('dAttn'), rowsA = [], pill = (n, c) => `<span class="dpill ${c}">${n}</span>`;
+  if (D.overdue) rowsA.push(`<div class="dalert"><span>Overdue tasks</span>${pill(D.overdue,'red')}</div>`);
+  if (D.dueToday) rowsA.push(`<div class="dalert"><span>Tasks due today</span>${pill(D.dueToday,'amb')}</div>`);
+  if (D.dueTomorrow) rowsA.push(`<div class="dalert"><span>Tasks due tomorrow</span>${pill(D.dueTomorrow,'amb')}</div>`);
+  if (D.reminders) rowsA.push(`<div class="dalert"><span>Reminders waiting</span>${pill(D.reminders,'amb')}</div>`);
+  const noLesson = D.periods.filter(p => p.course && !p.skip && p.course !== 'Extra' && !p.lessons.length).length;
+  if (D.school && noLesson) rowsA.push(`<a class="dalert" href="classroom/daybook.html"><span>${noLesson === 1 ? 'A class has' : noLesson + ' classes have'} no lesson chosen ${D.isToday ? 'today' : 'that day'}</span>${pill(noLesson,'amb')}</a>`);
+  (D.events || []).filter(e => e.date <= isoOf(new Date(Date.now() + 7*864e5))).slice(0,4).forEach(e => rowsA.push(`<div class="dalert"><span>${esc(e.title)}</span><span class="dpill amb">${e.date === D.today ? 'Today' : esc(new Date(e.date + 'T00:00:00').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'}))}</span></div>`));
+  at.hidden = false; at.innerHTML = `<span class="dk">Needs attention</span>` + (rowsA.length ? rowsA.join('') : '<span class="ds">Nothing needs attention.</span>');
+  // This week
+  const wk = $('dWeek');
+  wk.hidden = false;
+  wk.innerHTML = `<span class="dk">This week</span><div class="dweek">${D.week.map(d => {
+    const dd = new Date(d.date + 'T00:00:00'), bars = d.school ? d.periods.map(p => `<i style="background:${p.course ? esc(courseColour(p.course)) : 'var(--line)'};opacity:${p.course ? 1 : .55}" title="${esc(p.course || (p.skip ? 'No class' : 'Free'))}"></i>`).join('') : '<em>Off</em>';
+    return `<button type="button" class="dday${d.date === D.date ? ' t' : ''}" data-d="${d.date}"><b>${dd.toLocaleDateString('en-AU',{weekday:'short'})} ${dd.getDate()}</b>${bars}</button>`;
+  }).join('')}</div>`;
+  wk.querySelectorAll('.dday').forEach(b => b.onclick = () => dashDate(b.dataset.d));
 }
+
 
 // ---------- home: admin ----------
 let ADMIN = null;
@@ -700,6 +752,7 @@ async function openLesson(L){
     const k = list.indexOf(data.cards[goto.i]), el = k >= 0 && deck.querySelectorAll('.c')[k];
     if (el) setTimeout(() => { el.scrollIntoView({block:'center'}); el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 2200) }, 150);
   }
+  try { if (sessionStorage.getItem('dd-present') === L.id){ sessionStorage.removeItem('dd-present'); startPresent() } } catch(e){}
 }
 
 function renderSheet(data){
