@@ -43,6 +43,14 @@
   ]
  },
  {
+  "file": "homework-std2.html",
+  "name": "Homework generator (Standard 2)",
+  "desc": "A weekly homework sheet for Year 12 Standard 2 (Rates and ratios, Probability), two A4 pages to print double-sided, set out like an HSC extended-response question. Every part has a worked solution; downloads as a PDF with a separate sample-answers PDF.",
+  "courses": [
+   "12 STD 2"
+  ]
+ },
+ {
   "file": "tutorial.html",
   "name": "Tutorial generator",
   "desc": "Hard, unfamiliar questions on Year 11 Advanced and Year 12 differential and integral calculus, chosen to fill a 20, 25 or 30 minute tutorial. Each question has a hint and a worked solution; includes a countdown timer and prints with working space plus an answer key.",
