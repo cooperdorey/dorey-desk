@@ -211,10 +211,13 @@ for y in subdirs(LESSONS):
             lessons.sort(key=lambda l: code_key(l['code']))
             drb = read_drb(tp)
             tools = read_tools(tp, os.path.relpath(tp, ROOT).replace(os.sep, '/'))
-            if lessons or drb or tools:
-                topics.append({'id': t, 'name': meta_name(tp, nice(t)),
-                               'num': str(int(num.group(1))) if num else '', 'lessons': lessons,
-                               'drb': drb, 'tools': tools})
+            # a topic with no lessons, DRB or tools yet is kept with soon=True, so the site lists it as "Coming soon"
+            topic = {'id': t, 'name': meta_name(tp, nice(t)),
+                     'num': str(int(num.group(1))) if num else '', 'lessons': lessons,
+                     'drb': drb, 'tools': tools}
+            if not (lessons or drb or tools):
+                topic['soon'] = True
+            topics.append(topic)
         m = read_meta(cp)
         # courses with no lessons yet are kept, so the home page can show them as "coming soon"
         courses.append({'id': c, 'name': m.get('name', nice(c)), 'short': m.get('short', ''),

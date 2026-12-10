@@ -14,7 +14,7 @@ We Do levels) live in the Lesson Creator project; this file covers the repo form
 - Worked solutions go inline as `<div class="ws">…</div>` under each question, including
   on model cards. The app hides them in lesson view.
 - No exercise card. Labels with "We Do" / "your turn" go right; nothing else may use those words.
-- New topic: create the folder and a `_meta.json` with `{"name": "…"}`.
+- New topic: create the folder and a `_meta.json` with `{"name": "…"}`. A topic folder with no lessons, DRB or tools yet is listed in the manifest with `soon: true` and shows on the course's topic page as a tile marked "Coming soon" (not a link); it becomes a normal topic when its first lesson is added.
 - A topic's Dorey's Resource Book goes in the topic folder as `drb.pdf` (other editions as
   `drb-<label>.pdf`). The LaTeX source lives in the Lesson Creator project, not here; commit the
   compiled PDF. Choosing a topic shows Lessons / DRB; `#…/<topic>/drb` is the DRB page.

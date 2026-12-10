@@ -516,7 +516,7 @@ function showCourses(y){
     if (!empty) a.href = `#${y.id}/${c.id}`; else a.setAttribute('aria-disabled','true');
     paint(a, c);
     a.innerHTML = `<span class="short">${esc(c.short||c.name)}</span><span class="name">${esc(c.name)}</span>
-      <span class="count">${empty ? 'Coming soon' : plural(c.topics.length,'topic') + ', ' + plural(n,'lesson')}</span>`;
+      <span class="count">${empty ? 'Coming soon' : plural(c.topics.filter(t=>!t.soon).length,'topic') + ', ' + plural(n,'lesson')}</span>`;
     return a;
   }));
   document.title = `${y.name} – Dorey Desk`;
@@ -530,8 +530,9 @@ function showTopics(y, c){
   const tiles = $('tiles'); tiles.className = 'tiles topics';
   if (!c.topics.length){ tiles.innerHTML = '<p class="empty-note">No lessons in this course yet.</p>'; return }
   tiles.replaceChildren(...c.topics.map(t=>{
-    const a = document.createElement('a'); a.className='topic'; a.href = `#${y.id}/${c.id}/${t.id}`;
-    const parts = []; if (t.lessons.length) parts.push(plural(t.lessons.length,'lesson')); if (t.drb) parts.push('DRB'); if (t.tools && t.tools.length) parts.push(plural(t.tools.length,'tool'));
+    const a = document.createElement(t.soon ? 'div' : 'a'); a.className = 'topic' + (t.soon ? ' empty' : '');
+    if (t.soon) a.setAttribute('aria-disabled','true'); else a.href = `#${y.id}/${c.id}/${t.id}`;
+    const parts = t.soon ? ['Coming soon'] : []; if (t.lessons.length) parts.push(plural(t.lessons.length,'lesson')); if (t.drb) parts.push('DRB'); if (t.tools && t.tools.length) parts.push(plural(t.tools.length,'tool'));
     a.innerHTML = `<span class="num">${esc(t.num||'')}</span><span class="t">${esc(t.name)}<span class="count">${esc(parts.join(' · '))}</span></span>`;
     return a;
   }));

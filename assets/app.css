@@ -177,6 +177,9 @@ a{color:inherit}
 .topic .t{font-family:var(--card);font-size:20px;font-weight:700;line-height:1.25}
 .topic .count{display:block;margin-top:6px;color:var(--muted);font-size:14px;font-family:var(--ui);font-weight:400}
 .topic:hover{background:var(--course-tint)}
+.topic.empty{cursor:default;opacity:.55}
+.topic.empty:hover{background:var(--sheet)}
+.topic.empty .count{font-style:italic}
 .course-head{display:flex;align-items:center;gap:14px;margin-bottom:6px}
 .course-chip{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--course);color:var(--course-ink);font-size:13px;font-weight:600}
 .empty-note{margin-top:40px;color:var(--muted)}
