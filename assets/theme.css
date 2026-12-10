@@ -90,3 +90,29 @@ a.dprow:hover{background:var(--course-tint)}
 .dplan.done{text-decoration:line-through;color:var(--muted)}
 .dbrk{min-height:36px}
 .dk+.dbrk{margin-top:8px}
+
+/* Today home: two columns, hero with buttons, prep checklist, needs attention, week strip */
+.dcols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+.dstack{display:grid;gap:18px;align-content:start;min-width:0}
+.dcc{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;color:#fff;margin-right:8px}
+.dbtns{display:flex;gap:8px;flex-wrap:wrap}.dbtns .dgo{margin:0}
+.dgo.q{background:transparent;color:var(--brand);border:1px solid var(--brand);padding:9px 16px;font-size:13px}
+.dgo.q:hover{background:var(--tint);filter:none}
+.dprow.now{background:var(--tint);margin:0 -14px;padding-left:14px;padding-right:14px;border-radius:12px;border-top-color:transparent}
+.dtm{margin-left:auto;font-size:12.5px;color:var(--muted)}
+.dcheck{list-style:none;padding:0;margin:10px 0 0}.dcheck li{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.dcheck li .dgo{margin:0 0 0 auto}.dcheck li.done span{color:var(--muted);text-decoration:line-through}
+.dbox{width:20px;height:20px;border:1.5px solid var(--muted);border-radius:6px;background:transparent;color:var(--brand-ink);font-size:13px;line-height:1;padding:0;cursor:pointer;flex:none;display:grid;place-items:center}
+.dcheck li.done .dbox{background:var(--brand);border-color:var(--brand)}
+.dbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:12px}.dbar i{display:block;height:100%;background:var(--brand);transition:width .25s}
+.dalert{display:flex;gap:12px;align-items:center;border-top:1px solid var(--line);padding:10px 0;font-size:15px;color:var(--ink);text-decoration:none}
+.dk+.dalert{margin-top:8px}a.dalert:hover{color:var(--brand)}
+.dpill{margin-left:auto;font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;white-space:nowrap}
+.dpill.red{background:color-mix(in srgb,#B42318 16%,var(--sheet));color:#B42318}.dpill.amb{background:color-mix(in srgb,#B45309 18%,var(--sheet));color:#B45309}
+:root[data-theme="dark"] .dpill.red{color:#F4A39B}:root[data-theme="dark"] .dpill.amb{color:#F2CB7A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dpill.red{color:#F4A39B}:root:not([data-theme="light"]) .dpill.amb{color:#F2CB7A}}
+.dweek{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+.dday{border:1px solid var(--line);border-radius:12px;padding:10px 8px;background:transparent;cursor:pointer;text-align:left;font:inherit;color:var(--muted);font-size:12px}
+.dday:hover{border-color:var(--brand)}.dday.t{border-color:var(--brand);background:var(--tint)}
+.dday b{display:block;white-space:nowrap;color:var(--ink);font-size:12.5px;margin-bottom:6px;font-weight:600}.dday i{display:block;height:6px;border-radius:3px;margin:3px 0}.dday em{font-style:normal}
+@media (max-width:1000px){.dcols{grid-template-columns:1fr}}
