@@ -148,6 +148,8 @@ button,select,input,textarea{font:inherit;color:inherit}
 /* editor sheet */
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:10}
 .sheet>div{background:var(--sheet);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom,0px))}
+.sheet.mid{align-items:center;padding:14px}
+.sheet.mid>div{border-radius:22px;max-height:90vh;padding-bottom:20px}
 .sheet h2{font-size:24px;margin-bottom:4px}
 .sheet h3{font-size:15px;margin:18px 0 8px}
 .sub{color:var(--muted);font-size:13px}
@@ -760,7 +762,7 @@ function openEvents(){
           el('button',{class:'btn',type:'button',onclick:close},'Done')));
     };
     draw();
-  });
+  },true);
 }
 function stepDay(d,n){let x=addDays(d,n);for(let i=0;i<7;i++){const g=parse(x).getDay();if(g!==0&&g!==6)break;x=addDays(x,n)}return x}
 function renderToday(){
@@ -1354,7 +1356,8 @@ function mountTasks(body,close,docked){
 }
 
 /* ---------- timetable, terms and bell times (setup sheets) ---------- */
-function sheet(build){
+function sheet(build,mid){
+  $('edit').classList.toggle('mid',!!mid);
   const body=$('editBody');const close=()=>{$('edit').hidden=true;render()};
   $('edit').onclick=ev=>{if(ev.target===$('edit'))close()};
   build(body,close);$('edit').hidden=false;
