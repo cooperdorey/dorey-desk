@@ -150,6 +150,52 @@ button,select,input,textarea{font:inherit;color:inherit}
 .sheet>div{background:var(--sheet);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom,0px))}
 .sheet.mid{align-items:center;padding:14px}
 .sheet.mid>div{border-radius:22px;max-height:90vh;padding-bottom:20px}
+/* new-task popup */
+.sheet.tpov{z-index:80;align-items:center;padding:14px;background:rgba(14,18,24,.42);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:tpfade .16s ease-out}
+.tp{width:100%;max-width:540px;max-height:92vh;display:flex;flex-direction:column;background:var(--sheet);border-radius:24px;box-shadow:0 24px 70px rgba(0,0,0,.28),0 0 0 1px color-mix(in srgb,var(--line) 70%,transparent);overflow:hidden;animation:tppop .2s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes tpfade{from{opacity:0}}
+@keyframes tppop{from{opacity:0;transform:translateY(10px) scale(.97)}}
+.tp-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 0;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tp .tp-title{width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:10px 20px 16px;font-family:var(--card);font-size:24px;line-height:1.25;outline:0}
+.tp .tp-title:focus{border-color:var(--brand)}
+.tp .tp-title::placeholder{color:color-mix(in srgb,var(--muted) 65%,transparent)}
+.tp .tp-title.shake{animation:tpshake .35s}
+@keyframes tpshake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.tp-body{padding:6px 20px 8px;overflow:auto;flex:1}
+.tp-sec{margin-top:14px}
+.tp-lab{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 7px 1px}
+.tp-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tp .f span{font-size:12px;color:var(--muted);margin:0 0 3px 2px}
+.tp input[type=date],.tp input[type=datetime-local],.tp textarea,.tp .tp-line{background:color-mix(in srgb,var(--paper) 70%,var(--sheet));border-radius:12px}
+.tp-rep{margin-top:10px;font-size:14px}
+.tp-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tp-sec>.tp-pills{margin-top:0}
+.tp-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:13px;cursor:pointer;color:var(--ink);transition:background .12s,border-color .12s,color .12s}
+.tp-pill:hover{border-color:var(--brand)}
+.tp-pill.sm{padding:4px 11px;font-size:12px;color:var(--muted)}
+.tp-pill.on{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.tp-pill i{width:9px;height:9px;border-radius:50%;flex:none}
+.tp-pill.on i{box-shadow:0 0 0 2px rgba(255,255,255,.6)}
+.tp-pills.seg{gap:0;border:1px solid var(--line);border-radius:999px;display:inline-flex;overflow:hidden}
+.tp-pills.seg .tp-pill{border:0;border-radius:0;padding:7px 20px;flex:1}
+.tp-two+.tp-pills{margin-top:10px}
+.tp-pills.seg .tp-pill.on.hi{background:#C2392B}
+.tp-pills.seg .tp-pill.on.lo{background:#4C7FB0}
+.tp-more{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;padding-top:14px;border-top:1px dashed var(--line)}
+.tp-ghost{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;border:1px dashed var(--line);background:transparent;font-size:13px;color:var(--muted);cursor:pointer}
+.tp-ghost:hover{color:var(--ink);border-color:var(--muted)}
+.tp-ghost.on{border-style:solid;border-color:var(--brand);color:var(--brand);background:var(--tint)}
+.tp-extra{margin-top:12px}
+.tp-sub{font-size:12px;color:var(--muted);margin-bottom:4px}
+.tp-step{display:flex;gap:8px;align-items:center;padding:5px 2px;font-size:14px;color:var(--ink)}
+.tp-step span:first-child{color:var(--muted)}
+.tp .tp-line{margin-top:6px}
+.tp-x{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:14px;padding:4px 6px;border-radius:8px}
+.tp-x:hover{background:var(--paper);color:var(--ink)}
+.tp-foot{display:flex;align-items:center;gap:8px;padding:14px 20px calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:color-mix(in srgb,var(--paper) 45%,var(--sheet))}
+.tp-hint{flex:1;font-size:12px;color:var(--muted)}
+.tp-add{padding:9px 22px;font-weight:600;font-size:14px}
+@media (max-width:520px){.tp-hint{display:none}.tp-add{flex:1}.sheet.tpov{align-items:flex-end;padding:0}.tp{border-radius:24px 24px 0 0;max-height:94vh}}
 .sheet h2{font-size:24px;margin-bottom:4px}
 .sheet h3{font-size:15px;margin:18px 0 8px}
 .sub{color:var(--muted);font-size:13px}
@@ -1239,34 +1285,49 @@ document.addEventListener('keydown',ev=>{
 });
 function addTaskPopup(def,onAdd){
   const dd=def.due||today,st={title:'',effort:0,start:def.start||dd,due:dd,priority:def.priority||'normal',myday:!!def.myday,category:def.category||'',rec:null,remind:'',sub:[],notes:''};
-  const ov=el('div',{class:'sheet',style:'z-index:80;align-items:center;padding:14px'});
+  const ov=el('div',{class:'sheet tpov'});
   const done=()=>ov.remove();
-  const save=()=>{const v=st.title.trim();if(!v){title.focus();return}
+  const save=()=>{const v=st.title.trim();if(!v){title.focus();title.classList.add('shake');setTimeout(()=>title.classList.remove('shake'),400);return}
     onAdd({id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),title:v,effort:st.effort,order:null,start:st.start,due:st.due,priority:st.priority,done:false,myday:st.myday?today:'',notes:st.notes,rec:st.rec,remind:st.remind,sub:st.sub.map(x=>({d:false,t:x})),category:st.category});done()};
+  const title=el('input',{type:'text',class:'tp-title',placeholder:'What needs doing?',autocomplete:'off',oninput:ev=>{st.title=ev.target.value}});
+  // a row of pills where one is selected; `set` is called with the pill's value
+  const pills=(items,cur,set,cls)=>{const box=el('div',{class:'tp-pills '+(cls||'')});
+    const paint=()=>{put(box,...items.map(([v,label,dot])=>el('button',{type:'button',class:'tp-pill'+(cur()===v?' on':'')+(cls&&v==='high'?' hi':cls&&v==='low'?' lo':''),onclick:()=>{set(v);paint()}},dot?el('i',{style:'background:'+dot}):null,label)))};paint();return box};
+  // dates: start and due, with quick picks for the due date
+  const dueIn=el('input',{type:'date',value:st.due,onchange:ev=>{st.due=ev.target.value;paintQuick()}});
+  const startIn=el('input',{type:'date',value:st.start,onchange:ev=>{st.start=ev.target.value;if(st.start&&st.due&&st.due<st.start){st.due=st.start;dueIn.value=st.due}paintQuick()}});
+  const quick=el('div',{class:'tp-pills'});
+  const nextMon=()=>{let d=addDays(today,1);while(parse(d).getDay()!==1)d=addDays(d,1);return d};
+  const paintQuick=()=>{const q=[['Today',today],['Tomorrow',addDays(today,1)],['Next week',nextMon()]];
+    put(quick,...q.map(([l,d])=>el('button',{type:'button',class:'tp-pill sm'+(st.due===d?' on':''),onclick:()=>{st.due=d;if(st.start>d)st.start=d;dueIn.value=st.due;startIn.value=st.start;paintQuick()}},l)))};paintQuick();
+  // optional extras open on demand
   const stepsBox=el('div',{});
-  const drawSteps=()=>{const inp=el('input',{type:'text',placeholder:'Add a step',style:'margin-top:6px'});
-    inp.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();ev.stopPropagation();if(inp.value.trim()){st.sub.push(inp.value.trim());drawSteps();stepsBox.querySelector('input[placeholder="Add a step"]').focus()}}};
-    put(stepsBox,el('div',{class:'sub'},'Steps'),...st.sub.map((x,k)=>el('div',{style:'display:flex;align-items:center;gap:8px;margin-top:6px'},el('span',{style:'flex:1'},x),el('button',{type:'button',class:'btn',style:'padding:2px 10px',onclick:()=>{st.sub.splice(k,1);drawSteps()}},'✕'))),inp)};
+  const drawSteps=()=>{const inp=el('input',{type:'text',placeholder:'Add a step and press Enter',class:'tp-line'});
+    inp.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();ev.stopPropagation();if(inp.value.trim()){st.sub.push(inp.value.trim());drawSteps();stepsBox.querySelector('input').focus()}}};
+    put(stepsBox,...st.sub.map((x,k)=>el('div',{class:'tp-step'},el('span',{},'○'),el('span',{style:'flex:1'},x),el('button',{type:'button',class:'tp-x',title:'Remove',onclick:()=>{st.sub.splice(k,1);drawSteps()}},'✕'))),inp)};
   drawSteps();
-  const title=el('input',{type:'text',placeholder:'Task title',oninput:ev=>{st.title=ev.target.value},onkeydown:ev=>{if(ev.key==='Enter')save();if(ev.key==='Escape')done()}});
-  const card=el('div',{style:'border-radius:22px;max-width:420px;padding:18px;max-height:92vh;overflow:auto'},
-    el('h2',{},'New task'),
-    el('label',{class:'f',style:'margin-top:10px'},title),
-    el('div',{style:'display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px'},
-      el('label',{class:'f'},el('span',{class:'sub'},'Start date'),el('input',{type:'date',value:st.start,onchange:ev=>{st.start=ev.target.value;if(st.start&&st.due&&st.due<st.start){st.due=st.start;const d=ev.target.closest('.f').nextElementSibling.querySelector('input');if(d)d.value=st.due}}})),
-      el('label',{class:'f'},el('span',{class:'sub'},'Due date'),el('input',{type:'date',value:st.due,onchange:ev=>{st.due=ev.target.value}}))),
-    el('div',{style:'display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px'},
-      el('label',{class:'f'},el('span',{class:'sub'},'Priority'),el('select',{onchange:ev=>{st.priority=ev.target.value}},...PRI.slice().reverse().map(k=>el('option',{value:k,selected:st.priority===k},k[0].toUpperCase()+k.slice(1)))))),
-    el('label',{class:'f',style:'margin-top:10px'},el('span',{class:'sub'},'Time needed'),el('select',{onchange:ev=>{st.effort=+ev.target.value}},...EFFORT.map(m=>el('option',{value:m},m?fmtEff(m):'No estimate')))),
-    el('label',{class:'f',style:'margin-top:10px'},el('span',{class:'sub'},'Category'),el('select',{onchange:ev=>{st.category=ev.target.value}},el('option',{value:''},'None'),...cats.map(k=>el('option',{value:k.name,selected:st.category===k.name},k.name)))),
-    el('div',{style:'margin-top:10px'},recurRow(()=>st.rec,r=>{st.rec=r})),
-    el('label',{class:'f',style:'margin-top:10px'},el('span',{class:'sub'},'Remind me (shows while the Day book is open)'),el('input',{type:'datetime-local',onchange:ev=>{st.remind=ev.target.value}})),
-    el('div',{style:'margin-top:10px'},stepsBox),
-    el('textarea',{placeholder:'Add a note',style:'margin-top:10px',oninput:ev=>{st.notes=ev.target.value}}),
-    el('label',{class:'chk'},el('input',{type:'checkbox',checked:st.myday,onchange:ev=>{st.myday=ev.target.checked}}),'Add to My Day'),
-    el('div',{class:'tools'},el('button',{class:'btn solid',type:'button',onclick:save},'Add'),el('button',{class:'btn',type:'button',onclick:done},'Cancel')));
-  ov.append(card);ov.onclick=ev=>{if(ev.target===ov)done()};
-  card.style.background='var(--sheet)';card.style.width='100%';
+  const remindIn=el('input',{type:'datetime-local',onchange:ev=>{st.remind=ev.target.value}});
+  const extra=(key,icon,label,node)=>{const wrap=el('div',{class:'tp-extra',hidden:true},node);const b=el('button',{type:'button',class:'tp-ghost',onclick:()=>{wrap.hidden=!wrap.hidden;b.classList.toggle('on',!wrap.hidden);if(!wrap.hidden){const f=wrap.querySelector('input,textarea');if(f)f.focus()}}},el('span',{},icon),label);return {b,wrap}};
+  const rem=extra('r','⏰','Remind me',el('div',{},el('div',{class:'tp-sub'},'Shows while the Day book is open'),remindIn));
+  const stp=extra('s','☰','Steps',stepsBox);
+  const nt=extra('n','✎','Note',el('textarea',{placeholder:'Add a note',oninput:ev=>{st.notes=ev.target.value}}));
+  const myday=el('button',{type:'button',class:'tp-ghost'+(st.myday?' on':''),title:'Pin it to today’s My Day list',onclick:ev=>{st.myday=!st.myday;ev.currentTarget.classList.toggle('on',st.myday)}},el('span',{},'☀'),'My Day');
+  const sec=(label,...kids)=>el('div',{class:'tp-sec'},el('div',{class:'tp-lab'},label),...kids);
+  const card=el('div',{class:'tp'},
+    el('div',{class:'tp-head'},el('span',{},'New task'),el('button',{type:'button',class:'tp-x',title:'Close',onclick:done},'✕')),
+    title,
+    el('div',{class:'tp-body'},
+      sec('When',
+        el('div',{class:'tp-two'},el('label',{class:'f'},el('span',{},'Start'),startIn),el('label',{class:'f'},el('span',{},'Due'),dueIn)),quick,
+        el('div',{class:'tp-rep'},recurRow(()=>st.rec,r=>{st.rec=r}))),
+      sec('Priority',pills([['low','Low'],['normal','Normal'],['high','High']],()=>st.priority,v=>{st.priority=v},'seg pri')),
+      sec('Time needed',pills(EFFORT.filter(m=>[0,15,30,60,90,120,180,240].includes(m)).map(m=>[m,m?fmtEff(m):'None']),()=>st.effort,v=>{st.effort=v})),
+      cats.length?sec('Category',pills([['','None'],...cats.map(k=>[k.name,k.name,k.colour])],()=>st.category,v=>{st.category=v})):null,
+      el('div',{class:'tp-more'},rem.b,stp.b,nt.b,myday),rem.wrap,stp.wrap,nt.wrap),
+    el('div',{class:'tp-foot'},el('span',{class:'tp-hint'},'Enter to add · Esc to close'),el('button',{class:'btn',type:'button',onclick:done},'Cancel'),el('button',{class:'btn solid tp-add',type:'button',onclick:save},'Add task')));
+  title.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();save()}};
+  ov.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.stopPropagation();done()}else if(ev.key==='Enter'&&(ev.ctrlKey||ev.metaKey)){ev.preventDefault();save()}});
+  ov.append(card);ov.onmousedown=ev=>{if(ev.target===ov)done()};
   document.body.append(ov);title.focus();
 }
 function mountTasks(body,close,docked){
