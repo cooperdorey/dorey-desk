@@ -27,12 +27,14 @@
     +'#ddnav nav a[aria-current]{background:var(--sheet,var(--panel,#fff));color:var(--ink,#1D232B);font-weight:600;border:1px solid var(--line,#D9DDE3)}'
     +'#ddnav svg{width:20px;height:20px;flex:none}'
     +'#ddnav .dd-logo{color:var(--ink,#1D232B);font-family:var(--display,var(--card,Georgia,serif));font-size:20px;font-weight:600}'
-    +'#ddnav.full{width:200px;padding:22px 14px}#ddnav.full .dd-logo{padding:0 8px 18px}#ddnav.full nav a{padding:9px 12px}#ddnav.full nav svg{display:none}'
-    +'#ddnav.rail{width:56px;padding:14px 8px;align-items:center}#ddnav.rail .dd-logo{padding-bottom:14px}#ddnav.rail .dd-logo span,#ddnav.rail nav a span,#ddnav.rail .dfolder{display:none}'
-    +'#ddnav.rail nav a{justify-content:center;width:40px;height:40px;padding:0}'
-    +'body.dd-full{padding-left:200px}body.dd-rail{padding-left:56px}'
+    +'#ddnav{width:56px;padding:14px 8px;overflow:hidden;white-space:nowrap;transition:width .18s ease,box-shadow .18s ease}'
+    +'#ddnav:hover,#ddnav:focus-within{width:200px;box-shadow:6px 0 28px rgba(0,0,0,.14)}'
+    +'#ddnav a{padding:0 10px;height:40px}#ddnav .dd-logo{height:auto;padding:0 6px 14px;gap:12px}'
+    +'#ddnav a span{opacity:0;transition:opacity .12s}#ddnav:hover a span,#ddnav:focus-within a span{opacity:1;transition-delay:.06s}'
+    +'#ddnav:not(:hover):not(:focus-within) .dfolder{display:none}#ddnav .dfolder{margin-top:auto;white-space:normal}'
+    +'body.dd-full,body.dd-rail{padding-left:56px}'
     +'@media (max-width:900px){body.dd-rail{padding-left:0}#ddnav.rail{display:none}}'
-    +'@media (max-width:820px){#ddnav.full{position:static;width:auto;border-right:0;border-bottom:1px solid var(--line,#D9DDE3);padding:12px}#ddnav.full nav{flex-direction:row;flex-wrap:wrap}#ddnav.full .dd-logo{padding-bottom:8px}#ddnav.full .dfolder{display:none}body.dd-full{padding-left:0}}'
+    +'@media (max-width:820px){#ddnav.full{position:static;width:auto;border-right:0;border-bottom:1px solid var(--line,#D9DDE3);padding:12px;box-shadow:none!important;overflow:visible;white-space:normal}#ddnav.full nav{flex-direction:row;flex-wrap:wrap}#ddnav.full a{padding:0 12px}#ddnav.full a span,#ddnav.full .dd-logo span{opacity:1}#ddnav.full svg{display:none}#ddnav.full .dfolder{display:none!important}body.dd-full{padding-left:0}}'
     +'@media print{#ddnav{display:none!important}body.dd-full,body.dd-rail{padding-left:0!important}}';
     document.head.append(st)};
   window.DDNav={set(mode){
