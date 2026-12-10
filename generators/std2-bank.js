@@ -600,27 +600,43 @@ const encodeLessons=ids=>{const on=new Set(ids);let n=0n;CODE_ORDER.forEach((id,
 const decodeLessons=s=>{let n=0n;for(const ch of String(s).toLowerCase()){const d=parseInt(ch,36);if(isNaN(d))return[];n=n*36n+BigInt(d)}return CODE_ORDER.filter((id,i)=>(n>>BigInt(i))&1n).filter(id=>LESSONS[id])};
 const cleanSeed=s=>String(s).replace(/[^\w-]/g,'').slice(0,16);
 const inDeskOrder=ids=>ids.slice().sort((a,b)=>DESK_ORDER.indexOf(a)-DESK_ORDER.indexOf(b));
-const hwCode=(seed,marks,ticked,used)=>[seed,marks,'s2',encodeLessons(ticked),encodeLessons(used)].join('.');
-const readHwCode=code=>{const p=String(code).trim().split('.');if(p.length!==5||p[2]!=='s2')return null;
- const marks=+p[1],ids=inDeskOrder(decodeLessons(p[3])),used=inDeskOrder(decodeLessons(p[4]));
- return!ids.length||isNaN(marks)||!p[0]?null:{seed:p[0],marks,ids,used:used.length?used:ids}};
+// ---- HSC questions (std2-hsc.js adds them): as written, with new numbers, both, or none ----
+const HSC_MODES=[['mix','HSC questions: as written and new numbers'],['as','HSC questions as written'],['new','HSC questions with new numbers'],['off','Generated questions only']];
+const HSC_CODE={off:0,as:1,new:2,mix:3},HSC_FROM=['off','as','new','mix'];
+function addHsc(list){list.forEach(e=>{const L=LESSONS[e.lesson];if(!L)throw new Error('HSC bank: unknown lesson '+e.lesson);(L.hsc=L.hsc||[]).push(e)})}
+const hscLabel=Q=>Q.hsc?(Q.hsc.style==='as'?Q.hsc.src+' (as set)':'Adapted from '+Q.hsc.src+' (new numbers)'):'';
+// the code is seed.marks.s2<mode>.ticked.used (the mode digit is left off for generated-only sheets)
+const hwCode=(seed,marks,mode,ticked,used)=>[seed,marks,'s2'+HSC_CODE[mode],encodeLessons(ticked),encodeLessons(used)].join('.');
+const readHwCode=code=>{const p=String(code).trim().split('.');if(p.length!==5||!/^s2[0-3]?$/.test(p[2]))return null;
+ const marks=+p[1],mode=p[2].length>2?HSC_FROM[+p[2][2]]:'off',ids=inDeskOrder(decodeLessons(p[3])),used=inDeskOrder(decodeLessons(p[4]));
+ return!ids.length||isNaN(marks)||!p[0]?null:{seed:p[0],marks,mode,ids,used:used.length?used:ids}};
 
 // ================= HOMEWORK SHEET =================
 // Lessons are dealt round-robin across topics so the sheet spreads over everything ticked, each part is kept only if it
 // fits the marks still to fill, at most two 1-mark parts, then parts are ordered easier to harder (by marks).
 const key=Q=>Q.q+(Q.fig||''),HW_MAX_ONE_MARK=2,PART=i=>'('+String.fromCharCode(97+i)+')';
-function buildHomeworkSet(ids,target,seed){const R=makeRng('hw2|'+seed+'|'+ids.join(','));
+// One question for lesson L: an HSC question (as written, or the same question with new numbers) when the lesson has one and
+// mode is not 'off', otherwise the lesson's own generator. `seen` holds the sheet's question texts.
+function drawQuestion(L,R,mode,seen){const pool=mode==='off'?[]:(L.hsc||[]);
+ if(pool.length){const style=mode==='mix'?(R.next()<0.5?'as':'new'):mode,free=pool.filter(e=>!seen.has(e.q));
+  if(style==='as'&&free.length){const e=R.pick(free);return{q:e.q,sol:e.sol,ans:e.ans,marks:e.marks,fig:e.fig,hsc:{id:e.id,src:e.src,style:'as'}}}
+  const withGen=pool.filter(e=>e.gen);
+  if(withGen.length){const e=R.pick(withGen);let Q,t=0;do{Q=e.gen(R);t++}while((seen.has(Q.q)||Q.q===e.q)&&t<20);
+   if(!seen.has(Q.q)&&Q.q!==e.q)return{...Q,marks:e.marks,hsc:{id:e.id,src:e.src,style:'new'}}}}
+ return L.gen(R)}
+function buildHomeworkSet(ids,target,seed,mode='off'){const R=makeRng('hw2|'+seed+'|'+ids.join(','));
  const byTopic=new Map();R.sample(ids,ids.length).forEach(id=>{const t=LESSONS[id].topic.id;if(!byTopic.has(t))byTopic.set(t,[]);byTopic.get(t).push(id)});
  byTopic.forEach(L=>L.sort((a,b)=>(LESSONS[b].marks>1)-(LESSONS[a].marks>1)));
  const deck=[],lists=R.sample([...byTopic.values()],byTopic.size);let more=true;
  for(let i=0;more;i++){more=false;lists.forEach(L=>{if(i<L.length){deck.push(L[i]);more=true}})}
  const out=[],seen=new Set();let total=0,ones=0,misses=0,pos=0;const onlyOnes=deck.every(id=>(LESSONS[id].marks||2)===1);
  while(total<target&&misses<deck.length*4){const id=deck[pos%deck.length];pos++;const L=LESSONS[id];
-  let Q,tries=0;do{Q=L.gen(R);tries++}while(seen.has(key(Q))&&tries<30);
+  let Q,tries=0;do{Q=drawQuestion(L,R,mode,seen);tries++}while(seen.has(key(Q))&&tries<30);
   const mk=Q.marks||L.marks||2;
   if(seen.has(key(Q))||total+mk>target||(mk===1&&!onlyOnes&&ones>=HW_MAX_ONE_MARK)){misses++;continue}
-  seen.add(key(Q));out.push({...Q,marks:mk,lesson:L,order:out.length});total+=mk;if(mk===1)ones++;misses=0}
+  seen.add(key(Q));seen.add(Q.q);out.push({...Q,marks:mk,lesson:L,order:out.length});total+=mk;if(mk===1)ones++;misses=0}
  return out.sort((a,b)=>a.marks-b.marks||a.order-b.order)}
 
-return{COURSE,TOPICS,LESSONS,HELD,HELD_LESSONS,CODE_ORDER,DESK_ORDER,encodeLessons,decodeLessons,cleanSeed,hwCode,readHwCode,buildHomeworkSet,PART};
+return{COURSE,TOPICS,LESSONS,HELD,HELD_LESSONS,CODE_ORDER,DESK_ORDER,encodeLessons,decodeLessons,cleanSeed,hwCode,readHwCode,buildHomeworkSet,drawQuestion,addHsc,hscLabel,HSC_MODES,HSC_CODE,HSC_FROM,PART,
+ H:{N,D,money,r2,fu,fr,ratio,cop,dpOK,tie,NAMES,ucase,hmTexts}};
 })();

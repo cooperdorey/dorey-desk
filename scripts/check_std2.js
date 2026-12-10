@@ -11,7 +11,7 @@ const SEEDS=+(process.argv.includes('--seeds')?process.argv[process.argv.indexOf
 const SHOW=process.argv.includes('--show')?process.argv[process.argv.indexOf('--show')+1]:null;
 
 // engine.js and std2-bank.js share the global scope on the page, so run them as one script
-const src=['engine.js','std2-bank.js'].map(f=>fs.readFileSync(path.join(gen,f),'utf8')).join('\n');
+const src=['engine.js','std2-bank.js','std2-hsc.js'].map(f=>fs.readFileSync(path.join(gen,f),'utf8')).join('\n');
 const api=vm.runInNewContext(src+'\n({S2,makeRng})',{});
 const {S2,makeRng}=api;
 
@@ -72,12 +72,22 @@ if(all.some(id=>!S2.CODE_ORDER.includes(id)))fail('codes','a lesson is missing f
 if(new Set(S2.CODE_ORDER).size!==S2.CODE_ORDER.length)fail('codes','CODE_ORDER lists a lesson twice');
 if(S2.CODE_ORDER.some(id=>!S2.LESSONS[id]&&!S2.HELD_LESSONS[id]))fail('codes','CODE_ORDER names a lesson that does not exist');
 for(const pick of [all,[all[0]],[all[5],all[12],all[20]],all.filter((_,k)=>k%3===0)]){
- const code=S2.hwCode('abc12',20,pick,pick.slice(0,3)),back=S2.readHwCode(code);
- if(!back||back.seed!=='abc12'||back.marks!==20||back.ids.join()!==S2.DESK_ORDER.filter(x=>pick.includes(x)).join())fail('codes','round trip '+code)}
+ const code=S2.hwCode('abc12',20,['mix','as','new','off'][pick.length%4],pick,pick.slice(0,3)),back=S2.readHwCode(code);
+ if(!back||back.seed!=='abc12'||back.marks!==20||back.mode!==['mix','as','new','off'][pick.length%4]||back.ids.join()!==S2.DESK_ORDER.filter(x=>pick.includes(x)).join())fail('codes','round trip '+code)}
 if(S2.readHwCode('abc.20.s1.3.1'))fail('codes','a Standard 1 style code was accepted');
 
+// ---- HSC bank ----
+{const E=[];for(const L of Object.values(S2.LESSONS))(L.hsc||[]).forEach(e=>E.push(e));
+ const ids=new Set();let ngen=0;
+ for(const e of E){if(ids.has(e.id))fail('hsc '+e.id,'duplicate id');ids.add(e.id);
+  checkText('hsc '+e.id+' as set',{q:e.q,sol:e.sol,ans:e.ans});
+  if(e.gen){const seen=new Set();for(let s=0;s<SEEDS;s++){let Q;try{Q=e.gen(makeRng('h'+e.id+s))}catch(x){fail('hsc '+e.id,'gen threw '+x.message);break}
+   checkText('hsc '+e.id+' new',Q);if(Q.chk&&!Q.chk())fail('hsc '+e.id,'chk failed: '+Q.q);if(Q.q===e.q)fail('hsc '+e.id,'new numbers equal the original');seen.add(Q.q);ngen++}
+   if(seen.size<3)fail('hsc '+e.id,'only '+seen.size+' variants')}}
+ console.log(`\n${E.length} HSC entries, ${ngen} new-number questions checked`)}
+
 // ---- whole sheets: marks fit the target, no repeats, at most two 1-mark parts, easier first ----
-for(let s=0;s<200;s++){const ids=all.filter((_,k)=>(k+s)%2===0||k%5===0),tg=12+s%14,set=S2.buildHomeworkSet(ids,tg,'t'+s),tot=set.reduce((a,Q)=>a+Q.marks,0);
+for(let s=0;s<200;s++){const ids=all.filter((_,k)=>(k+s)%2===0||k%5===0),tg=12+s%14,mode=['mix','as','new','off'][s%4],set=S2.buildHomeworkSet(ids,tg,'t'+s,mode),tot=set.reduce((a,Q)=>a+Q.marks,0);
  if(tot>tg)fail('sheet '+s,`${tot} marks for a target of ${tg}`);
  if(tot<tg-3)fail('sheet '+s,`only ${tot} of ${tg} marks`);
  if(new Set(set.map(Q=>Q.q+(Q.fig||''))).size!==set.length)fail('sheet '+s,'a repeated part');

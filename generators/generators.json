@@ -45,7 +45,7 @@
  {
   "file": "homework-std2.html",
   "name": "Homework generator (Standard 2)",
-  "desc": "A weekly homework sheet for Year 12 Standard 2 (Rates and ratios, Probability), two A4 pages to print double-sided, set out like an HSC extended-response question. Every part has a worked solution; downloads as a PDF with a separate sample-answers PDF.",
+  "desc": "A weekly homework sheet for Year 12 Standard 2 (Rates and ratios, Probability), two A4 pages to print double-sided, set out like an HSC extended-response question. Parts can be past HSC Standard 2 questions (2019 to 2025), as set or with new numbers. Every part has a worked solution; downloads as a PDF with a separate sample-answers PDF.",
   "courses": [
    "12 STD 2"
   ]

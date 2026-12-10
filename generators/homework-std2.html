@@ -129,6 +129,8 @@ main{min-width:0}
    <div><label for="due">Due</label><input id="due" type="date"></div>
    <div><label for="marks">Marks</label><input id="marks" type="number" min="6" max="30" value="20"></div>
    <div class="full hint">Two A4 pages: one sheet printed double-sided. 16 to 24 marks fit well. The suggested time follows the HSC rate of 1.8 minutes a mark.</div>
+   <div class="full"><label for="hsc">HSC questions</label><select id="hsc"></select></div>
+   <div class="full hint">Where a lesson has past HSC questions, they are used as set, with new numbers, or both. The answers say which paper and question.</div>
    <div class="full"><label for="seed">Seed or sheet code</label><div class="seedrow"><input id="seed" type="text"><button id="dice" type="button" title="New sheet" aria-label="New sheet">🎲</button></div></div>
   </div>
   <div class="hint">To find the answers to a printed sheet, type the faint code at the bottom of its page here and press Generate.</div>
@@ -155,6 +157,7 @@ main{min-width:0}
 <script src="../assets/vendor/jspdf.umd.min.js"></script>
 <script src="engine.js?v=dev"></script>
 <script src="std2-bank.js?v=dev"></script>
+<script src="std2-hsc.js?v=dev"></script>
 <script>
 const HSC_MIN_PER_MARK=1.8;              // HSC papers: 180 minutes for 100 marks
 const PAGE_H=1123,PAD_TOP=48,PAD_BOT=44,FOOT=30;
@@ -182,6 +185,8 @@ document.addEventListener('DOMContentLoaded',()=>{
  const h=new URLSearchParams(location.hash.slice(1));
  $('seed').value=h.get('seed')||newSeed();
  $('marks').value=h.get('m')||20;
+ $('hsc').innerHTML=S2.HSC_MODES.map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join('');
+ $('hsc').value=S2.HSC_CODE[h.get('hs')]!==undefined?h.get('hs'):'mix';
  if(h.get('c'))$('cls').value=h.get('c');
  if(h.get('w'))$('week').value=h.get('w');
  if(h.get('ti'))$('title').value=h.get('ti');
@@ -225,7 +230,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    <div class="qhead">Question 1 <span>(${info.total} marks)</span></div>`}
  const inl=s=>String(s).replace(/\$\$([\s\S]+?)\$\$/g,(m,x)=>`<div>$\\displaystyle ${x}$</div>`);
  const qHTML=(Q,i,space)=>`<div class="pq"><div class="n">${S2.PART(i)}</div><div class="p">${Q.fig?`<div class="fig">${Q.fig}</div>`:''}${inl(Q.q).replace(/\\frac/g,'\\dfrac')}</div><div class="mk">${Q.marks}</div>${space==null?'':`<div class="space" style="height:${space}px"></div>`}</div>`;
- const aHTML=(Q,i)=>`<div class="pq"><div class="n">${S2.PART(i)}</div><div><div class="lbl">Sample answer</div><div class="steps">${Q.sol.map(s=>`<div>${inl(s)}</div>`).join('')}<div class="final">Answer: ${inl(Q.ans)}</div></div><div class="src">${esc(Q.lesson.topic.name)} · ${esc(Q.lesson.name)}</div></div><div class="mk">${Q.marks}</div></div>`;
+ const aHTML=(Q,i)=>`<div class="pq"><div class="n">${S2.PART(i)}</div><div><div class="lbl">Sample answer</div><div class="steps">${Q.sol.map(s=>`<div>${inl(s)}</div>`).join('')}<div class="final">Answer: ${inl(Q.ans)}</div></div><div class="src">${esc(Q.lesson.topic.name)} · ${esc(Q.lesson.name)}${Q.hsc?` · <b>${esc(S2.hscLabel(Q))}</b>`:''}</div></div><div class="mk">${Q.marks}</div></div>`;
  const foot=(info,p,n,label,end)=>`<div class="pfoot"><span>${esc(fullTitle(info))}${info.cls?' · '+esc(info.cls):''}${label?' · '+label:''}</span>${info.code?`<span class="code">${esc(info.code)}</span>`:''}<span${end?' class="end"':''}>${end==='turn'?'Please turn over':end?'End of homework':`Page ${p} of ${n}`}</span></div>`;
  const contHTML=info=>`<div class="cont"><span>${esc(fullTitle(info))}: Question 1 (continued)</span><span>Name: ______________________</span></div>`;
 
@@ -256,15 +261,15 @@ document.addEventListener('DOMContentLoaded',()=>{
  function applyCode(){const v=$('seed').value.trim();if(!v.includes('.'))return;const c=S2.readHwCode(v);if(!c)return;
   document.querySelectorAll('.lsel').forEach(x=>x.checked=c.ids.includes(x.value));
   document.querySelectorAll('details[data-topic]').forEach(det=>{syncTopic(det);det.open=!!det.querySelector('.lsel:checked')});
-  $('marks').value=c.marks;$('seed').value=c.seed}
+  $('marks').value=c.marks;$('hsc').value=c.mode;$('seed').value=c.seed}
  function generate(){applyCode();
-  const ids=selected();const seed=S2.cleanSeed($('seed').value.trim()||newSeed());$('seed').value=seed;
+  const ids=selected();const seed=S2.cleanSeed($('seed').value.trim()||newSeed());$('seed').value=seed;const mode=$('hsc').value;
   const target=Math.max(6,Math.min(30,+$('marks').value||20));$('marks').value=target;
   if(!ids.length){$('out').innerHTML='<div class="empty">Tick at least one lesson, then press Generate.</div>';$('meta').textContent='';$('tabs').hidden=true;$('pdfQ').disabled=$('pdfA').disabled=true;return}
-  const p=new URLSearchParams({seed,m:target,l:ids.join(',')});
+  const p=new URLSearchParams({seed,m:target,hs:mode,l:ids.join(',')});
   [['c','cls'],['w','week'],['d','due']].forEach(([k,id])=>{if($(id).value.trim())p.set(k,$(id).value.trim())});
   if($('title').value.trim()&&$('title').value.trim()!=='Homework')p.set('ti',$('title').value.trim());history.replaceState(null,'','#'+p);
-  let set;try{set=S2.buildHomeworkSet(ids,target,seed)}catch(e){$('out').innerHTML=`<div class="empty">Generator error: ${esc(e.message)}</div>`;return}
+  let set;try{set=S2.buildHomeworkSet(ids,target,seed,mode)}catch(e){$('out').innerHTML=`<div class="empty">Generator error: ${esc(e.message)}</div>`;return}
   const info={title:$('title').value.trim()||'Homework',cls:$('cls').value.trim(),week:$('week').value.trim(),due:$('due').value};
   const refresh=()=>{info.total=set.reduce((s,Q)=>s+Q.marks,0);info.topics=[...new Set(set.map(Q=>Q.lesson.topic.name))].join(' · ')};
   refresh();
@@ -272,16 +277,17 @@ document.addEventListener('DOMContentLoaded',()=>{
   let pages=packPages(set,info);
   while(!pages&&set.length>1){const lo=Math.min(...set.map(Q=>Q.marks));let small=-1;set.forEach((Q,i)=>{if(Q.marks===lo)small=i});
    set=set.filter((_,i)=>i!==small);refresh();pages=packPages(set,info)}
-  const used=[...new Set(set.map(Q=>Q.lesson.id))];info.code=S2.hwCode(seed,target,ids,used);
+  const used=[...new Set(set.map(Q=>Q.lesson.id))];info.code=S2.hwCode(seed,target,mode,ids,used);
   const np=pages.length;
   $('out').innerHTML=`<div class="pages">${pages.map((pg,pi)=>`<div class="pagebox"><div class="page qpage">${pi===0?headHTML(info):contHTML(info)}${pg.map(({i,space})=>qHTML(set[i],i,space)).join('')}${foot(info,pi+1,np,'',pi===np-1?true:'turn')}</div></div>`).join('')}</div>`;
   const ap=answerPages(set);
   $('ans').innerHTML=`<div class="pages">${ap.map((pg,pi)=>`<div class="pagebox"><div class="page apage akey"><div class="phead"><div><h2>${esc(fullTitle(info))}: sample answers</h2><div class="sub">${esc(info.topics)}</div></div><div class="right">${info.cls?esc(info.cls)+'<br>':''}${info.due?'Due: '+esc(fmtDate(info.due))+'<br>':''}Question 1: ${info.total} marks</div></div>${pg.map(i=>aHTML(set[i],i)).join('')}${foot(info,pi+1,ap.length,'Answers')}</div></div>`).join('')}</div>`;
   render($('out'));render($('ans'));
+  const nh=set.filter(Q=>Q.hsc).length;
   const short=info.total<target?` (${target} asked: the closest fit on two sides)`:'';
   const mix=[3,2,1].map(m=>[m,set.filter(Q=>Q.marks===m).length]).filter(x=>x[1]).map(([m,n])=>`${n}×${m}`).join(' + ');
-  $('meta').textContent=`${set.length} parts (${mix}) · ${info.total} marks${short} · about ${suggested(info.total)} minutes · sheet code ${info.code}`;
-  $('tabs').hidden=false;show('q');$('pdfQ').disabled=$('pdfA').disabled=false;current={info,seed};
+  $('meta').textContent=`${set.length} parts (${mix}) · ${info.total} marks${short}${nh?` · ${nh} from HSC papers`:''} · about ${suggested(info.total)} minutes · sheet code ${info.code}`;
+  $('tabs').hidden=false;show('q');$('pdfQ').disabled=$('pdfA').disabled=false;current={info,seed,mode};
  }
 
  // ---- fit pages to the panel width ----
