@@ -84,6 +84,8 @@ main{min-width:0}
 .pq{display:grid;grid-template-columns:34px minmax(0,1fr) 34px;column-gap:6px;padding-top:8px}
 .pq+.pq{border-top:1px solid #e3e3e3}
 .pq .n{font-size:16px}
+.long .pq{grid-template-columns:46px minmax(0,1fr) 34px}
+.long .pq .n{font-weight:700}
 .pq .mk{font-family:var(--ui);font-weight:700;font-size:14px;color:#111;text-align:right;padding-top:2px}
 .pq .fig{float:right;margin:0 0 4px 12px;line-height:0}
 .pq .fig svg{display:block}
@@ -226,17 +228,17 @@ document.addEventListener('DOMContentLoaded',()=>{
  function headHTML(info){return `<div class="phead"><div><h2>${esc(fullTitle(info))}</h2><div class="sub">${esc(info.topics)}</div></div>
    <div class="right">${info.cls?esc(info.cls)+'<br>':''}${info.due?'Due: '+esc(fmtDate(info.due))+'<br>':''}Suggested time: ${suggested(info.total)} minutes</div></div>
    <div class="details"><div>Name:</div><div>Teacher:</div><div>Mark: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; / ${info.total}</div></div>
-   <div class="inst"><b>Directions</b> &nbsp;Attempt all parts. Show relevant mathematical reasoning and/or calculations in the space provided. Calculators may be used. Allow about ${HSC_MIN_PER_MARK} minutes a mark, as in the HSC.</div>
+   <div class="inst"><b>Directions</b> &nbsp;Attempt all ${info.long?'questions':'parts'}. Show relevant mathematical reasoning and/or calculations in the space provided. Calculators may be used. Allow about ${HSC_MIN_PER_MARK} minutes a mark, as in the HSC.</div>
    ${info.long?'':`<div class="qhead">Question 1 <span>(${info.total} marks)</span></div>`}`}
  const inl=s=>String(s).replace(/\$\$([\s\S]+?)\$\$/g,(m,x)=>`<div>$\\displaystyle ${x}$</div>`);
- let LAB=[],QH=[];const lab=i=>LAB[i]||S2.PART(i);
+ let LAB=[],QH=[],LONGM=false;const lab=i=>LAB[i]||S2.PART(i);
  const qHTML=(Q,i,space)=>`<div class="pq"><div class="n">${lab(i)}</div><div class="p">${Q.fig?`<div class="fig">${Q.fig}</div>`:''}${inl(Q.q).replace(/\\frac/g,'\\dfrac')}</div><div class="mk">${Q.marks}</div>${space==null?'':`<div class="space" style="height:${space}px"></div>`}</div>`;
  const aHTML=(Q,i)=>`${QH[i]?`<div class="qhead">Question ${QH[i].n} <span>(${QH[i].m} marks)</span></div>`:''}<div class="pq"><div class="n">${lab(i)}</div><div><div class="lbl">Sample answer</div><div class="steps">${Q.sol.map(s=>`<div>${inl(s)}</div>`).join('')}<div class="final">Answer: ${inl(Q.ans)}</div></div><div class="src">${esc(Q.lesson.topic.name)} · ${esc(Q.lesson.name)}${Q.hsc?` · <b>${esc(S2.hscLabel(Q))}</b>`:''}</div></div><div class="mk">${Q.marks}</div></div>`;
  const foot=(info,p,n,label,end)=>`<div class="pfoot"><span>${esc(fullTitle(info))}${info.cls?' · '+esc(info.cls):''}${label?' · '+label:''}</span>${info.code?`<span class="code">${esc(info.code)}</span>`:''}<span${end?' class="end"':''}>${end==='turn'?'Please turn over':end?'End of homework':`Page ${p} of ${n}`}</span></div>`;
  const contHTML=(info,q)=>`<div class="cont"><span>${esc(fullTitle(info))}${q?`: Question ${q} (continued)`:''}</span><span>Name: ______________________</span></div>`;
 
  function measure(htmls,headHtml){const m=$('measure');
-  m.innerHTML=`<div class="page">${headHtml||''}${htmls.join('')}</div>`;render(m);
+  m.innerHTML=`<div class="page${LONGM?' long':''}">${headHtml||''}${htmls.join('')}</div>`;render(m);
   const page=m.firstChild,blocks=[...page.querySelectorAll(':scope>.pq')],hd=headHtml?blocks.length?blocks[0].offsetTop-PAD_TOP:page.scrollHeight:0;
   const hs=blocks.map(b=>b.getBoundingClientRect().height);m.innerHTML='';return{hs,hd}}
 
@@ -283,12 +285,12 @@ document.addEventListener('DOMContentLoaded',()=>{
   const info={title:$('title').value.trim()||'Homework',cls:$('cls').value.trim(),week:$('week').value.trim(),due:$('due').value};
   const refresh=()=>{info.total=set.reduce((s,Q)=>s+Q.marks,0);info.topics=[...new Set(set.map(Q=>Q.lesson.topic.name))].join(' · ')};
   refresh();
-  info.long=target>30;LAB=[];QH=[];
+  info.long=LONGM=target>30;LAB=[];QH=[];
   let pages;
   if(info.long){
-   // holiday length: Questions of about 20 marks, parts (a), (b)… restarting in each, as many pages as it takes
-   let n=0,run=0,loc=0,qm=[];set.forEach((Q,i)=>{if(i===0||run>=18){n++;run=0;loc=0;QH[i]={n,m:0};qm.push(i)}LAB[i]=S2.PART(loc++);Q.qno=n;run+=Q.marks});
-   qm.forEach((i,k)=>{const e=k+1<qm.length?qm[k+1]:set.length;QH[i].m=set.slice(i,e).reduce((a,Q)=>a+Q.marks,0)});
+   // holiday length: as many pages as it takes
+   // each part is its own question (Q1, Q2, …); a question with related parts carries its own (a), (b) in the text
+   set.forEach((Q,i)=>{LAB[i]='Q'+(i+1);Q.qno=i+1});
    pages=packLong(set,info)}
   else{
   // keep to the two sides: drop the smallest part (the latest of equal ones) until it fits
@@ -297,9 +299,9 @@ document.addEventListener('DOMContentLoaded',()=>{
    set=set.filter((_,i)=>i!==small);refresh();pages=packPages(set,info)}}
   const used=[...new Set(set.map(Q=>Q.lesson.id))];info.code=S2.hwCode(seed,target,mode,ids,used);
   const np=pages.length;
-  $('out').innerHTML=`<div class="pages">${pages.map((pg,pi)=>`<div class="pagebox"><div class="page qpage">${pi===0?headHTML(info):contHTML(info,info.long?(QH[pg[0].i]?0:set[pg[0].i].qno):1)}${pg.map(({i,space})=>(QH[i]?`<div class="qhead">Question ${QH[i].n} <span>(${QH[i].m} marks)</span></div>`:'')+qHTML(set[i],i,space)).join('')}${foot(info,pi+1,np,'',pi===np-1?true:info.long?'':'turn')}</div></div>`).join('')}</div>`;
+  $('out').innerHTML=`<div class="pages">${pages.map((pg,pi)=>`<div class="pagebox"><div class="page qpage${info.long?' long':''}">${pi===0?headHTML(info):contHTML(info,info.long?0:1)}${pg.map(({i,space})=>(QH[i]?`<div class="qhead">Question ${QH[i].n} <span>(${QH[i].m} marks)</span></div>`:'')+qHTML(set[i],i,space)).join('')}${foot(info,pi+1,np,'',pi===np-1?true:info.long?'':'turn')}</div></div>`).join('')}</div>`;
   const ap=answerPages(set);
-  $('ans').innerHTML=`<div class="pages">${ap.map((pg,pi)=>`<div class="pagebox"><div class="page apage akey"><div class="phead"><div><h2>${esc(fullTitle(info))}: sample answers</h2><div class="sub">${esc(info.topics)}</div></div><div class="right">${info.cls?esc(info.cls)+'<br>':''}${info.due?'Due: '+esc(fmtDate(info.due))+'<br>':''}Question 1: ${info.total} marks</div></div>${pg.map(i=>aHTML(set[i],i)).join('')}${foot(info,pi+1,ap.length,'Answers')}</div></div>`).join('')}</div>`;
+  $('ans').innerHTML=`<div class="pages">${ap.map((pg,pi)=>`<div class="pagebox"><div class="page apage akey${info.long?' long':''}"><div class="phead"><div><h2>${esc(fullTitle(info))}: sample answers</h2><div class="sub">${esc(info.topics)}</div></div><div class="right">${info.cls?esc(info.cls)+'<br>':''}${info.due?'Due: '+esc(fmtDate(info.due))+'<br>':''}${info.long?'Total':'Question 1'}: ${info.total} marks</div></div>${pg.map(i=>aHTML(set[i],i)).join('')}${foot(info,pi+1,ap.length,'Answers')}</div></div>`).join('')}</div>`;
   render($('out'));render($('ans'));
   const nh=set.filter(Q=>Q.hsc).length;
   const short=info.total<target?(info.long?` (${target} asked: the closest fit)`:` (${target} asked: the closest fit on two sides)`):'';
