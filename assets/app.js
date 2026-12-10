@@ -337,7 +337,7 @@ function fillDash(D){
   if (D.reminders) rowsA.push(`<div class="dalert"><span>Reminders waiting</span>${pill(D.reminders,'amb')}</div>`);
   const noLesson = D.periods.filter(p => p.course && !p.skip && p.course !== 'Extra' && !p.lessons.length).length;
   if (D.school && noLesson) rowsA.push(`<a class="dalert" href="classroom/daybook.html"><span>${noLesson === 1 ? 'A class has' : noLesson + ' classes have'} no lesson chosen ${D.isToday ? 'today' : 'that day'}</span>${pill(noLesson,'amb')}</a>`);
-  (D.events || []).filter(e => e.date <= isoOf(new Date(Date.now() + 7*864e5))).slice(0,4).forEach(e => rowsA.push(`<div class="dalert"><span>${esc(e.title)}</span><span class="dpill amb">${e.date === D.today ? 'Today' : esc(new Date(e.date + 'T00:00:00').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'}))}</span></div>`));
+  (D.events || []).filter(e => e.date <= isoOf(new Date(Date.now() + 7*864e5))).slice(0,4).forEach(e => rowsA.push(`<div class="dalert"><span>${e.cat ? `<i class="dcat" style="background:${esc(courseColour(e.cat))}">${esc(e.cat)}</i> ` : ''}${esc(e.title)}</span><span class="dpill amb">${e.date === D.today ? 'Today' : esc(new Date(e.date + 'T00:00:00').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'}))}</span></div>`));
   at.hidden = false; at.innerHTML = `<span class="dk">Needs attention</span>` + (rowsA.length ? rowsA.join('') : '<span class="ds">Nothing needs attention.</span>');
   // This week
   const wk = $('dWeek');

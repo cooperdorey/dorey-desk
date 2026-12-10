@@ -475,3 +475,5 @@ html[data-site]::before{content:"";position:fixed;top:0;left:0;right:0;height:6p
 /* the card a search result opened */
 @keyframes hitFlash{0%,60%{box-shadow:0 0 0 4px var(--brand,#0F766E)}100%{box-shadow:0 0 0 0 transparent}}
 .c.hit{animation:hitFlash 2.2s ease-out}
+
+.dcat{display:inline-block;font-style:normal;font-size:.78em;font-weight:700;color:#fff;padding:1px 8px;border-radius:999px;margin-right:4px;vertical-align:1px}

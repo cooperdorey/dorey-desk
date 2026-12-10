@@ -272,12 +272,18 @@ function loadEvents(text){events=parseCSV(text).rows.filter(r=>isDate(r.date)&&r
 const TPC=['name','title','before','days','effort','priority'];
 function loadTpls(text){const r=parseCSV(text);tpls=[];r.rows.filter(x=>x.name&&x.title).forEach(x=>{let t=tpls.find(k=>k.name===x.name);if(!t)tpls.push(t={name:x.name,lines:[]});t.lines.push({title:x.title,before:+x.before||0,days:Math.max(1,+x.days||1),effort:Math.max(0,+x.effort||0),priority:PRI.includes(x.priority)?x.priority:'normal'})});tplInit=!!r.head.length}
 const tplRows=()=>tpls.flatMap(t=>t.lines.map(l=>({name:t.name,title:l.title,before:l.before,days:l.days,effort:l.effort||'',priority:l.priority==='normal'?'':l.priority})));
-function seedTpls(){if(tplInit)return;tplInit=true;dirtyTpls=true;
+// starter sets; seedTpls adds them to a new folder, and the Templates sheet's 'Add starter templates' restores any that are missing
+function starterTpls(){
   const L=(title,before,days,effort,priority)=>({title,before,days,effort,priority:priority||'normal'});
-  tpls=[{name:'Reports',lines:[L('Draft report comments',14,5,180),L('Proofread comments',7,3,120),L('Submit reports',0,1,30,'high')]},
-    {name:'Assessment task',lines:[L('Write the task',28,10,240),L('Moderate with the team',21,3,60),L('Print and prepare',7,1,45),L('Mark papers',-7,5,240,'high'),L('Return with feedback',-10,1,60)]},
+  return [{name:'Assessment task',lines:[L('Write the task and marking guidelines',28,8,240),L('Moderate with the team',21,2,60),L('Issue the assessment notification',14,1,20,'high'),L('Proofread and finalise',7,2,60),L('Print and prepare',3,1,45),L('Mark papers',-1,6,240,'high'),L('Enter marks',-8,1,30),L('Return with feedback',-10,1,60)]},
+    {name:'Reports',lines:[L('Collect and check all results',21,2,45),L('Draft report comments',14,5,180),L('Proofread comments',5,3,120),L('Faculty check',2,1,45),L('Submit reports',0,1,30,'high')]},
     {name:'Start of term',lines:[L('Update the program',7,5,120),L('Set up seating plans',3,2,45),L('Photocopy week 1 resources',2,1,60),L('Check class lists',1,1,20)]},
     {name:'End of term',lines:[L('Enter final marks',5,3,90),L('Back up files',1,1,15),L('Tidy the classroom',0,1,45)]}]}
+// the tasks a template makes when its last step is due on (anchor); `label` (a key date's title) is added to each title
+const isTplDay=d=>{const g=parse(d).getDay();return g!==0&&g!==6&&!offInfo(d)};
+function tplMake(t,anchor,cat,label){return t.lines.map(l=>{let due=addDays(anchor,-l.before);const dir=l.before>0?-1:1;for(let i=0;i<14&&(!isTplDay(due));i++)due=addDays(due,dir);return {id:newId('t'),title:l.title+(label?' – '+label:''),effort:l.effort||0,order:null,start:l.days>1?addDays(due,-(l.days-1)):'',due,priority:l.priority,done:false,myday:'',notes:'',repeat:'',remind:'',sub:[],category:cat}})}
+function seedTpls(){if(tplInit)return;tplInit=true;dirtyTpls=true;
+  tpls=starterTpls()}
 const CC=['name','colour'];
 function loadCats(text){const r=parseCSV(text);cats=r.rows.filter(x=>x.name).map(x=>({name:x.name,colour:/^#[0-9a-f]{6}$/i.test(x.colour)?x.colour:'#5E6672'}));catsInit=!!r.head.length}
 const baseCats=()=>{const r=[];(DATA.years||[]).filter(y=>y.name==='Year 11'||y.name==='Year 12').forEach(y=>y.courses.forEach(c=>r.push({name:c.short,colour:c.colour||'#5E6672'})));return r.concat([{name:'Essential',colour:'#D13438'},{name:'Routine',colour:'#F2C230'}])};
@@ -588,7 +594,7 @@ function render(){
   $('title').replaceChildren(document.createTextNode(tw),
     el('small',{},'Week of '+a.getDate()+' '+MON[a.getMonth()]+(a.getMonth()!==b.getMonth()?' to '+b.getDate()+' '+MON[b.getMonth()]:'')+' '+a.getFullYear()+wl+(mon===mondayOf(today)?' · This week':'')));
   const kids=[el('div')];
-  for(let k=0;k<5;k++){const d=addDays(mon,k),o=offInfo(d);kids.push(el('div',{class:'dh'+(d===today?' today':'')},DOW[parse(d).getDay()],el('span',{},String(parse(d).getDate())),o?el('div',{class:'off'},o.label||'No school'):null,...eventsOn(d).slice(0,2).map(e=>el('div',{class:'evtag',title:e.title,style:'color:'+(catColour(e.category)||'#7A1F36')},'⚑ '+e.title))))}
+  for(let k=0;k<5;k++){const d=addDays(mon,k),o=offInfo(d);kids.push(el('div',{class:'dh'+(d===today?' today':'')},DOW[parse(d).getDay()],el('span',{},String(parse(d).getDate())),o?el('div',{class:'off'},o.label||'No school'):null,...eventsOn(d).slice(0,2).map(e=>el('div',{class:'evtag',title:(e.category?e.category+' · ':'')+e.title,style:'color:'+(catColour(e.category)||'#7A1F36')},'⚑ '+e.title))))}
   // breaks: heights are fractions of a period (104px): recess/lunch/roll call half, Monday assembly a quarter
   const brk=(label,h0,monOnly,bk)=>{const h=Math.round(h0*U/104);kids.push(el('div'));
     const bar=(d)=>{if(!bk)return el('div',{class:'brk',style:'height:'+h+'px'},label);
@@ -731,9 +737,9 @@ const eventsOn=d=>events.filter(e=>e.date<=d&&d<=(e.end||e.date));
 function openEvents(){
   sheet((body,close)=>{
     const draw=()=>{
-      const st=draw.st||(draw.st={title:'',date:today,end:'',category:'',mark:false,days:7});
+      seedTpls();const st=draw.st||(draw.st={title:'',date:today,end:'',category:'',tpl:''});const tp=tpls.find(t=>t.name===st.tpl);
       const list=events.slice().sort((a,b)=>a.date<b.date?-1:1);
-      put(body,el('h2',{},'Key dates'),el('div',{class:'sub'},'Assessments, due dates, excursions, report deadlines. They show on the Task timeline, the week and Today.'),
+      put(body,el('h2',{},'Key dates'),el('div',{class:'sub'},'Assessments, report deadlines, excursions. Pick a type and its tasks are added, spaced back (and on) from the date. Key dates show on the Task timeline, the week, Today and the start page.'),
         list.length?el('div',{style:'margin-top:8px'},...list.map(e=>el('div',{style:'display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)'},
           el('span',{style:'width:9px;height:9px;border-radius:50%;flex:none;background:'+(catColour(e.category)||'#7A1F36')}),
           el('div',{style:'flex:1;min-width:0'},el('div',{style:'font-weight:600'},e.title),el('div',{class:'sub'},fmtShort(e.date)+(e.end&&e.end!==e.date?' to '+fmtShort(e.end):'')+(e.category?' · '+e.category:''))),
@@ -744,12 +750,12 @@ function openEvents(){
           el('label',{class:'f'},el('span',{class:'sub'},'Date'),el('input',{type:'date',value:st.date,onchange:ev=>{st.date=ev.target.value}})),
           el('label',{class:'f'},el('span',{class:'sub'},'Last day (optional)'),el('input',{type:'date',value:st.end,onchange:ev=>{st.end=ev.target.value}}))),
         el('label',{class:'f',style:'margin-top:8px'},el('span',{class:'sub'},'Category (class)'),el('select',{onchange:ev=>{st.category=ev.target.value}},el('option',{value:''},'None'),...cats.map(k=>el('option',{value:k.name,selected:st.category===k.name},k.name)))),
-        el('label',{class:'chk'},el('input',{type:'checkbox',checked:st.mark,onchange:ev=>{st.mark=ev.target.checked;draw()}}),'Also add a marking task'),
-        st.mark?el('label',{class:'f',style:'margin-top:6px'},el('span',{class:'sub'},'Marking due this many days after (calendar days)'),el('input',{type:'number',min:1,max:60,value:st.days,onchange:ev=>{st.days=+ev.target.value||7}})):null,
+        el('label',{class:'f',style:'margin-top:8px'},el('span',{class:'sub'},'Type (adds its tasks, spaced from this date)'),el('select',{onchange:ev=>{st.tpl=ev.target.value;draw()}},el('option',{value:''},'Just the date'),...tpls.map(t=>el('option',{value:t.name,selected:st.tpl===t.name},t.name)))),
+        tp&&isDate(st.date)?el('div',{style:'margin-top:8px'},...tplMake(tp,st.date,'','').sort((a,b)=>a.due<b.due?-1:1).map(l=>el('div',{class:'sub'},'• '+fmtShort(l.due)+'  '+l.title+(l.effort?' ('+fmtEff(l.effort)+')':'')))):null,
         el('div',{class:'tools'},
           el('button',{class:'btn solid',type:'button',onclick:()=>{const v=st.title.trim();if(!v||!isDate(st.date))return;
             events.push({id:newId('e'),date:st.date,end:st.end&&st.end>st.date?st.end:'',title:v,category:st.category});dirtyEvents=true;
-            if(st.mark){tasks.push({id:newId('t'),title:'Mark: '+v,effort:240,order:null,start:st.date,due:addDays(st.date,st.days||7),priority:'high',done:false,myday:'',notes:'',repeat:'',remind:'',sub:[],category:st.category});dirtyTasks=true}
+            if(tp){tasks.push(...tplMake(tp,st.date,st.category,v));taskChange()}
             draw.st=null;persist();draw();sideRefresh()}},'Add'),
           el('button',{class:'btn',type:'button',onclick:close},'Done')));
     };
@@ -802,7 +808,7 @@ function renderToday(){
   const free=Math.round(freeMinutes(d)/6)/10;
   const left=[];
   if(off)left.push(el('div',{class:'banner',style:'margin:0 0 10px'},off.label||'No school'));
-  eventsOn(d).forEach(e=>left.push(el('div',{class:'banner',style:'margin:0 0 10px;border-left:5px solid '+(catColour(e.category)||'#7A1F36')},'⚑ '+e.title)));
+  eventsOn(d).forEach(e=>left.push(el('div',{class:'banner',style:'margin:0 0 10px;border-left:5px solid '+(catColour(e.category)||'#7A1F36')},'⚑ '+(e.category?e.category+' · ':'')+e.title)));
   left.push(el('div',{class:'card',style:'padding:6px 14px 10px;border-radius:18px;background:var(--sheet);border:1px solid var(--line)'},
     el('div',{style:'display:flex;justify-content:space-between;align-items:baseline;padding:8px 0'},el('h3',{},'Schedule'),el('span',{class:'sub'},free?free+' h free':'')),...sched));
   // tasks
@@ -1202,15 +1208,17 @@ function openTemplates(after){
         el('div',{style:'margin-top:10px'},...t.lines.map(l=>el('div',{class:'sub'},'• '+l.title+' ('+(l.before>0?l.before+' days before':l.before<0?-l.before+' days after':'on the day')+(l.effort?', '+fmtEff(l.effort):'')+')'))),
         el('div',{class:'tools'},
           el('button',{class:'btn solid',type:'button',onclick:()=>{if(!isDate(st.anchor))return;
-            t.lines.forEach(l=>{const due=addDays(st.anchor,-l.before);tasks.push({id:newId('t'),title:l.title,effort:l.effort||0,order:null,start:l.days>1?addDays(due,-(l.days-1)):'',due,priority:l.priority,done:false,myday:'',notes:'',repeat:'',remind:'',sub:[],category:st.cat})});
+            tasks.push(...tplMake(t,st.anchor,st.cat,''));
             taskChange();close();after&&after()}},'Add '+t.lines.length+' tasks'),
           el('button',{class:'btn',type:'button',onclick:()=>{st.use=null;draw()}},'Back')));return}
     put(card,el('h2',{},'Templates'),el('div',{class:'sub'},'A set of tasks added in one go, dated back from a due date.'),
       tpls.length?el('div',{style:'margin-top:8px'},...tpls.map(t=>el('div',{style:'display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)'},
         el('div',{style:'flex:1;min-width:0'},el('div',{style:'font-weight:600'},t.name),el('div',{class:'sub'},t.lines.map(l=>l.title).join(' · '))),
         el('button',{type:'button',class:'btn solid',onclick:()=>{st.use=t;draw()}},'Use'),
+        el('button',{type:'button',class:'btn',onclick:()=>{st.name=t.name;st.text=t.lines.map(l=>[l.title,l.before,l.days,l.effort?l.effort+'m':''].join(' ; ').replace(/ ; $/,'')).join('\n');draw()}},'Edit'),
         el('button',{type:'button',class:'btn',onclick:()=>{if(confirm('Delete the template "'+t.name+'"?')){tpls.splice(tpls.indexOf(t),1);dirtyTpls=true;persist();draw()}}},'Delete')))):el('div',{class:'note'},'No templates yet.'),
-      el('h3',{},'New template'),
+      starterTpls().some(x=>!tpls.some(t=>t.name===x.name))?el('div',{style:'margin-top:8px'},el('button',{type:'button',class:'btn',onclick:()=>{starterTpls().forEach(x=>{if(!tpls.some(t=>t.name===x.name))tpls.push(x)});dirtyTpls=true;persist();draw()}},'Add starter templates')):null,
+      el('h3',{},st.name&&tpls.some(t=>t.name===st.name.trim())?'Edit template (Save replaces it)':'New template'),
       el('input',{type:'text',placeholder:'Template name',value:st.name,oninput:ev=>{st.name=ev.target.value}}),
       el('textarea',{style:'margin-top:8px',placeholder:'One task per line:\nTitle ; days before the due date ; days it runs ; time needed\ne.g. Draft comments ; 14 ; 5 ; 3h\nUse a negative number for after the date.',oninput:ev=>{st.text=ev.target.value}},st.text),
       el('div',{class:'tools'},
