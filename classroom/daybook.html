@@ -1164,7 +1164,7 @@ function notePopup(title,lines,buttons){
 }
 
 /* ---------- tasks side bar (wide screens) ---------- */
-const sideWide=()=>window.matchMedia('(min-width:1100px)').matches;
+const sideWide=()=>window.matchMedia('(min-width:1300px)').matches;
 let sideOn=sideWide();
 function sideRefresh(){if(sideOn&&sideWide())mountTasks($('side'),null,true)}
 function layoutSide(){const on=sideOn&&sideWide();$('side').hidden=!on;$('wrap').classList.toggle('withside',on);if(on)sideRefresh()}
