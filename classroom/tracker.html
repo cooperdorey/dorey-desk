@@ -284,6 +284,12 @@ dialog .row{margin-top:12px}
       <button class="solid" id="dPrint">Print book work (4+ missed)</button><span id="dMsg" class="note" style="margin:0"></span>
     </div>
     <div class="tiles" id="dTiles"></div>
+    <h2 style="margin:0 0 8px">Students of concern</h2>
+    <div class="row" style="margin-bottom:8px">
+      <label class="f">Lessons missing, at least<input type="number" id="dcMiss" min="1" value="8" style="width:72px"></label>
+      <label class="f">or attendance below (%)<input type="number" id="dcAtt" min="1" max="100" value="80" style="width:72px"></label>
+    </div>
+    <div class="card fr" style="padding:0"><div id="dConcern"></div></div>
     <h2 style="margin:0 0 8px">Fortnight attendance</h2>
     <div class="card fr" style="padding:0"><div id="dFort"></div></div>
     <div class="card fr" style="padding:0"><div id="dList"></div></div>
@@ -1865,13 +1871,30 @@ function dashBook(cls,students){
   return {lessons,strip};
 }
 const unPill=un=>un?'<span style="display:inline-block;min-width:34px;padding:2px 12px;border-radius:999px;background:#C0392B;color:#fff;font-weight:700;font-size:16px">'+un+'</span>':'';
+/* Students of concern: this many lessons of book work missing (the Total missed count) or the fortnight attendance below a threshold */
+function drawConcern(cls,students,lessons){
+  const minMiss=Math.max(1,+$('dcMiss').value||8),minAtt=Math.max(1,Math.min(100,+$('dcAtt').value||80));
+  const to=$('dEnd').value||todayISO(),from=addDays(to,-13),n=Math.max(1,+$('dN').value||8);
+  const rows=students.map(s=>{
+    const owed=lessons.filter(l=>!S.book.has(bKey(s.id,l))).length;
+    const away=new Set(S.abs.filter(r=>r.id===s.id&&r.class===cls&&r.date>=from&&r.date<=to).map(r=>r.date+'|'+r.period)).size;
+    const pct=Math.max(0,Math.round((1-away/n)*100)),why=[];
+    if(owed>=minMiss)why.push(owed+' lessons missing');
+    if(pct<minAtt)why.push('Attendance '+pct+'%');
+    return {s,owed,pct,why};
+  }).filter(r=>r.why.length).sort((a,b)=>b.why.length-a.why.length||b.owed-a.owed||a.pct-b.pct);
+  $('dConcern').innerHTML=rows.length?'<table><thead><tr><th>Student</th><th class="n">Lessons missing</th><th class="n">Attendance</th><th>Why</th></tr></thead><tbody>'+
+    rows.map(r=>'<tr><td>'+esc(r.s.last)+', '+esc(r.s.first)+'</td><td style="text-align:center">'+missPill(r.owed)+'</td><td style="text-align:center"><span style="display:inline-block;min-width:44px;padding:1px 10px;border-radius:999px;color:#fff;font-weight:600;background:'+attColour(r.pct)+'">'+r.pct+'%</span></td><td>'+r.why.map(w=>'<span class="tag">'+esc(w)+'</span>').join('')+'</td></tr>').join('')+'</tbody></table>'
+    :'<p class="empty" style="margin:14px">No students of concern in this class.</p>';
+}
 function drawDash(){
   const box=$('dList');
-  if(!S.loaded){$('dTiles').innerHTML='';$('dFort').innerHTML='';box.innerHTML='<p class="empty">Open your folder or files first.</p>';return}
+  if(!S.loaded){$('dTiles').innerHTML='';$('dFort').innerHTML='';$('dConcern').innerHTML='';box.innerHTML='<p class="empty">Open your folder or files first.</p>';return}
   const cls=$('dClass').value,students=studentsIn(cls);
-  if(!students.length){$('dTiles').innerHTML='';$('dFort').innerHTML='';box.innerHTML='<p class="empty">No students in this class.</p>';return}
+  if(!students.length){$('dTiles').innerHTML='';$('dFort').innerHTML='';$('dConcern').innerHTML='';box.innerHTML='<p class="empty">No students in this class.</p>';return}
   drawDashTiles(cls,students);drawFortnight(cls,students);
   const {lessons,strip}=dashBook(cls,students);
+  drawConcern(cls,students,lessons);
   box.innerHTML='<table><thead><tr><th>Student</th><th>N-awards unresolved</th><th>Total missed</th><th>Book work</th></tr></thead><tbody>'+
     students.map(s=>({s,un:nawFor(s.id).filter(r=>r.status!=='resolved').length,owed:lessons.filter(l=>!S.book.has(bKey(s.id,l)))}))
       .sort((a,b)=>b.un-a.un||b.owed.length-a.owed.length).map(({s,un,owed})=>{
@@ -1893,7 +1916,7 @@ $('dPrint').onclick=()=>{
   window.addEventListener('afterprint',()=>pg.remove(),{once:true});
   window.print();
 };
-$('dClass').onchange=drawDash;$('dEnd').oninput=drawDash;$('dN').oninput=drawDash;
+$('dClass').onchange=drawDash;$('dEnd').oninput=drawDash;$('dN').oninput=drawDash;$('dcMiss').oninput=drawDash;$('dcAtt').oninput=drawDash;
 
 /* ---------- one class for every tab (each tab can still override) ---------- */
 const CLS_SELECTS=['eClass','cClass','sClass','bClass','pClass','lClass','mClass','rClass','qqClass','kkClass','nClass','dClass','kClass'];

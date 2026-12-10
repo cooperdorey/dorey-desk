@@ -100,11 +100,6 @@ a.dprow:hover{background:var(--course-tint)}
 .dgo.q:hover{background:var(--tint);filter:none}
 .dprow.now{background:var(--tint);margin:0 -14px;padding-left:14px;padding-right:14px;border-radius:12px;border-top-color:transparent}
 .dtm{margin-left:auto;font-size:12.5px;color:var(--muted)}
-.dcheck{list-style:none;padding:0;margin:10px 0 0}.dcheck li{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
-.dcheck li .dgo{margin:0 0 0 auto}.dcheck li.done span{color:var(--muted);text-decoration:line-through}
-.dbox{width:20px;height:20px;border:1.5px solid var(--muted);border-radius:6px;background:transparent;color:var(--brand-ink);font-size:13px;line-height:1;padding:0;cursor:pointer;flex:none;display:grid;place-items:center}
-.dcheck li.done .dbox{background:var(--brand);border-color:var(--brand)}
-.dbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:12px}.dbar i{display:block;height:100%;background:var(--brand);transition:width .25s}
 .dalert{display:flex;gap:12px;align-items:center;border-top:1px solid var(--line);padding:10px 0;font-size:15px;color:var(--ink);text-decoration:none}
 .dk+.dalert{margin-top:8px}a.dalert:hover{color:var(--brand)}
 .dpill{margin-left:auto;font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;white-space:nowrap}
@@ -116,3 +111,6 @@ a.dprow:hover{background:var(--course-tint)}
 .dday:hover{border-color:var(--brand)}.dday.t{border-color:var(--brand);background:var(--tint)}
 .dday b{display:block;white-space:nowrap;color:var(--ink);font-size:12.5px;margin-bottom:6px;font-weight:600}.dday i{display:block;height:6px;border-radius:3px;margin:3px 0}.dday em{font-style:normal}
 @media (max-width:1000px){.dcols{grid-template-columns:1fr}}
+.dsm{color:var(--muted);font-size:12px;margin-left:6px}
+.dwhy{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.dwhy i{font-style:normal;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:color-mix(in srgb,#B42318 14%,var(--sheet));color:#B42318;white-space:nowrap}
+:root[data-theme="dark"] .dwhy i{color:#F4A39B}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dwhy i{color:#F4A39B}}
