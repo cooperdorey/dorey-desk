@@ -777,6 +777,35 @@ $('sideToggle').addEventListener('click',e=>{
 $('shotClose').addEventListener('click',()=>$('shot').hidden=true);
 window.addEventListener('hashchange',route);
 
+// ---------- site nav: the start page's side bar on every other page; a slim icon rail in a lesson (its side panel lists the topic) ----------
+const GNAV = [
+  ['Home','',    '<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>'],
+  ['Lessons','#lessons','<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 19a2 2 0 012-2h13"/>'],
+  ['Day book','classroom/daybook.html','<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'],
+  ['Class Tracker','classroom/tracker.html','<path d="M5 20V10M12 20V4M19 20v-7"/>'],
+  ['Classroom','#classroom','<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>'],
+  ['Generators','#generators','<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="12" cy="12" r="1"/>'],
+  ['Admin','#admin','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>']
+];
+function gnavSync(){
+  let n = $('gnav');
+  const vis = id => $(id) && !$(id).hidden;
+  const mode = !M || M.site || vis('pres') ? '' : vis('lesson') ? 'rail' : (vis('home') && !$('home').classList.contains('dashmode')) || vis('drb') || vis('tools') ? 'full' : '';
+  if (!mode){ if (n) n.hidden = true; document.body.classList.remove('gn-full','gn-rail'); return }
+  if (!n){
+    n = document.createElement('aside'); n.id = 'gnav'; n.setAttribute('aria-label','Site');
+    n.innerHTML = `<a class="gn-logo" href="#" title="Dorey Desk"><img src="assets/icons/icon.svg" alt="" width="28" height="28"><span>Dorey Desk</span></a><nav>` +
+      GNAV.map(([t,h,ic]) => `<a href="${h||'#'}" data-h="${h}" title="${t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><span>${t}</span></a>`).join('') + `</nav>`;
+    document.body.prepend(n);
+  }
+  n.hidden = false; n.className = 'gn-' + mode;
+  document.body.classList.toggle('gn-full', mode === 'full'); document.body.classList.toggle('gn-rail', mode === 'rail');
+  const h = location.hash, cur = /^#(generators|classroom|admin)/.test(h) ? h.match(/^#(\w+)/)[0] : '#lessons';
+  n.querySelectorAll('nav a').forEach(a => { const on = a.dataset.h === cur; if (on) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current') });
+}
+['home','drb','tools','lesson','pres'].forEach(id => { const e = $(id); if (e) new MutationObserver(gnavSync).observe(e,{attributes:true,attributeFilter:['hidden','class']}) });
+window.addEventListener('hashchange',gnavSync);
+
 (async()=>{
   try { await loadManifest() }
   catch(e){
@@ -787,7 +816,7 @@ window.addEventListener('hashchange',route);
   }
   // keep the button label right for wide screens
   if (!matchMedia('(max-width:900px)').matches){ $('sideToggle').textContent='Hide lessons'; $('sideToggle').setAttribute('aria-expanded','true') }
-  route();
+  route(); gnavSync();
 })();
 
 
