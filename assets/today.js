@@ -38,7 +38,7 @@
     return s;
   }
   async function load(dir,forDate){
-    const [dayT,setT,taskT,planT,evT,clsT,absT,bwT]=await Promise.all([read(dir,'daybook.csv'),read(dir,'daybook-settings.csv'),read(dir,'daybook-tasks.csv'),read(dir,'daybook-plan.csv'),read(dir,'daybook-events.csv'),read(dir,'classes.csv'),read(dir,'absences.csv'),read(dir,'bookwork.csv')]);
+    const [dayT,setT,taskT,planT,evT]=await Promise.all([read(dir,'daybook.csv'),read(dir,'daybook-settings.csv'),read(dir,'daybook-tasks.csv'),read(dir,'daybook-plan.csv'),read(dir,'daybook-events.csv')]);
     const S=settingsOf(parseCSV(setT));
     if(!S.terms.some(t=>t.start&&t.end)){ // same fallback as the Day book: the official NSW dates
       try{const N=await (await fetch('classroom/nsw-terms.json')).json(),now=ymd(new Date()),ys=Object.keys(N.years).sort(),y=ys.find(k=>N.years[k].terms[3][1]>=now)||ys[ys.length-1];
@@ -80,28 +80,7 @@
     const nowT=new Date(),nowS=ymd(nowT)+'T'+pad(nowT.getHours())+':'+pad(nowT.getMinutes());
     const reminders=open.filter(t=>t.remind&&t.remind<=nowS).length;
     const dueTomorrow=open.filter(t=>t.due===addDays(today,1)).length,overdue=open.filter(t=>t.due&&t.due<today).length,dueToday=open.filter(t=>t.due===today).length;
-    // students of concern, read from the Class Tracker's files (in memory only): 8+ lessons of book work missing, or the fortnight's attendance under 80%
-    let concern=null;
-    if(clsT){
-      const MISS=8,ATT=80,N=8,from=addDays(today,-13);
-      const cl=parseCSV(clsT).filter(r=>r.id&&r.class&&!(r.left||'').trim()),bw=parseCSV(bwT),ab=parseCSV(absT);
-      const ticked=new Set(bw.filter(r=>r.id&&r.lesson&&(r.done||'').trim()).map(r=>r.id+'|'+r.lesson));
-      concern=[];
-      [...new Set(cl.map(r=>r.class))].forEach(c=>{
-        const sts=cl.filter(r=>r.class===c),ids=new Set(sts.map(r=>r.id)),active=new Set();
-        ticked.forEach(k=>{const i=k.indexOf('|');if(ids.has(k.slice(0,i)))active.add(k.slice(i+1))});
-        sts.forEach(st=>{
-          const owed=[...active].filter(l=>!ticked.has(st.id+'|'+l)).length;
-          const away=new Set(ab.filter(r=>r.id===st.id&&r.class===c&&r.date>=from&&r.date<=today).map(r=>r.date+'|'+r.period)).size;
-          const pct=Math.max(0,Math.round((1-away/N)*100)),why=[];
-          if(owed>=MISS)why.push(owed+' lessons missing');
-          if(pct<ATT)why.push('Attendance '+pct+'%');
-          if(why.length)concern.push({name:(st.last&&st.first)?st.last+', '+st.first:(st.name||st.id),cls:c,why,n:why.length,owed,pct});
-        });
-      });
-      concern.sort((a,b)=>b.n-a.n||b.owed-a.owed||a.pct-b.pct);
-    }
-    return {date,today,isToday:date===today,school:inTerm(date)&&!off(date),periods,tasks,planned,openCount:open.length,week,events,reminders,dueTomorrow,overdue,dueToday,concern};
+    return {date,today,isToday:date===today,school:inTerm(date)&&!off(date),periods,tasks,planned,openCount:open.length,week,events,reminders,dueTomorrow,overdue,dueToday};
   }
   window.DDToday={getH,setH,clearH,perm,load,
     async connect(force){return F.pick({force})},
