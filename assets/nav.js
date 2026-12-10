@@ -14,9 +14,8 @@
     ['Class Tracker','tracker','<path d="M5 20V10M12 20V4M19 20v-7"/>'],
     ['Classroom','classroom','<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>'],
     ['Generators','generators','<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="12" cy="12" r="1"/>'],
-    ['Shortcuts','keys','<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>'],
     ['Admin','admin','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>']];
-  const HREF={keys:'#',search:'#',sheets:'classroom/sheets.html',home:'#',lessons:'#lessons',daybook:'classroom/daybook.html',tracker:'classroom/tracker.html',classroom:'#classroom',generators:'#generators',admin:'#admin'};
+  const HREF={search:'#',sheets:'classroom/sheets.html',home:'#',lessons:'#lessons',daybook:'classroom/daybook.html',tracker:'classroom/tracker.html',classroom:'#classroom',generators:'#generators',admin:'#admin'};
   const here=()=>{const p=location.pathname,h=location.hash;
     if(/\/classroom\/sheets/.test(p))return'sheets';if(/\/classroom\/daybook/.test(p))return'daybook';if(/\/classroom\/tracker/.test(p))return'tracker';
     if(/\/classroom\//.test(p))return'classroom';if(/\/generators\//.test(p))return'generators';if(/\/admin\//.test(p))return'admin';
@@ -92,59 +91,18 @@
     }
     box.hidden=false;inp.value='';run();inp.focus();sxLoad().then(()=>{if(!box.hidden)run()})};
   window.DDSearch={open,close};
-  let keysOn=false;
-  let gOn=false;const gkeys2=()=>{if(gOn)return;gOn=true;gkeys()};
-  const keys=()=>{if(keysOn)return;keysOn=true;document.addEventListener('keydown',e=>{
-    const t=e.target,typing=t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
-    if((e.key==='k'||e.key==='K')&&(e.ctrlKey||e.metaKey)){e.preventDefault();open()}
-    else if(e.key==='/'&&!e.shiftKey&&!typing&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();open()}
-    else if(e.key==='Escape'&&box&&!box.hidden)close()})};
-
-  /* Keyboard shortcuts: ? shows the list; g then a letter goes to a page (capture phase, so a page's own keys never see the chord) */
-  const GO={h:['home','Home'],l:['lessons','Lessons'],s:['sheets','Sheets'],d:['daybook','Day book'],t:['tracker','Class Tracker'],c:['classroom','Classroom'],g:['generators','Generators'],a:['admin','Admin']};
-  const KEYS=[['Everywhere',[[['Ctrl / Cmd + K','/'],'or','Search lessons and cards'],[['?'],'','Show this list'],[['g','h l s d t c g a'],'then','Go to Home, Lessons, Sheets, Day book, Class Tracker, Classroom, Generators, Admin'],[['Esc'],'','Close a window']]],
-    ['In a lesson',[[['p'],'','Present'],[['a'],'','Show or hide answers'],[['s'],'','Practice sheet'],[['r'],'','Re-teach cards'],[['['],'','Previous lesson in the topic'],[[']'],'','Next lesson in the topic']]],
-    ['In Present',[[['\u2192','\u2193','Space'],'or','Next'],[['\u2190','\u2191','Backspace'],'or','Back'],[['a'],'','Show or hide answers'],[['r'],'','Re-teach cards'],[['q'],'','Questions'],[['Esc'],'','Exit']]],
-    ['In the Day book',[[['t'],'','Add a task']]]];
-  let kbox=null;
-  const kclose=()=>{if(kbox)kbox.hidden=true};
-  const kopen=()=>{
-    if(!kbox){const st=document.createElement('style');
-      st.textContent='#ddk{position:fixed;inset:0;z-index:90;background:rgba(15,20,25,.45);display:flex;justify-content:center;align-items:flex-start;padding:8vh 16px 0;font-family:var(--ui,system-ui,sans-serif)}#ddk[hidden]{display:none}'
-      +'#ddk .k-b{width:min(640px,100%);max-height:80vh;overflow-y:auto;background:var(--sheet,var(--panel,#fff));color:var(--ink,#1D232B);border:1px solid var(--line,#D9DDE3);border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.35);padding:20px 24px 16px}'
-      +'#ddk h2{margin:0 0 4px;font:600 22px var(--display,var(--card,Georgia,serif))}#ddk h3{margin:18px 0 6px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted,#5E6672)}'
-      +'#ddk .k-r{display:flex;gap:16px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line,#D9DDE3);font-size:14px}#ddk .k-r span{color:var(--muted,#5E6672);flex:1}'
-      +'#ddk kbd{font:600 12px ui-monospace,Menlo,Consolas,monospace;padding:2px 7px;border-radius:6px;border:1px solid var(--line,#D9DDE3);border-bottom-width:2px;background:var(--paper,#F2F3F5);white-space:nowrap}#ddk .k-k{min-width:190px;display:flex;gap:4px;flex-wrap:wrap}#ddk .k-x{font-size:12px;color:var(--muted,#5E6672);margin:14px 0 0}';
-      document.head.append(st);
-      kbox=document.createElement('div');kbox.id='ddk';kbox.hidden=true;
-      kbox.innerHTML='<div class="k-b" role="dialog" aria-label="Keyboard shortcuts"><h2>Keyboard shortcuts</h2>'+KEYS.map(([g,rows])=>'<h3>'+g+'</h3>'+rows.map(([ks,sep,d])=>'<div class="k-r"><div class="k-k">'+ks.map((x,i)=>(i?'<em style="font-style:normal;color:var(--muted,#5E6672);align-self:center">'+sep+'</em>':'')+'<kbd>'+esc(x)+'</kbd>').join('')+'</div><span>'+esc(d)+'</span></div>').join('')).join('')+'<p class="k-x">Shortcuts are off while you are typing in a box.</p></div>';
-      document.body.append(kbox);kbox.addEventListener('mousedown',e=>{if(e.target===kbox)kclose()})}
-    kbox.hidden=false};
-  window.DDKeys={open:kopen,close:kclose};
-  let chord=0;
-  const gkeys=()=>{window.addEventListener('keydown',e=>{
-    const t=e.target,typing=t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
-    if(e.key==='Escape'&&kbox&&!kbox.hidden){kclose();return}
-    if(typing||e.ctrlKey||e.metaKey||e.altKey)return;
-    const pres=document.getElementById('pres');if(pres&&!pres.hidden)return;
-    if(chord&&Date.now()-chord<1500){chord=0;const g=GO[e.key.toLowerCase()];if(g){e.preventDefault();e.stopPropagation();location.href=base+(HREF[g[0]]||'#');return}}
-    chord=0;
-    if(e.key==='?'||(e.key==='/'&&e.shiftKey)){e.preventDefault();kbox&&!kbox.hidden?kclose():kopen()}
-    else if(e.key==='g'&&!e.repeat){chord=Date.now();e.stopPropagation()}
-  },true)};
   window.DDNav={set(mode){
     const b=document.body;
     if(!mode){if(nav)nav.hidden=true;b.classList.remove('dd-full','dd-rail');return}
-    css();keys();gkeys2();
+    css();
     if(!nav){nav=document.createElement('aside');nav.id='ddnav';nav.setAttribute('aria-label','Site');
       nav.innerHTML='<a class="dd-logo" href="'+base+'#" title="Dorey Desk"><img src="'+base+'assets/icons/icon.svg" alt="" width="28" height="28"><span>Dorey Desk</span></a><nav>'
-        +ICONS.map(([t,k,ic])=>'<a href="'+(k==='search'||k==='keys'?'#':base+HREF[k])+'" data-k="'+k+'" title="'+t+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ic+'</svg><span>'+t+'</span></a>').join('')
+        +ICONS.map(([t,k,ic])=>'<a href="'+(k==='search'?'#':base+HREF[k])+'" data-k="'+k+'" title="'+t+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ic+'</svg><span>'+t+'</span></a>').join('')
         +'</nav><div class="dfolder" id="dFolder"></div>';
       b.prepend(nav)}
     nav.hidden=false;nav.className=mode;b.classList.toggle('dd-full',mode==='full');b.classList.toggle('dd-rail',mode==='rail');
     nav.querySelector('[data-k=search]').onclick=e=>{e.preventDefault();window.DDSearch.open()};
-    nav.querySelector('[data-k=keys]').onclick=e=>{e.preventDefault();window.DDKeys.open()};
-    const k=here();nav.querySelectorAll('nav a').forEach(a=>a.dataset.k===k&&k!=='search'&&k!=='keys'?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}};
+    const k=here();nav.querySelectorAll('nav a').forEach(a=>a.dataset.k===k&&k!=='search'?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}};
   /* theme: follows the system; the button overrides it. Saved only where no student data is held (Class Tracker and Day book just read it) */
   (function(){
     const keep=!/\/classroom\/(tracker|daybook)/.test(location.pathname),root=document.documentElement;

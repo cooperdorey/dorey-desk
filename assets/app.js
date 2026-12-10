@@ -966,6 +966,7 @@ function presQList(){
   return m ? P.qs.filter(c=>(c.dataset.forwd||'').split(',').includes(m[1])) : [];
 }
 function presQs(){
+  if (P && P.sub && P.subName === 'Questions'){ P.sub = null; return presDraw(); }   // pressed again: back to the lesson
   const list = presQList(); if (!list.length) return;
   P.reList = list; P.subName = 'Questions'; P.si = 0; P.sub = [list[0]]; presDraw();
 }
@@ -999,23 +1000,8 @@ window.addEventListener('keydown', e=>{
   else if (e.key==='Escape') presExit();
   else if ((e.key==='a' || e.key==='A') && !$('pAns').hidden) $('pAns').click();
   else if ((e.key==='r' || e.key==='R') && !$('pRe').hidden) presRe();
-  else if ((e.key==='q' || e.key==='Q') && !$('pQs').hidden) presQs();
+  else if ((e.key==='q' || e.key==='Q') && (!$('pQs').hidden || (P && P.sub && P.subName === 'Questions'))) presQs();
 });
 window.addEventListener('resize', ()=>{ if (P && !$('pres').hidden) presDraw(); });
-// lesson shortcuts (the list is in assets/nav.js, "?"): p Present, a answers, s sheet, r re-teach, [ and ] previous / next lesson
-window.addEventListener('keydown', e=>{
-  if (e.ctrlKey || e.metaKey || e.altKey || $('lesson').hidden || !$('pres').hidden || !current) return;
-  const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
-  if (document.querySelector('#dds:not([hidden]), #ddk:not([hidden]), #shot:not([hidden])')) return;
-  const click = id => { const b = $(id); if (b && !b.hidden){ e.preventDefault(); b.click() } };
-  if (e.key === 'p') click('presBtn');
-  else if (e.key === 'a') click('ansBtn');
-  else if (e.key === 's') click('sheetBtn');
-  else if (e.key === 'r') click('reBtn');
-  else if (e.key === '[' || e.key === ']'){
-    const ls = current.t.lessons, i = ls.findIndex(l => l.id === (current.baseId || current.id)), n = ls[i + (e.key === ']' ? 1 : -1)];
-    if (n){ e.preventDefault(); location.hash = '#' + (n.versions ? pickVersion(n, current.c).id : n.id) }
-  }
-});
 
 
