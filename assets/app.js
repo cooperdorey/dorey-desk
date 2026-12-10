@@ -639,6 +639,9 @@ async function openLesson(L){
   if (M.site && M.site.answers===false){ showSol = false; $('ansBtn').hidden = true; $('pAns').hidden = true }
   if (!current || current.id !== L.id) showRe = showSheet = false;
   current = L;
+  let goto = null;   // set by the search box (assets/nav.js): open the lesson on the card that matched
+  try { const g = JSON.parse(sessionStorage.getItem('dd-goto') || 'null'); sessionStorage.removeItem('dd-goto'); if (g && g.id === L.id) goto = g } catch(e){}
+  if (goto){ showSheet = /^questions/i.test(goto.lab); showRe = !showSheet && /^re-teach/i.test(goto.lab); showSol = false }
   $('home').hidden = true; $('drb').hidden = true; $('tools').hidden = true; $('status').hidden = true; $('lesson').hidden = false;
   buildSide(L); remember(L);
   $('lname').textContent = `${L.code} – ${L.title}`; math($('lname'));
@@ -693,6 +696,10 @@ async function openLesson(L){
   });
   math(deck);
   fit();
+  if (goto){
+    const k = list.indexOf(data.cards[goto.i]), el = k >= 0 && deck.querySelectorAll('.c')[k];
+    if (el) setTimeout(() => { el.scrollIntoView({block:'center'}); el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 2200) }, 150);
+  }
 }
 
 function renderSheet(data){

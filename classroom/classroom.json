@@ -13,5 +13,10 @@
   "file": "daybook.html",
   "name": "Day book",
   "desc": "A weekly planner: Monday to Friday, five periods. Pick a class (coloured by course) and a lesson from the site, add notes, and tick Taught. Saves to daybook.csv in the folder you open. Sign off stamps dates and your signature onto your program PDF."
+ },
+ {
+  "file": "sheets.html",
+  "name": "Sheet builder",
+  "desc": "Join the practice sheets of several lessons into one PDF: a whole topic, or the lessons you taught in a week, a term or a date range. Optional cover, contents and worked solutions at the back."
  }
 ]

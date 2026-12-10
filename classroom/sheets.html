@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sheet builder – Dorey Desk</title>
+<link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/icons/icon-32.png" sizes="32x32" type="image/png">
+<meta name="theme-color" content="#0F766E">
+<style>
+:root{--paper:#F2F3F5;--panel:#FFFFFF;--sheet:#FFFFFF;--ink:#1D232B;--muted:#5E6672;--line:#D9DDE3;--brand:#0F766E;--brand-ink:#FFFFFF;--tint:#E3F2F0;--bad:#B42318;--warn:#8A5A00;
+ --ui:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--card:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+@media (prefers-color-scheme:dark){:root{--paper:#16191E;--panel:#20242B;--sheet:#20242B;--ink:#ECEEF1;--muted:#A5ACB7;--line:#343A43;--brand:#5FCFC2;--brand-ink:#062A26;--tint:#1B3A37;--bad:#F4A39B;--warn:#F2CB7A}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.5}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:18px clamp(16px,4vw,48px) 64px}
+.home{font-family:var(--card);font-weight:700;font-size:16px;color:var(--brand);text-decoration:none}
+.crumbs{margin-top:4px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap}
+.crumbs a{color:var(--muted);text-decoration:none}.crumbs a:hover{color:var(--ink);text-decoration:underline}
+.crumbs>*+*::before{content:"›";margin:0 6px;color:var(--line)}
+h1{font-family:var(--card);font-weight:700;font-size:clamp(28px,4.5vw,42px);line-height:1.05;margin:14px 0 4px}
+h2{font-family:var(--card);font-size:19px;margin:0 0 10px}
+.lead{margin:0 0 18px;color:var(--muted)}
+button,select,input{font:inherit;font-size:14px;color:inherit}
+button,.btn{text-decoration:none;padding:8px 14px;border-radius:8px;border:1px solid var(--brand);background:transparent;color:var(--brand);cursor:pointer}
+button:hover:not(:disabled){background:var(--tint)}button:disabled{opacity:.5;cursor:default}
+button.solid{background:var(--brand);color:var(--brand-ink);font-weight:600}
+button.solid:hover:not(:disabled){background:var(--brand);filter:brightness(1.08)}
+button.sm{padding:4px 10px;font-size:13px}
+select,input[type=text],input[type=date]{padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted)}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tabs button{border-color:var(--line);color:var(--ink)}.tabs button[aria-pressed=true]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{border-radius:99px;border-color:var(--line);color:var(--ink);padding:5px 12px;font-size:13px}
+.chips button[aria-pressed=true]{background:var(--tint);border-color:var(--brand);color:var(--ink);font-weight:600}
+.msg{font-size:13px;color:var(--muted);margin:8px 0 0}.msg.bad{color:var(--bad)}
+.ls{margin:10px 0 0;border-top:1px solid var(--line)}
+.li{display:flex;gap:12px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line)}
+.li .c{font-weight:700;color:var(--brand);min-width:46px}.li .d{margin-left:auto;font-size:12.5px;color:var(--muted);text-align:right}
+.li.no{opacity:.55}.li input{width:18px;height:18px}
+.opt{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:flex-end}
+.opt label.c{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink)}
+.out{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+</style>
+<link rel="stylesheet" href="../assets/theme.css?v=dev">
+</head>
+<body>
+<div class="wrap">
+  <a class="home" href="../#">Dorey Desk</a>
+  <nav class="crumbs" aria-label="Where you are"><a href="../#">Home</a><a href="../#classroom">Classroom</a><span>Sheet builder</span></nav>
+  <h1>Sheet builder</h1>
+  <p class="lead">Join the practice sheets of several lessons into one PDF: a whole topic, or the lessons you taught in a week, a term or a date range.</p>
+
+  <section class="card">
+    <h2>1 · Choose lessons</h2>
+    <div class="tabs" role="group" aria-label="How to choose">
+      <button type="button" id="tTopic" aria-pressed="true">By topic</button>
+      <button type="button" id="tDates" aria-pressed="false">By dates taught</button>
+    </div>
+    <div id="pTopic" class="row">
+      <label class="f">Course<select id="course"></select></label>
+      <label class="f">Topic<select id="topic"></select></label>
+    </div>
+    <div id="pDates" hidden>
+      <div class="row">
+        <button type="button" id="open" class="solid">Open folder</button>
+        <label class="f">Course<select id="dcourse"></select></label>
+        <label class="f">Topic<select id="dtopic"></select></label>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <div class="chips" id="range" role="group" aria-label="Date range"></div>
+        <label class="f">From<input type="date" id="from"></label>
+        <label class="f">To<input type="date" id="to"></label>
+      </div>
+    </div>
+    <p class="msg" id="msg"></p>
+    <div class="ls" id="list"></div>
+    <div class="row" style="margin-top:10px"><button type="button" class="sm" id="all">All</button><button type="button" class="sm" id="none">None</button><span class="msg" id="count" style="margin:0"></span></div>
+  </section>
+
+  <section class="card">
+    <h2>2 · Options</h2>
+    <div class="opt">
+      <label class="f" id="verWrap" hidden>Version<select id="ver"></select></label>
+      <label class="f">Worked solutions
+        <select id="sol"><option value="back">At the back (compact)</option><option value="each">After each sheet</option><option value="none">None</option></select></label>
+      <label class="c"><input type="checkbox" id="cover" checked> Cover page and contents</label>
+      <label class="f" style="min-width:260px">Cover title<input type="text" id="title" placeholder="e.g. Differentiation revision"></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>3 · Build</h2>
+    <div class="out"><button type="button" class="solid" id="build" disabled>Build PDF</button><a class="btn" id="dl" hidden>Download</a><a class="btn" id="view" hidden target="_blank" rel="noopener">Open</a></div>
+    <p class="msg" id="bmsg"></p>
+  </section>
+</div>
+<script src="../assets/vendor/pdf-lib.min.js"></script>
+<script src="../assets/folder.js?v=dev"></script>
+<script src="../assets/today.js?v=dev"></script>
+<script>
+const $=id=>document.getElementById(id), esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad=n=>String(n).padStart(2,'0'), ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}, addDays=(s,n)=>{const d=parseD(s);d.setDate(d.getDate()+n);return ymd(d)};
+const mondayOf=s=>{const d=parseD(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)};
+const plainT=t=>String(t||'').replace(/\$/g,'');
+let M=null, COURSES=[], mode='topic', rows=[], picked=new Set(), taught=[], terms=[], haveFolder=false, range='week', lastBlob=null;
+
+function csv(t){t=String(t||'').replace(/^﻿/,'');const out=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===','){row.push(f);f=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);f='';out.push(row);row=[]}else f+=c}
+  if(f!==''||row.length){row.push(f);out.push(row)}
+  const rs=out.filter(r=>r.length>1||(r.length===1&&r[0].trim()!==''));if(!rs.length)return[];
+  const h=rs[0].map(x=>x.trim().toLowerCase());
+  return rs.slice(1).map(r=>{const o={};h.forEach((k,i)=>o[k]=(r[i]==null?'':r[i]).trim());return o});}
+
+// ---------- the site's lessons ----------
+async function init(){
+  try{const r=await fetch('../manifest.json',{cache:'no-store'});if(!r.ok)throw 0;M=await r.json()}
+  catch(e){$('msg').textContent='Could not load the lesson list (manifest.json). Open this page from the Dorey Desk site.';$('msg').className='msg bad';return}
+  M.years.forEach(y=>y.courses.forEach(c=>{
+    const topics=c.topics.filter(t=>t.lessons.length);
+    if(topics.length)COURSES.push({key:y.id+'/'+c.id,y,c,topics,label:c.short||c.name});
+  }));
+  const opt=COURSES.map((c,i)=>`<option value="${i}">${esc(c.label)}</option>`).join('');
+  $('course').innerHTML=opt;$('dcourse').innerHTML=opt;
+  fillTopics('course','topic',false);fillTopics('dcourse','dtopic',true);
+  buildRange();refresh();
+}
+function fillTopics(cs,ts,withAll){
+  const c=COURSES[+$(cs).value];if(!c)return;
+  $(ts).innerHTML=(withAll?'<option value="">All topics</option>':'<option value="">Whole course</option>')+c.topics.map((t,i)=>`<option value="${i+1}">${esc((t.num?t.num+' · ':'')+t.name)}</option>`).join('');
+}
+const verOf=(l,c)=>{ // the version of a lesson to print: the chosen one, else the course's last used, else the first
+  if(!l.versions)return{id:l.id,sheet:l.sheet};
+  const want=$('ver').value;let v=l.versions.find(x=>x.v===want)||l.versions[0];return{id:v.id,sheet:v.sheet,v:v.v}};
+function lessonsOf(c,topicIdx){return c.topics.filter((t,i)=>!topicIdx||i+1===+topicIdx).flatMap(t=>t.lessons.map(l=>({l,t,c})))}
+
+// ---------- by dates taught: daybook.csv (Taught ticks) and taught.csv, read from the folder ----------
+async function readF(dir,name){try{return await (await (await dir.getFileHandle(name)).getFile()).text()}catch(e){return ''}}
+async function loadFolder(hd){
+  const [dayT,tauT,clsT,setT]=await Promise.all([readF(hd,'daybook.csv'),readF(hd,'taught.csv'),readF(hd,'classes.csv'),readF(hd,'daybook-settings.csv')]);
+  const classCourse={};csv(clsT).forEach(r=>{if(r.class&&r.course)classCourse[r.class]=r.course});   // class code -> course key; names are never read
+  taught=[];
+  csv(dayT).forEach(r=>{
+    const yes=/^(y|yes|1|true)/i.test(r.done||'');if(!yes||!r.date)return;
+    if(r.code)taught.push({date:r.date,course:r.course,code:r.code});
+    try{JSON.parse(r.more||'[]').forEach(m=>{if(m.code)taught.push({date:r.date,course:m.course||r.course,code:m.code})})}catch(e){}});
+  csv(tauT).forEach(r=>{if(!r.date||!r.lesson)return;String(r.lesson).split(/[,;]/).forEach(code=>{code=code.trim();if(code)taught.push({date:r.date,course:classCourse[r.class]||'',code})})});
+  terms=[];csv(setT.replace(/^key,value/i,'key,value')).forEach(r=>{let m=/^term-([1-4])-(start|end)$/.exec(r.key||'');if(m){(terms[+m[1]-1]=terms[+m[1]-1]||{})[m[2]]=r.value}});
+  if(!terms.some(t=>t&&t.start&&t.end)){try{const N=await (await fetch('nsw-terms.json')).json(),now=ymd(new Date()),ys=Object.keys(N.years).sort(),y=ys.find(k=>N.years[k].terms[3][1]>=now)||ys[ys.length-1];if(y)terms=N.years[y].terms.map(t=>({start:t[0],end:t[1]}))}catch(e){}}
+  haveFolder=true;buildRange();
+}
+function buildRange(){
+  const today=ymd(new Date()),mon=mondayOf(today);
+  const presets=[['week','This week',mon,addDays(mon,6)],['last','Last week',addDays(mon,-7),addDays(mon,-1)]];
+  [0,1,2,3].forEach(i=>{const t=terms[i];if(t&&t.start&&t.end)presets.push(['t'+(i+1),'Term '+(i+1),t.start,t.end])});
+  $('range').innerHTML=presets.map(p=>`<button type="button" data-k="${p[0]}" data-a="${p[2]}" data-b="${p[3]}" aria-pressed="${range===p[0]}">${p[1]}</button>`).join('');
+  $('range').querySelectorAll('button').forEach(b=>b.onclick=()=>{range=b.dataset.k;$('from').value=b.dataset.a;$('to').value=b.dataset.b;buildRange();refresh()});
+  if(!$('from').value){const p=presets.find(x=>x[0]===range);if(p){$('from').value=p[2];$('to').value=p[3]}}
+}
+
+// ---------- lesson list ----------
+function refresh(){
+  rows=[];let note='';
+  if(mode==='topic'){
+    const c=COURSES[+$('course').value];if(c)rows=lessonsOf(c,$('topic').value).map(x=>({...x,dates:[]}));
+  }else{
+    const c=COURSES[+$('dcourse').value];
+    if(!haveFolder){note='Open your school folder to list the lessons you taught. Nothing is uploaded or stored.'}
+    else if(c){
+      const a=$('from').value,b=$('to').value,byCode=new Map(),pool=lessonsOf(c,$('dtopic').value);
+      taught.filter(t=>(!a||t.date>=a)&&(!b||t.date<=b)&&(!t.course||t.course===c.key)).forEach(t=>{(byCode.get(t.code)||byCode.set(t.code,new Set()).get(t.code)).add(t.date)});
+      rows=pool.filter(x=>byCode.has(x.l.code)).map(x=>({...x,dates:[...byCode.get(x.l.code)].sort()}));
+      if(!rows.length)note='No lessons marked taught for this course between those dates.';
+    }
+  }
+  picked=new Set(rows.filter(r=>r.l.sheet).map(r=>r.l.id));
+  $('msg').textContent=note;$('msg').className='msg';
+  drawList();
+}
+function drawList(){
+  const vs=new Set();rows.forEach(r=>(r.l.versions||[]).forEach(v=>vs.add(v.v)));
+  const c=rows[0]&&rows[0].c;$('verWrap').hidden=!vs.size;
+  if(vs.size&&$('ver').dataset.for!==(c&&c.key)){$('ver').innerHTML=[...vs].sort().map(v=>`<option value="${v}">${esc((c.c.versions&&c.c.versions[v])||v)}</option>`).join('');$('ver').dataset.for=c.key;
+    let last='';try{last=localStorage.getItem('lc-version-'+c.c.id)||''}catch(e){}if(last&&vs.has(last))$('ver').value=last}
+  $('list').innerHTML=rows.map(r=>{const v=verOf(r.l,r.c),ok=v.sheet;
+    return `<label class="li${ok?'':' no'}"><input type="checkbox" data-id="${esc(r.l.id)}" ${ok&&picked.has(r.l.id)?'checked':''} ${ok?'':'disabled'}><span class="c">${esc(r.l.code)}</span><span>${esc(plainT(r.l.title))}</span><span class="d">${ok?(r.dates.length?r.dates.map(d=>parseD(d).toLocaleDateString('en-AU',{day:'numeric',month:'short'})).join(', '):esc(r.t.name)):'no practice sheet yet'}</span></label>`}).join('');
+  $('list').querySelectorAll('input').forEach(i=>i.onchange=()=>{i.checked?picked.add(i.dataset.id):picked.delete(i.dataset.id);count()});
+  count();
+}
+function count(){const n=picked.size;$('count').textContent=n?`${n} lesson${n===1?'':'s'} selected`:'';$('build').disabled=!n}
+
+// ---------- build the merged PDF ----------
+const safe=t=>String(t).replace(/[–—]/g,'-').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/\\[a-zA-Z]+/g,'').replace(/[^\x20-\xFF]/g,'').replace(/\$/g,'').trim();
+async function get(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok)return null;return new Uint8Array(await r.arrayBuffer())}
+async function build(){
+  const {PDFDocument,StandardFonts,rgb}=PDFLib,sol=$('sol').value,btn=$('build');
+  btn.disabled=true;$('dl').hidden=$('view').hidden=true;$('bmsg').className='msg';
+  const sel=rows.filter(r=>picked.has(r.l.id)).map(r=>({r,v:verOf(r.l,r.c)}));
+  const out=await PDFDocument.create(),sheets=[],sols=[],missing=[];let n=0;
+  for(const {r,v} of sel){
+    $('bmsg').textContent=`Fetching ${++n} of ${sel.length}…`;
+    const sh=await get(`../pdf/${v.id}-sheet.pdf`),an=sol==='each'?await get(`../pdf/${v.id}-sheet-answers.pdf`):null;
+    let so=null;if(sol==='back')so=(await get(`../pdf/${v.id}-sheet-solutions.pdf`))||(await get(`../pdf/${v.id}-sheet-answers.pdf`));
+    if(!sh){missing.push(r.l.code);continue}
+    const doc=await PDFDocument.load(sh);let pages=doc.getPageCount();const parts=[doc];
+    if(an){const d2=await PDFDocument.load(an);parts.push(d2);pages+=d2.getPageCount()}
+    sheets.push({r,parts,pages});
+    if(so)sols.push({r,doc:await PDFDocument.load(so)});
+  }
+  if(!sheets.length){$('bmsg').textContent='No sheet PDFs were found. They are built when the site is published, so this works on the live site, not a local copy.';$('bmsg').className='msg bad';btn.disabled=false;return}
+  const cover=$('cover').checked,font=await out.embedFont(StandardFonts.Helvetica),bold=await out.embedFont(StandardFonts.HelveticaBold);
+  const c0=sheets[0].r.c,hex=(c0.c.colour||'#0F766E').replace('#',''),col=rgb(parseInt(hex.slice(0,2),16)/255,parseInt(hex.slice(2,4),16)/255,parseInt(hex.slice(4,6),16)/255);
+  let p=cover?1:0;const starts=sheets.map(s=>{const a=p+1;p+=s.pages;return a});
+  const divider=sol==='back'&&sols.length;let solStart=0;if(divider){p+=1;solStart=p+1;}
+  const W=595.28,H=841.89,title=safe($('title').value)||safe(c0.label+(mode==='topic'&&$('topic').value?' - '+c0.topics[+$('topic').value-1].name:' - practice sheets'));
+  if(cover){
+    const pg=out.addPage([W,H]);pg.drawRectangle({x:0,y:H-230,width:W,height:230,color:col});
+    pg.drawText(safe(c0.label),{x:50,y:H-80,size:14,font:bold,color:rgb(1,1,1)});
+    const words=title.split(' ');let line='',ly=H-130;words.forEach(w=>{if(bold.widthOfTextAtSize(line+' '+w,30)>W-100){pg.drawText(line.trim(),{x:50,y:ly,size:30,font:bold,color:rgb(1,1,1)});ly-=38;line=w}else line+=' '+w});pg.drawText(line.trim(),{x:50,y:ly,size:30,font:bold,color:rgb(1,1,1)});
+    if(mode==='dates'&&$('from').value)pg.drawText(parseD($('from').value).toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'})+' to '+parseD($('to').value).toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'}),{x:50,y:H-205,size:13,font,color:rgb(1,1,1)});
+    pg.drawText('Contents',{x:50,y:H-290,size:16,font:bold,color:rgb(.1,.13,.17)});
+    let y=H-322;sheets.forEach((s,i)=>{if(y<70)return;const t=safe(s.r.l.code+'  '+s.r.l.title);pg.drawText(t.length>78?t.slice(0,77)+'...':t,{x:50,y,size:11.5,font,color:rgb(.1,.13,.17)});
+      const num=String(starts[i]);pg.drawText(num,{x:W-50-font.widthOfTextAtSize(num,11.5),y,size:11.5,font});y-=19});
+    if(divider&&y>70){pg.drawText('Worked solutions',{x:50,y,size:11.5,font:bold});const num=String(solStart);pg.drawText(num,{x:W-50-font.widthOfTextAtSize(num,11.5),y,size:11.5,font:bold})}
+  }
+  for(const s of sheets)for(const d of s.parts){(await out.copyPages(d,d.getPageIndices())).forEach(pg=>out.addPage(pg))}
+  if(divider){const pg=out.addPage([W,H]);pg.drawRectangle({x:0,y:H/2-60,width:W,height:120,color:col});pg.drawText('Worked solutions',{x:50,y:H/2-10,size:30,font:bold,color:rgb(1,1,1)});
+    for(const s of sols)(await out.copyPages(s.doc,s.doc.getPageIndices())).forEach(pg=>out.addPage(pg))}
+  const bytes=await out.save();
+  if(lastBlob)URL.revokeObjectURL(lastBlob);lastBlob=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
+  const name=(title||'sheets').replace(/[\\/:*?"<>|]/g,'')+'.pdf';
+  $('dl').href=$('view').href=lastBlob;$('dl').download=name;$('dl').hidden=$('view').hidden=false;
+  $('bmsg').textContent=`${out.getPageCount()} pages from ${sheets.length} lesson${sheets.length===1?'':'s'}`+(missing.length?`. No sheet PDF yet for ${missing.join(', ')}.`:'.');
+  btn.disabled=false;
+}
+
+// ---------- wiring ----------
+function setMode(m){mode=m;$('tTopic').setAttribute('aria-pressed',m==='topic');$('tDates').setAttribute('aria-pressed',m==='dates');$('pTopic').hidden=m!=='topic';$('pDates').hidden=m!=='dates';refresh()}
+$('tTopic').onclick=()=>setMode('topic');$('tDates').onclick=()=>setMode('dates');
+$('course').onchange=()=>{fillTopics('course','topic',false);refresh()};$('topic').onchange=refresh;
+$('dcourse').onchange=()=>{fillTopics('dcourse','dtopic',true);refresh()};$('dtopic').onchange=refresh;
+$('from').onchange=$('to').onchange=()=>{range='';buildRange();refresh()};
+$('ver').onchange=()=>{try{const c=rows[0].c;localStorage.setItem('lc-version-'+c.c.id,$('ver').value)}catch(e){}drawList()};
+$('all').onclick=()=>{picked=new Set(rows.filter(r=>verOf(r.l,r.c).sheet).map(r=>r.l.id));drawList()};
+$('none').onclick=()=>{picked.clear();drawList()};
+$('build').onclick=()=>build().catch(e=>{$('bmsg').textContent='Could not build the PDF: '+(e&&e.message||e);$('bmsg').className='msg bad';$('build').disabled=false});
+$('open').onclick=async()=>{
+  const T=window.DDToday;if(!T||!T.supported){$('msg').textContent='This browser cannot open folders. Use Chrome or Edge.';return}
+  try{let hd=await T.getH();if(!hd||!(await T.perm(hd,true)))hd=await T.connect();await loadFolder(hd);$('open').textContent='Change folder';refresh()}
+  catch(e){if(!e||e.name!=='AbortError'){$('msg').textContent='Could not open that folder. '+(e&&e.message||'');$('msg').className='msg bad'}}
+};
+init();
+</script>
+<script src="../assets/nav.js?v=dev"></script>
+</body>
+</html>
