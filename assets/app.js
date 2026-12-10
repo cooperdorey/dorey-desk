@@ -1002,4 +1002,20 @@ window.addEventListener('keydown', e=>{
   else if ((e.key==='q' || e.key==='Q') && !$('pQs').hidden) presQs();
 });
 window.addEventListener('resize', ()=>{ if (P && !$('pres').hidden) presDraw(); });
+// lesson shortcuts (the list is in assets/nav.js, "?"): p Present, a answers, s sheet, r re-teach, [ and ] previous / next lesson
+window.addEventListener('keydown', e=>{
+  if (e.ctrlKey || e.metaKey || e.altKey || $('lesson').hidden || !$('pres').hidden || !current) return;
+  const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+  if (document.querySelector('#dds:not([hidden]), #ddk:not([hidden]), #shot:not([hidden])')) return;
+  const click = id => { const b = $(id); if (b && !b.hidden){ e.preventDefault(); b.click() } };
+  if (e.key === 'p') click('presBtn');
+  else if (e.key === 'a') click('ansBtn');
+  else if (e.key === 's') click('sheetBtn');
+  else if (e.key === 'r') click('reBtn');
+  else if (e.key === '[' || e.key === ']'){
+    const ls = current.t.lessons, i = ls.findIndex(l => l.id === (current.baseId || current.id)), n = ls[i + (e.key === ']' ? 1 : -1)];
+    if (n){ e.preventDefault(); location.hash = '#' + (n.versions ? pickVersion(n, current.c).id : n.id) }
+  }
+});
+
 
