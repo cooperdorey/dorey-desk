@@ -702,7 +702,7 @@ function render(){
       if(!info){push(el('button',{type:'button',class:cls+' empty',onclick:()=>openEdit(d,i),'aria-label':'Add a lesson'},el('span',{class:'etm'},'P'+(i+1)+(tm?' · '+tm:'')),el('span',{class:'plus'},'+')));continue}
       if(info.skip){push(el('button',{type:'button',class:cls+' empty skip',onclick:()=>openEdit(d,i)},el('span',{class:'etm'},'P'+(i+1)+(tm?' · '+tm:'')),el('span',{class:'plus',style:'font-size:14px'},'No class'+(e.notes?' · '+e.notes:''))));continue}
       push(el('button',{type:'button',class:cls+' has',style:colours(info.course),onclick:()=>openEdit(d,i)},
-        el('div',{style:'display:flex;align-items:center'},el('span',{class:'co'},[info.course,info.label].filter(Boolean).join(' · ')),el('span',{class:'ck'},(e.done?'✓ ':'')+'P'+(i+1))),
+        el('div',{style:'display:flex;align-items:center'},el('span',{class:'co'},[info.course,info.label].filter(Boolean).join(' · ')),el('span',{class:'ck'},'P'+(i+1))),
         tm?el('div',{class:'tm'},tm):null,
         lessonsOf(e).length?el('div',{},...lessonsOf(e).map(l=>el('div',{class:'lt'},lessonTxt(l)))):el('div',{class:'hint'},'Choose a lesson'),
         e.notes?el('div',{class:'nt'},e.notes):null));
@@ -781,7 +781,6 @@ function openEdit(d,i){
             settings.tt[weekLetter(d)+'-'+dowNum(d)+'-'+(i+1)]={course:e.course,label:e.label||''};
           }else delete settings.tt[key];
           persist();draw()}}),'Add to timetable (repeats fortnightly)'),
-      el('label',{class:'chk'},el('input',{type:'checkbox',checked:e.done,onchange:ev=>{e.done=ev.target.checked;commit()}}),'Taught'),
       el('label',{class:'chk'},el('input',{type:'checkbox',checked:e.skip,onchange:ev=>{e.skip=ev.target.checked;commit()}}),'No class this period (away, assembly, excursion…)'),
       el('div',{class:'tools'},
         el('button',{class:'btn solid',type:'button',onclick:()=>close()},'Done'),
