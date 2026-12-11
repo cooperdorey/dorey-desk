@@ -143,16 +143,12 @@ const verOf=(l,c)=>{ // the version of a lesson to print: the chosen one, else t
   const want=$('ver').value;let v=l.versions.find(x=>x.v===want)||l.versions[0];return{id:v.id,sheet:v.sheet,v:v.v}};
 function lessonsOf(c,topicIdx){return c.topics.filter((t,i)=>!topicIdx||i+1===+topicIdx).flatMap(t=>t.lessons.map(l=>({l,t,c})))}
 
-// ---------- by dates taught: daybook.csv (Taught ticks) and taught.csv, read from the folder ----------
+// ---------- by dates taught: taught.csv (written by the Class Tracker), read from the folder ----------
 async function readF(dir,name){try{return await (await (await dir.getFileHandle(name)).getFile()).text()}catch(e){return ''}}
 async function loadFolder(hd){
-  const [dayT,tauT,clsT,setT]=await Promise.all([readF(hd,'daybook.csv'),readF(hd,'taught.csv'),readF(hd,'classes.csv'),readF(hd,'daybook-settings.csv')]);
+  const [tauT,clsT,setT]=await Promise.all([readF(hd,'taught.csv'),readF(hd,'classes.csv'),readF(hd,'daybook-settings.csv')]);
   const classCourse={};csv(clsT).forEach(r=>{if(r.class&&r.course)classCourse[r.class]=r.course});   // class code -> course key; names are never read
   taught=[];
-  csv(dayT).forEach(r=>{
-    const yes=/^(y|yes|1|true)/i.test(r.done||'');if(!yes||!r.date)return;
-    if(r.code)taught.push({date:r.date,course:r.course,code:r.code});
-    try{JSON.parse(r.more||'[]').forEach(m=>{if(m.code)taught.push({date:r.date,course:m.course||r.course,code:m.code})})}catch(e){}});
   csv(tauT).forEach(r=>{if(!r.date||!r.lesson)return;String(r.lesson).split(/[,;]/).forEach(code=>{code=code.trim();if(code)taught.push({date:r.date,course:classCourse[r.class]||'',code})})});
   terms=[];csv(setT.replace(/^key,value/i,'key,value')).forEach(r=>{let m=/^term-([1-4])-(start|end)$/.exec(r.key||'');if(m){(terms[+m[1]-1]=terms[+m[1]-1]||{})[m[2]]=r.value}});
   if(!terms.some(t=>t&&t.start&&t.end)){try{const N=await (await fetch('nsw-terms.json')).json(),now=ymd(new Date()),ys=Object.keys(N.years).sort(),y=ys.find(k=>N.years[k].terms[3][1]>=now)||ys[ys.length-1];if(y)terms=N.years[y].terms.map(t=>({start:t[0],end:t[1]}))}catch(e){}}
