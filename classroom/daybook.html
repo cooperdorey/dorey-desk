@@ -66,7 +66,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 .tlbox .evt{z-index:2;margin:2px 0;border-radius:6px;padding:0 6px;font-size:11px;font-weight:600;display:flex;align-items:center;overflow:hidden;white-space:nowrap;min-height:20px}
 .grip{flex:none;touch-action:none;cursor:grab;color:var(--muted);font-size:18px;line-height:1;padding:6px 4px;user-select:none}
 .al{touch-action:none}
-.dh .evtag{font-size:11px;font-weight:600;line-height:1.2;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dh .evtag{font-size:11px;font-weight:700;line-height:1.3;margin-top:3px;padding:1px 7px;border-radius:999px;display:block;width:fit-content;max-width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tbar{z-index:2;margin:5px 0;border-radius:8px;display:flex;align-items:center;padding:0 8px;font-size:11.5px;font-weight:600;overflow:hidden;white-space:nowrap;cursor:grab;position:relative;box-shadow:0 2px 6px rgba(20,40,60,.18);touch-action:none;user-select:none;min-width:0}
 .tbar.late{outline:2px solid #C2392B;outline-offset:1px}
 .tbar.dn{opacity:.5;text-decoration:line-through}
@@ -602,7 +602,7 @@ function render(){
   $('title').replaceChildren(document.createTextNode(tw),
     el('small',{},'Week of '+a.getDate()+' '+MON[a.getMonth()]+(a.getMonth()!==b.getMonth()?' to '+b.getDate()+' '+MON[b.getMonth()]:'')+' '+a.getFullYear()+wl+(mon===mondayOf(today)?' · This week':'')));
   const kids=[el('div')];
-  for(let k=0;k<5;k++){const d=addDays(mon,k),o=offInfo(d);kids.push(el('div',{class:'dh'+(d===today?' today':'')},DOW[parse(d).getDay()],el('span',{},String(parse(d).getDate())),o?el('div',{class:'off'},o.label||'No school'):null,...eventsOn(d).slice(0,2).map(e=>el('div',{class:'evtag',title:e.title,style:'color:'+(catColour(e.category)||'#7A1F36')},'⚑ '+e.title))))}
+  for(let k=0;k<5;k++){const d=addDays(mon,k),o=offInfo(d);kids.push(el('div',{class:'dh'+(d===today?' today':'')},DOW[parse(d).getDay()],el('span',{},String(parse(d).getDate())),o?el('div',{class:'off'},o.label||'No school'):null,...eventsOn(d).slice(0,2).map(e=>el('div',{class:'evtag',title:e.title,style:'background:'+(catColour(e.category)||'#7A1F36')+';color:'+inkFor(catColour(e.category)||'#7A1F36')},e.title))))}
   // breaks: heights are fractions of a period (104px): recess/lunch/roll call half, Monday assembly a quarter
   const brk=(label,h0,monOnly,bk)=>{const h=Math.round(h0*U/104);kids.push(el('div'));
     const bar=(d)=>{if(!bk)return el('div',{class:'brk',style:'height:'+h+'px'},label);
