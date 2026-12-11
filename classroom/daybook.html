@@ -816,7 +816,7 @@ function renderToday(){
   const free=Math.round(freeMinutes(d)/6)/10;
   const left=[];
   if(off)left.push(el('div',{class:'banner',style:'margin:0 0 10px'},off.label||'No school'));
-  eventsOn(d).forEach(e=>left.push(el('div',{class:'banner',style:'margin:0 0 10px;border-left:5px solid '+(catColour(e.category)||'#7A1F36')},'⚑ '+e.title)));
+  eventsOn(d).forEach(e=>left.push(el('div',{class:'banner',style:'margin:0 0 10px;border-left:5px solid '+(catColour(e.category)||'#7A1F36')},e.title)));
   left.push(el('div',{class:'card',style:'padding:6px 14px 10px;border-radius:18px;background:var(--sheet);border:1px solid var(--line)'},
     el('div',{style:'display:flex;justify-content:space-between;align-items:baseline;padding:8px 0'},el('h3',{},'Schedule'),el('span',{class:'sub'},free?free+' h free':'')),...sched));
   // tasks
@@ -902,7 +902,7 @@ function renderTimeline(){
     const fr=free[i],fc=el('div',{class:'heat',title:fr?f1(fr)+' free':'',style:fr?'background:rgba(60,150,120,'+(0.12+Math.min(0.5,fr/6)).toFixed(2)+');color:#134e3a;font-weight:600':''},dw>=22&&fr?f1(fr).replace('h',''):'');
     fc.style.gridColumn=(i+2)+'';fc.style.gridRow='4';box.append(fc)}
   evs.forEach((e,k)=>{const cs=e.date<from?from:e.date,ce=evEnd(e)>to?to:evEnd(e),cc=catColour(e.category)||'#7A1F36';
-    const x=el('div',{class:'evt',title:e.title+' · '+fmtShort(e.date),style:'background:'+cc+';color:'+inkFor(cc)},'⚑ '+e.title);
+    const x=el('div',{class:'evt',title:e.title+' · '+fmtShort(e.date),style:'background:'+cc+';color:'+inkFor(cc)},e.title);
     x.style.gridRow=String(5+evPos[k]);x.style.gridColumn=(dayDiff(from,cs)+2)+' / '+(dayDiff(from,ce)+3);box.append(x)});
   box.append(R(el('div',{class:'lab',style:'cursor:pointer',onclick:openEvents},'Key dates'),'5 / span '+nl,1));
   // task rows (and category headings)
