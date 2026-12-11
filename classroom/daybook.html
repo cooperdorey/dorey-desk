@@ -341,7 +341,7 @@ function starterTpls(){
   // days are counted from the day of the task; the notification goes out 14 days before and the test must be ready before then
   return [{name:'Assessment task',lines:[L(C,'Work out the balance of the task',28,2,60),L(C,'Create the task',28,8,240),L(C,'Create the assessment notification',28,2,30),L(C,'Write the solutions',24,3,120),L(C,'Feedback from the other teacher',20,3,30),L(C,'Head teacher check',16,3,30),
       L(R,'Issue the assessment notification',14,1,20,'high'),L(R,'Task day: students sit the task',0,1,0,'high'),L(R,'Mark the papers',0,1,240,'high'),L(R,'Scan the high, mid and low scripts',-7,1,30),L(R,'Enter the marks into the Class Tracker',-7,1,30),L(R,'Enter the Class Tracker marks into the markbook',-7,1,20)]},
-    {name:'Reports',lines:[L('','Collect and check all results',21,2,45),L('','Draft report comments',14,5,180),L('','Proofread comments',5,3,120),L('','Faculty check',2,1,45),L('','Submit reports',0,1,30,'high')]},
+    {name:'Reports',lines:[L('','Write the report comments',8,7,180),L('','Add the student attributes',8,7,60),L('','Edit the reports',7,1,120),L('','Reports due',0,1,30,'high')]},
     {name:'Start of term',lines:[L('','Update the program',7,5,120),L('','Set up seating plans',3,2,45),L('','Photocopy week 1 resources',2,1,60),L('','Check class lists',1,1,20)]},
     {name:'End of term',lines:[L('','Enter final marks',5,3,90),L('','Back up files',1,1,15),L('','Tidy the classroom',0,1,45)]}]}
 const isTplDay=d=>{const g=parse(d).getDay();return g!==0&&g!==6&&!offInfo(d)};
