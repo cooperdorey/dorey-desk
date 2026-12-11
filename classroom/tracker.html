@@ -581,7 +581,7 @@ function nextId(cls){
 function markDirty(){S.dirty=true;updateBar()}
 
 /* ---------- files ---------- */
-const FSA=typeof window.showDirectoryPicker==='function';
+const FSA=window.DDFolder?DDFolder.supported:typeof window.showDirectoryPicker==='function';
 function setMsg(t){$('fileMsg').textContent=t}
 function updateBar(){
   const bar=$('fileBar');

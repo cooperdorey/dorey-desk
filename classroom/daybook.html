@@ -288,7 +288,7 @@ let cur=mondayOf(today);
 {const g=parse(today).getDay();if(g===6||g===0)cur=addDays(mondayOf(today),7)}
 
 /* ---------- files (same pattern as the Class Tracker: open a folder, CSV files, nothing kept in the browser) ---------- */
-const FSA=typeof window.showDirectoryPicker==='function';
+const FSA=window.DDFolder?DDFolder.supported:typeof window.showDirectoryPicker==='function';
 const DC=['date','period','course','label','code','lesson','notes','done','skip','more'];
 /* a slot's lessons: the main one (code/title) plus any extra ones in e.more ([{lessonId,code,title}]) */
 const lessonsOf=e=>e?[...(e.title||e.code?[{code:e.code||'',title:e.title||''}]:[]),...(e.more||[]).map(m=>({code:m.code||'',title:m.title||''}))]:[];
