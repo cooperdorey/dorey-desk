@@ -3,7 +3,7 @@
 A lesson's practice questions live in its HTML file as hidden `Questions …` cards (format and rules are in
 the repo's `CLAUDE.md`, section "Questions button / Sheet button"). These two scripts write them.
 
-## `addq.py LESSON.html SPEC.py`
+## `addq.py LESSON.html SPEC.py [--tier=N] [--conc=N] [--rev=N]`
 Appends the Questions cards to a lesson file, numbered 1…N through the lesson. Refuses to run if the file
 already has Questions cards (strip from the `<!-- Questions cards: …` comment to the end of the file first).
 
@@ -44,3 +44,6 @@ python3 scripts/build_manifest.py
 `rect(w_label, h_label, diag_label)` rectangle with optional diagonal; `elev(angle, h_label, d_label, depression=False)` observer
 and target (elevation or depression); `bearing([(bearing_deg, 'label'), …], names='ABC')` path drawn at true bearings from a
 north line. Append the returned string to a prompt, or put several in `figs(...)`.
+
+Standard 1 sheets are kept short: `--tier=3 --conc=3 --rev=2` keeps that many questions per card, spread from easiest to hardest
+(a question that leans on another, e.g. "the same bag", is skipped). The spec keeps the full bank.

@@ -2,8 +2,19 @@
 SPEC defines EP (episode text), TIERS=[(for_we_dos, [(prompt, solution),...]), ...], CONC=[...], REV=[...]; prompts may use pt()/M()."""
 import sys,os,re,runpy
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))   # specs can `from figs import plot, figs, plotY, sector`
-F,SP=sys.argv[1],sys.argv[2]
+args=[a for a in sys.argv[1:] if not a.startswith('--')]
+opt={a.split('=')[0]:int(a.split('=')[1]) for a in sys.argv[1:] if a.startswith('--') and '=' in a}
+F,SP=args[0],args[1]
 g=runpy.run_path(SP)
+def trim(items,n):
+    """--tier=N / --conc=N / --rev=N: keep N questions spread easiest to hardest; skip ones that lean on another question ('the same', 'above')."""
+    if not n or len(items)<=n: return items
+    ok=[i for i,(p,s) in enumerate(items) if not re.search(r'\b(same|above|previous|earlier|again)\b',p,re.I)]
+    pool=ok if len(ok)>=n else list(range(len(items)))
+    idx=sorted({pool[round(k*(len(pool)-1)/(n-1))] for k in range(n)}) if n>1 else [pool[0]]
+    return [items[i] for i in idx]
+g['TIERS']=[(w,trim(it,opt.get('--tier'))) for w,it in g['TIERS']]
+g['CONC']=trim(g['CONC'],opt.get('--conc')); g['REV']=trim(g['REV'],opt.get('--rev'))
 EP=g['EP']
 def card(name,items):
     o=[f'<div class="c"><div class="h">Questions {name}<span>{EP}</span></div><div class="b"><div class="qs">']
