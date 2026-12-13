@@ -1387,14 +1387,17 @@ function addTaskPopup(def,onAdd){
   document.body.append(ov);title.focus();
 }
 function mountTasks(body,close,docked){
-  let view='today',showDone=false,folded=new Set(),open=null,mode='list',catFilter='';
+  let view='today',showDone=false,folded=new Set(),open=null,mode='list',catFilter='',pickDay=addDays(today,1);
   if(focusTaskId){open=focusTaskId;view='all';focusTaskId=null}
   seedCats();
   const T=()=>today;
   const inMyDay=t=>t.myday===T();
   const dueLabel=t=>{const x=parse(t.due);return t.due===T()?'Today':t.due===addDays(T(),1)?'Tomorrow':DOW[x.getDay()]+' '+x.getDate()+' '+MON[x.getMonth()]};
   const sorted=a=>a.slice().sort((p,q)=>(PRI.indexOf(q.priority)-PRI.indexOf(p.priority))||((p.order!=null&&q.order!=null)?p.order-q.order:p.order!=null?-1:q.order!=null?1:0)||((p.due||'9')<(q.due||'9')?-1:(p.due||'9')>(q.due||'9')?1:0)||(p.title<q.title?-1:1));
-  const views={today:['Today',t=>t.due?(t.due<T()||(t.start||t.due)<=T()):t.start===T()],all:['All tasks',()=>true]};
+  const views={today:['Today',t=>t.due?(t.due<T()||(t.start||t.due)<=T()):t.start===T()],tomorrow:['Tomorrow',t=>{const d=addDays(T(),1);return t.due?((t.start||t.due)<=d&&t.due>=d):t.start===d}],
+    week:['Next 7 days',t=>{const a=T(),b=addDays(T(),7);return t.due?(t.due>=a&&(t.start||t.due)<=b):(t.start>=a&&t.start<=b)}],
+    date:['Pick a date',t=>t.due?((t.start||t.due)<=pickDay&&t.due>=pickDay):t.start===pickDay],
+    all:['All tasks',()=>true]};
   const PL={high:['▲ High','#C2392B'],normal:['– Normal','#6B7480'],low:['▼ Low','#4C7FB0']};
   {
     const drawCats=()=>{
@@ -1460,6 +1463,7 @@ function mountTasks(body,close,docked){
       put(body,el('h2',{},'Tasks'),
         el('div',{class:'chips',style:'margin:6px 0'},...Object.keys(views).map(k=>{const n=tasks.filter(t=>!t.done&&views[k][1](t)).length;
           return el('button',{type:'button',class:'chip'+(view===k?' sel':''),style:'--cc:#DDE3E8;--ci:#1D232B;padding:3px 10px;font-size:12px',onclick:()=>{view=k;open=null;draw()}},views[k][0]+(n?' '+n:''))})),
+        view==='date'?el('div',{style:'display:flex;gap:6px;align-items:center;margin:4px 0;font-size:12px'},el('input',{type:'date',value:pickDay,style:'flex:1;font-size:12px;padding:3px',onchange:ev=>{if(ev.target.value){pickDay=ev.target.value;open=null;draw()}}})):null,
         el('div',{style:'display:flex;gap:6px;align-items:center;margin:4px 0;font-size:12px'},el('select',{style:'flex:1;font-size:12px;padding:3px',onchange:ev=>{catFilter=ev.target.value;draw()}},el('option',{value:''},'All categories'),...cats.map(k=>el('option',{value:k.name,selected:catFilter===k.name},k.name))),el('button',{type:'button',class:'btn',onclick:()=>{mode='cats';draw()}},'Categories'),el('button',{type:'button',class:'btn',onclick:()=>openTemplates(()=>{draw();render()})},'Templates')),
         el('button',{class:'btn solid',type:'button',style:'width:100%;margin:6px 0 4px;padding:5px',onclick:add},'+ Add task'),
         todo.length?el('div',{},...['high','normal','low'].map(g=>{const rs=todo.filter(t=>t.priority===g);if(!rs.length)return null;const c=folded.has(g);
