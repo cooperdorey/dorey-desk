@@ -1514,13 +1514,19 @@ function openTimetable(){
       const cyc=el('select',{onchange:e=>{S.cycle=+e.target.value;persist();draw()}},el('option',{value:1,selected:S.cycle!==2},'Same every week'),el('option',{value:2,selected:S.cycle===2},'Two-week cycle (Week A / Week B)'));
       const grid=el('div',{class:'ttg'},el('span'),...['Mon','Tue','Wed','Thu','Fri'].map(n=>el('span',{class:'sub'},n)));
       const linesBox=el('label',{class:'chk',style:'margin-top:10px'},el('input',{type:'checkbox',checked:!!S.lines,onchange:e=>{S.lines=e.target.checked;persist();draw()}}),'My school runs on lines');
+      const loadLines=S.lines?el('div',{class:'tools'},el('button',{type:'button',class:'btn',onclick:()=>{
+        const A=['12345','6123T','45612','34561','23456'],B=['56123','456 1T'.replace(' ',''),'23456','12345','61234'];
+        S.cycle=2;S.lt={};[['A',A],['B',B]].forEach(([w,g])=>g.forEach((day,d)=>[...day].forEach((c,p)=>{const k=w+'-'+(d+1)+'-'+(p+1);if(c==='T')S.tt[k]={course:EXTRA,label:'Tutorials'};else S.lt[k]=c})));
+        S.bells.mon=[['08:10','09:05'],['09:05','10:00'],['10:45','11:40'],['11:40','12:35'],['13:05','14:00']];
+        S.bells.other=[['08:10','09:00'],['09:00','10:00'],['10:30','11:30'],['11:30','12:30'],['13:00','14:00']];
+        persist();draw()}},'Load my school\'s lines and bell times'),el('span',{class:'sub'},'Weeks A and B, Period 5 Tuesday as Tutorials. Then set the Monday of a Week A below.')):null;
       const lineList=S.lines?el('div',{},el('h3',{},'Class for each line'),el('div',{class:'chips'},...[1,2,3,4,5,6,7,8,9].map(n=>{const c=S.ln[n];return el('button',{type:'button',class:'chip'+(c&&c.course?' sel':''),style:c&&c.course?colours(c.course):'',onclick:()=>{picking='line-'+n;draw()}},'Line '+n+(c&&c.course?' · '+c.course+(c.label?' '+c.label:''):''))}))):null;
       for(let p=1;p<=PERIODS;p++){grid.append(el('span',{class:'sub'},'P'+p));
         for(let dw=1;dw<=5;dw++){const key=wk+'-'+dw+'-'+p,t=S.lines?(S.lt[key]?{course:(S.ln[S.lt[key]]||{}).course||'',label:'L'+S.lt[key]}:null):S.tt[key];
           if(S.lines){const n=S.lt[key],c=n&&S.ln[n];grid.append(el('button',{type:'button',class:'ttc'+(n?' on':''),style:c&&c.course?colours(c.course):'',onclick:()=>{picking=key;draw()}},n?('Line '+n+(c&&c.course?'\n'+c.course:'')):'—'));continue}
           grid.append(el('button',{type:'button',class:'ttc'+(t&&t.course?' on':''),style:t&&t.course?colours(t.course):'',onclick:()=>{picking=key;draw()}},t&&t.course?(t.course+(t.label?'\n'+t.label:'')):'—'))}}
       put(body,el('h2',{},'Timetable'),el('div',{class:'sub'},'Tap a slot to set its class (or its line, if your school runs on lines). It then fills in on every teaching week.'),
-        linesBox,lineList,
+        linesBox,loadLines,lineList,
         el('h3',{},'Cycle'),cyc,
         S.cycle===2?el('label',{class:'f',style:'margin-top:10px'},el('span',{},'Monday of any Week A (sets which weeks are A and B)'),el('input',{type:'date',value:S.weekA||'',onchange:e=>{S.weekA=e.target.value;persist()}})):null,
         S.cycle===2?el('div',{class:'tools'},...['A','B'].map(w=>el('button',{type:'button',class:'btn'+(wk===w?' solid':''),onclick:()=>{wk=w;draw()}},'Week '+w))):null,
