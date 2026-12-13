@@ -276,7 +276,7 @@ const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
 const mondayOf=s=>{const d=parse(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)};
 const inkFor=hex=>{const m=/^#?([0-9a-f]{6})$/i.exec(hex||'');if(!m)return '#fff';const n=parseInt(m[1],16),r=n>>16,g=(n>>8)&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>150?'#1D232B':'#fff'};
 const DEFAULT_SETTINGS=()=>({so:{dx:0,sx:0,size:10,sigH:22,dy:0},bells:{mon:Array.from({length:5},()=>['','']),other:Array.from({length:5},()=>['',''])},
-  cycle:1,weekA:'',freeBreaks:false,bk:{},tt:{},terms:Array.from({length:4},()=>({start:'',end:''})),off:[]});
+  cycle:1,weekA:'',freeBreaks:false,bk:{},tt:{},lines:false,ln:{},lt:{},terms:Array.from({length:4},()=>({start:'',end:''})),off:[]});
 const bellSet=d=>parse(d).getDay()===1?'mon':'other';
 const to12=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?m[1].padStart(2,'0')+':'+m[2]:''};
 const bellText=(d,i)=>{const b=settings.bells[bellSet(d)][i]||['',''];return b[0]||b[1]?to12(b[0])+(b[1]?'–'+to12(b[1]):''):''};
@@ -498,6 +498,9 @@ function loadSettings(text){
     let m=/^bell-(mon|other)-([1-5])$/.exec(r.key);if(m){const t=r.value.split('-');s.bells[m[1]][+m[2]-1]=[t[0]||'',t[1]||'']}
     if(r.key==='cycle')s.cycle=+r.value===2?2:1;
     if(r.key==='weekA')s.weekA=r.value;
+    if(r.key==='lines')s.lines=yes(r.value);
+    m=/^ln-([1-9])$/.exec(r.key);if(m&&r.value){const [c,l]=r.value.split('|');s.ln[m[1]]={course:c||'',label:l||''}}
+    m=/^lt-([AB]-[1-5]-[1-5])$/.exec(r.key);if(m&&r.value)s.lt[m[1]]=r.value;
     if(r.key==='free-breaks')s.freeBreaks=yes(r.value);
     m=/^tt-([AB])-([1-5])-([1-5])$/.exec(r.key);if(m&&r.value){const [c,l]=r.value.split('|');s.tt[m[1]+'-'+m[2]+'-'+m[3]]={course:c||'',label:l||''}}
     m=/^bk-([1-5])-(bs|re|lu)$/.exec(r.key);if(m&&r.value){const [k,...t]=r.value.split('|');if(k==='duty'||k==='tutorial')s.bk[m[1]+'-'+m[2]]={kind:k,text:t.join('|')}}
@@ -542,7 +545,9 @@ async function saveNow(){
   saving=saving.then(async()=>{
     try{await writeFile('daybook.csv',toCSV(DC,dayRows()));if(tasks.length||dirtyTasks)await writeFile('daybook-tasks.csv',toCSV(TC,taskRows()));if(catsInit&&(cats.length||dirtyCats))await writeFile('daybook-categories.csv',toCSV(CC,cats));if(plan.length||dirtyPlan)await writeFile('daybook-plan.csv',toCSV(PC,plan));if(events.length||dirtyEvents)await writeFile('daybook-events.csv',toCSV(EC,events));if(tplInit&&(tpls.length||dirtyTpls))await writeFile('daybook-templates.csv',toCSV(TPC,tplRows()));
       await writeFile('daybook-settings.csv',toCSV(['key','value'],Object.keys(settings.so).map(k=>({key:k,value:settings.so[k]})).concat(['mon','other'].flatMap(g=>settings.bells[g].map((b,i)=>({key:'bell-'+g+'-'+(i+1),value:b[0]||b[1]?b[0]+'-'+b[1]:''}))))
-        .concat([{key:'cycle',value:settings.cycle},{key:'weekA',value:settings.weekA},{key:'free-breaks',value:settings.freeBreaks?'yes':''}])
+        .concat([{key:'cycle',value:settings.cycle},{key:'weekA',value:settings.weekA},{key:'free-breaks',value:settings.freeBreaks?'yes':''},{key:'lines',value:settings.lines?'yes':''}])
+        .concat(Object.keys(settings.ln).filter(k=>settings.ln[k].course).map(k=>({key:'ln-'+k,value:settings.ln[k].course+'|'+(settings.ln[k].label||'').replace(/\|/g,'')})))
+        .concat(Object.keys(settings.lt).filter(k=>settings.lt[k]).map(k=>({key:'lt-'+k,value:settings.lt[k]})))
         .concat(Object.keys(settings.tt).filter(k=>settings.tt[k].course).map(k=>({key:'tt-'+k,value:settings.tt[k].course+'|'+(settings.tt[k].label||'').replace(/\|/g,'')})))
         .concat(Object.keys(settings.bk).map(k=>({key:'bk-'+k,value:settings.bk[k].kind+'|'+(settings.bk[k].text||'').replace(/\|/g,'')})))
         .concat(settings.terms.flatMap((t,i)=>[{key:'term-'+(i+1)+'-start',value:t.start},{key:'term-'+(i+1)+'-end',value:t.end}]))
@@ -606,7 +611,10 @@ function weekLetter(d){
   const w=Math.round((parse(mondayOf(d))-parse(mondayOf(settings.weekA)))/604800000);
   return ((w%2)+2)%2===0?'A':'B';
 }
-const ttSlot=(d,i)=>settings.tt[weekLetter(d)+'-'+dowNum(d)+'-'+(i+1)]||null;
+const ttSlot=(d,i)=>{const k=weekLetter(d)+'-'+dowNum(d)+'-'+(i+1),o=settings.tt[k];
+  if(o&&o.course)return o;
+  if(settings.lines){const n=settings.lt[k],c=n&&settings.ln[n];if(c&&c.course)return {course:c.course,label:c.label||'',line:n}}
+  return o||null};
 const termList=()=>settings.terms.map((t,i)=>({n:i+1,start:t.start,end:t.end})).filter(t=>t.start&&t.end);
 const termOf=d=>termList().find(t=>t.start<=d&&d<=t.end)||null;
 const inTerm=d=>!termList().length||!!termOf(d);
@@ -1476,6 +1484,23 @@ function openTimetable(){
   sheet((body,close)=>{
     const draw=()=>{
       const S=settings;
+      if(picking&&picking.startsWith('line-')){const n=picking.slice(5),cur0=S.ln[n]||{course:'',label:''};
+        put(body,el('h2',{},'Line '+n),el('div',{class:'sub'},'This class shows up every time Line '+n+' is on.'),
+          el('h3',{},'Class'),
+          ...DATA.years.map(y=>el('div',{},el('div',{class:'yr'},y.name),el('div',{class:'chips'},...y.courses.map(c=>
+            el('button',{type:'button',class:'chip'+(c.short===cur0.course?' sel':''),style:colours(c.short),onclick:()=>{S.ln[n]={course:c.short,label:cur0.label||''};persist();draw()}},c.short))))),
+          el('div',{},el('div',{class:'yr'},'Not one of my classes'),el('div',{class:'chips'},el('button',{type:'button',class:'chip'+(cur0.course===EXTRA?' sel':''),style:colours(EXTRA),onclick:()=>{S.ln[n]={course:EXTRA,label:cur0.label||''};persist();draw()}},EXTRA))),
+          el('label',{class:'f',style:'margin-top:10px'},el('span',{},'Class label (optional, e.g. 12M1 or room)'),el('input',{type:'text',value:cur0.label||'',oninput:ev=>{if(!S.ln[n])S.ln[n]={course:'',label:''};S.ln[n].label=ev.target.value;persist()}})),
+          el('div',{class:'tools'},el('button',{class:'btn solid',type:'button',onclick:()=>{picking=null;draw()}},'Back'),
+            el('button',{class:'btn',type:'button',onclick:()=>{delete S.ln[n];persist();picking=null;draw()}},'No class on this line')));
+        return}
+      if(picking&&S.lines){const key=picking,[w,dw,pp]=key.split('-');
+        put(body,el('h2',{},'Period '+pp),el('div',{class:'sub'},(S.cycle===2?'Week '+w+' · ':'')+DOWLONG[+dw%7]),
+          el('h3',{},'Which line is on?'),
+          el('div',{class:'chips'},...[1,2,3,4,5,6,7,8,9].map(n=>el('button',{type:'button',class:'chip'+(S.lt[key]==n?' sel':''),style:S.ln[n]&&S.ln[n].course?colours(S.ln[n].course):'',onclick:()=>{S.lt[key]=String(n);persist();picking=null;draw()}},'Line '+n+(S.ln[n]&&S.ln[n].course?' · '+S.ln[n].course:'')))),
+          el('div',{class:'tools'},el('button',{class:'btn solid',type:'button',onclick:()=>{picking=null;draw()}},'Back'),
+            el('button',{class:'btn',type:'button',onclick:()=>{delete S.lt[key];delete S.tt[key];persist();picking=null;draw()}},'No line (free)')));
+        return}
       if(picking){const key=picking,cur0=S.tt[key]||{course:'',label:''};const [w,dw,pp]=key.split('-');
         put(body,el('h2',{},'Period '+pp),el('div',{class:'sub'},(S.cycle===2?'Week '+w+' · ':'')+DOWLONG[+dw%7]),
           el('h3',{},'Class'),
@@ -1488,16 +1513,20 @@ function openTimetable(){
         return}
       const cyc=el('select',{onchange:e=>{S.cycle=+e.target.value;persist();draw()}},el('option',{value:1,selected:S.cycle!==2},'Same every week'),el('option',{value:2,selected:S.cycle===2},'Two-week cycle (Week A / Week B)'));
       const grid=el('div',{class:'ttg'},el('span'),...['Mon','Tue','Wed','Thu','Fri'].map(n=>el('span',{class:'sub'},n)));
+      const linesBox=el('label',{class:'chk',style:'margin-top:10px'},el('input',{type:'checkbox',checked:!!S.lines,onchange:e=>{S.lines=e.target.checked;persist();draw()}}),'My school runs on lines');
+      const lineList=S.lines?el('div',{},el('h3',{},'Class for each line'),el('div',{class:'chips'},...[1,2,3,4,5,6,7,8,9].map(n=>{const c=S.ln[n];return el('button',{type:'button',class:'chip'+(c&&c.course?' sel':''),style:c&&c.course?colours(c.course):'',onclick:()=>{picking='line-'+n;draw()}},'Line '+n+(c&&c.course?' · '+c.course+(c.label?' '+c.label:''):''))}))):null;
       for(let p=1;p<=PERIODS;p++){grid.append(el('span',{class:'sub'},'P'+p));
-        for(let dw=1;dw<=5;dw++){const key=wk+'-'+dw+'-'+p,t=S.tt[key];
+        for(let dw=1;dw<=5;dw++){const key=wk+'-'+dw+'-'+p,t=S.lines?(S.lt[key]?{course:(S.ln[S.lt[key]]||{}).course||'',label:'L'+S.lt[key]}:null):S.tt[key];
+          if(S.lines){const n=S.lt[key],c=n&&S.ln[n];grid.append(el('button',{type:'button',class:'ttc'+(n?' on':''),style:c&&c.course?colours(c.course):'',onclick:()=>{picking=key;draw()}},n?('Line '+n+(c&&c.course?'\n'+c.course:'')):'—'));continue}
           grid.append(el('button',{type:'button',class:'ttc'+(t&&t.course?' on':''),style:t&&t.course?colours(t.course):'',onclick:()=>{picking=key;draw()}},t&&t.course?(t.course+(t.label?'\n'+t.label:'')):'—'))}}
-      put(body,el('h2',{},'Timetable'),el('div',{class:'sub'},'Tap a slot to set its class. It then fills in on every teaching week.'),
+      put(body,el('h2',{},'Timetable'),el('div',{class:'sub'},'Tap a slot to set its class (or its line, if your school runs on lines). It then fills in on every teaching week.'),
+        linesBox,lineList,
         el('h3',{},'Cycle'),cyc,
         S.cycle===2?el('label',{class:'f',style:'margin-top:10px'},el('span',{},'Monday of any Week A (sets which weeks are A and B)'),el('input',{type:'date',value:S.weekA||'',onchange:e=>{S.weekA=e.target.value;persist()}})):null,
         S.cycle===2?el('div',{class:'tools'},...['A','B'].map(w=>el('button',{type:'button',class:'btn'+(wk===w?' solid':''),onclick:()=>{wk=w;draw()}},'Week '+w))):null,
         el('h3',{},S.cycle===2?'Week '+wk:'Week'),grid,
         el('div',{class:'tools'},el('button',{class:'btn solid',type:'button',onclick:close},'Done'),
-          S.cycle===2?el('button',{class:'btn',type:'button',onclick:()=>{const from=wk,to=wk==='A'?'B':'A';Object.keys(S.tt).filter(k=>k[0]===to).forEach(k=>delete S.tt[k]);Object.keys(S.tt).filter(k=>k[0]===from).forEach(k=>{S.tt[to+k.slice(1)]={...S.tt[k]}});persist();draw()}},'Copy Week '+wk+' to Week '+(wk==='A'?'B':'A')):null));
+          S.cycle===2?el('button',{class:'btn',type:'button',onclick:()=>{const from=wk,to=wk==='A'?'B':'A';Object.keys(S.tt).filter(k=>k[0]===to).forEach(k=>delete S.tt[k]);Object.keys(S.tt).filter(k=>k[0]===from).forEach(k=>{S.tt[to+k.slice(1)]={...S.tt[k]}});Object.keys(S.lt).filter(k=>k[0]===to).forEach(k=>delete S.lt[k]);Object.keys(S.lt).filter(k=>k[0]===from).forEach(k=>{S.lt[to+k.slice(1)]=S.lt[k]});persist();draw()}},'Copy Week '+wk+' to Week '+(wk==='A'?'B':'A')):null));
     };
     draw();
   });
