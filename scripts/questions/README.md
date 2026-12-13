@@ -38,3 +38,9 @@ without diagrams (`trig-no-diagrams.py`) and one with them (`areas-with-diagrams
 python3 scripts/questions/addq.py lessons/year-12/maths-advanced/02-integral-calculus/2.07-….html my_spec.py
 python3 scripts/build_manifest.py
 ```
+
+## Standard 1 diagrams in `figs.py`
+`tri(v, hz, hyp, angle, at='base'|'top', names, flip)` right-angled triangle (labels are strings, `'?'` for the unknown);
+`rect(w_label, h_label, diag_label)` rectangle with optional diagonal; `elev(angle, h_label, d_label, depression=False)` observer
+and target (elevation or depression); `bearing([(bearing_deg, 'label'), …], names='ABC')` path drawn at true bearings from a
+north line. Append the returned string to a prompt, or put several in `figs(...)`.
