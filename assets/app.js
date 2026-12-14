@@ -492,8 +492,10 @@ function showYears(){
   $('prompt').textContent = 'Which year?';
   $('promptSub').textContent = '';
   const tiles = $('tiles'); tiles.className = 'tiles';
-  tiles.replaceChildren(...[...M.years].reverse().map(y=>{      // newest year first: Year 12 top left
-    const a = document.createElement('a'); a.className='year has-spines'; a.href = '#'+y.id;
+  const num = y => +(y.id.match(/\d+/)||[0])[0], senior = y => num(y) >= 11;   // Years 11 and 12 on a row of their own, each as wide as two junior tiles
+  tiles.className = 'tiles years';
+  tiles.replaceChildren(...[...M.years.filter(senior).sort((a,b)=>num(a)-num(b)), ...M.years.filter(y=>!senior(y)).sort((a,b)=>num(a)-num(b))].map(y=>{
+    const a = document.createElement('a'); a.className='year has-spines' + (senior(y) ? ' wide' : ''); a.href = '#'+y.id;
     a.style.setProperty('--n', y.courses.length);
     const n = y.courses.reduce((s,c)=>s+lessonCount(c),0);
     a.innerHTML = `<span class="spines">${y.courses.map(c=>`<i style="--c:${esc(c.colour||'#9AA1AB')}" title="${esc(c.short||c.name)}"></i>`).join('')}</span>

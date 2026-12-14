@@ -44,6 +44,9 @@ a{color:inherit}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;margin-top:44px}
 
 /* Year: a stack of notebook spines, one per course in that year */
+.tiles.years{grid-template-columns:repeat(4,1fr)}
+.tiles.years .year.wide{grid-column:span 2}
+@media (max-width:760px){.tiles.years{grid-template-columns:repeat(2,1fr)}}
 .year{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:230px;padding:24px 24px 22px 24px;
   background:var(--sheet);border:1px solid var(--line);border-radius:6px 14px 14px 6px;text-decoration:none;color:var(--ink);overflow:hidden}
 .year .spines{position:absolute;inset:0 auto 0 0;display:flex}
