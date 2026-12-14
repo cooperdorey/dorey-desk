@@ -492,7 +492,7 @@ function showYears(){
   $('prompt').textContent = 'Which year?';
   $('promptSub').textContent = '';
   const tiles = $('tiles'); tiles.className = 'tiles';
-  tiles.replaceChildren(...M.years.map(y=>{
+  tiles.replaceChildren(...[...M.years].reverse().map(y=>{      // newest year first: Year 12 top left
     const a = document.createElement('a'); a.className='year has-spines'; a.href = '#'+y.id;
     a.style.setProperty('--n', y.courses.length);
     const n = y.courses.reduce((s,c)=>s+lessonCount(c),0);
