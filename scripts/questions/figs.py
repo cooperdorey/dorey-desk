@@ -108,15 +108,45 @@ def elev(angle,hlabel=None,dlabel=None,depression=False,w=230,h=130):
     if hlabel: o.append(_t(tx+8 if not depression else ex-8,(gy+(ty if not depression else ey))/2+4,hlabel,'start' if not depression else 'end'))
     if dlabel: o.append(_t((ex+tx)/2,gy+16,dlabel))
     o.append('</svg>'); return '<div class="fig">'+''.join(o)+'</div>'
-def bearing(legs,w=200,h=170,names=None):
-    """Compass diagram: legs = list of (bearing_degrees, length_label) from a start point; north arrow shown. Each leg is drawn at its true bearing, scaled equally (length_label is just text)."""
-    cx,cy=w/2-20,h/2+10; o=[_SV%(w,h,w)]
-    o.append(f'<line x1="{cx}" y1="{cy}" x2="{cx}" y2="14" stroke="#888" stroke-dasharray="3,3"/>'+_t(cx,10,'N')); x,y=cx,cy; pts=[(cx,cy)]
+def bearing(legs,w=None,h=None,names=None):
+    """Compass diagram: legs = list of (bearing_degrees, label) walked from a start point, drawn at their true bearings with a north
+    line at the start. A leg is drawn to scale when its label starts with a number ('8 km', '700 m'); otherwise it gets a standard length.
+    names: letters for the points (e.g. 'ABC')."""
+    import re
+    pts=[(0.0,0.0)]; L=[]
     for b,lab in legs:
-        r=math.radians(b); nx,ny=x+62*math.sin(r),y-62*math.cos(r)
-        o.append(f'<line x1="{_f(x)}" y1="{_f(y)}" x2="{_f(nx)}" y2="{_f(ny)}" stroke="#1F4E79" stroke-width="1.8"/>'+_t((x+nx)/2-16*math.cos(r),(y+ny)/2-16*math.sin(r)+4,lab,'middle'))
-        x,y=nx,ny; pts.append((x,y))
+        m=re.match(r'\s*([0-9]+(?:\.[0-9]+)?)',lab); L.append(float(m.group(1)) if m else None)
+    known=[v for v in L if v]; ref=(sum(known)/len(known)) if known else 1.0
+    L=[v if v else ref for v in L]
+    x=y=0.0
+    for (b,lab),d in zip(legs,L):
+        r=math.radians(b); x+=d*math.sin(r); y+=d*math.cos(r); pts.append((x,y))     # y up = north
+    xs=[p[0] for p in pts]; ys=[p[1] for p in pts]+[0.0]
+    span=max(max(xs)-min(xs),max(ys)-min(ys),1e-9); sc=120.0/span
+    ytop=max(ys)+30/sc
+    PAD=58
+    minx,maxx=min(xs),max(xs); miny=min(ys)
+    W=(maxx-minx)*sc+2*PAD; H=(ytop-miny)*sc+2*PAD-10
+    X=lambda v:PAD+(v-minx)*sc; Y=lambda v:PAD-10+(ytop-v)*sc
+    o=[f'<svg viewBox="0 0 {_f(W)} {_f(H)}" width="{_f(W)}" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Arial,sans-serif" font-size="13">']
+    halo='stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round"'
+    o.append(f'<line x1="{_f(X(0))}" y1="{_f(Y(0))}" x2="{_f(X(0))}" y2="{_f(Y(ytop))}" stroke="#777" stroke-width="1.2" stroke-dasharray="4,3"/>')
+    o.append(f'<path d="M{_f(X(0)-4)},{_f(Y(ytop)+9)} L{_f(X(0))},{_f(Y(ytop))} L{_f(X(0)+4)},{_f(Y(ytop)+9)}" fill="none" stroke="#777" stroke-width="1.2"/>')
+    o.append(f'<text x="{_f(X(0))}" y="{_f(Y(ytop)-5)}" text-anchor="middle" font-weight="bold" fill="#444">N</text>')
+    cx=sum(X(p[0]) for p in pts)/len(pts); cy=sum(Y(p[1]) for p in pts)/len(pts)
+    for i,((b,lab),(p,q)) in enumerate(zip(legs,zip(pts,pts[1:]))):
+        x1,y1,x2,y2=X(p[0]),Y(p[1]),X(q[0]),Y(q[1])
+        o.append(f'<line x1="{_f(x1)}" y1="{_f(y1)}" x2="{_f(x2)}" y2="{_f(y2)}" stroke="#1F4E79" stroke-width="2.2"/>')
+        mx,my=(x1+x2)/2,(y1+y2)/2; dx,dy=x2-x1,y2-y1; n=math.hypot(dx,dy) or 1
+        nx,ny=-dy/n,dx/n                                    # unit normal; choose the side away from the path's centre
+        if (mx+nx-cx)*nx+(my+ny-cy)*ny<0: nx,ny=-nx,-ny
+        lx,ly=mx+nx*15,my+ny*15+4
+        anchor='middle' if abs(nx)<0.5 else ('start' if nx>0 else 'end')
+        o.append(f'<text x="{_f(lx)}" y="{_f(ly)}" text-anchor="{anchor}" fill="#C65911" {halo}>{lab}</text>')
     for i,(px,py) in enumerate(pts):
-        o.append(f'<circle cx="{_f(px)}" cy="{_f(py)}" r="3" fill="#1F4E79"/>')
-        if names and i<len(names): o.append(_t(px-8,py-7,names[i],'end',True))
+        o.append(f'<circle cx="{_f(X(px))}" cy="{_f(Y(py))}" r="3.6" fill="#1F4E79"/>')
+        if names and i<len(names):
+            ox,oy=X(px)-cx,Y(py)-cy; n=math.hypot(ox,oy) or 1
+            if i==0 and len(pts)>1: ox,oy=-0.7,0.7; n=1
+            o.append(f'<text x="{_f(X(px)+ox/n*13)}" y="{_f(Y(py)+oy/n*13+4)}" text-anchor="middle" font-style="italic" font-weight="bold" {halo}>{names[i]}</text>')
     o.append('</svg>'); return '<div class="fig">'+''.join(o)+'</div>'
