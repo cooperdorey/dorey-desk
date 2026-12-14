@@ -145,7 +145,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 .grid.fit .brk{font-size:11px;border-radius:7px}
 .grid.fit .pl{padding-top:4px;font-size:11px}
 .grid.fit .dh span{font-size:17px}
-.tmd{position:absolute;z-index:6;box-sizing:border-box;border:2px solid var(--sheet);border-radius:9px;padding:2px 6px;font:inherit;font-size:12px;text-align:left;overflow:hidden;cursor:pointer;box-shadow:0 3px 10px rgba(20,40,60,.28);line-height:1.2}
+.tmd{touch-action:none;user-select:none;position:absolute;z-index:6;box-sizing:border-box;border:2px solid var(--sheet);border-radius:9px;padding:2px 6px;font:inherit;font-size:12px;text-align:left;overflow:hidden;cursor:pointer;box-shadow:0 3px 10px rgba(20,40,60,.28);line-height:1.2}
 .tmd b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tmd span{font-size:11px;opacity:.9;white-space:nowrap}
 /* editor sheet */
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:10}
@@ -702,12 +702,13 @@ function render(){
   $('title').replaceChildren(document.createTextNode(tw),
     el('small',{},'Week of '+a.getDate()+' '+MON[a.getMonth()]+(a.getMonth()!==b.getMonth()?' to '+b.getDate()+' '+MON[b.getMonth()]:'')+' '+a.getFullYear()+wl+(mon===mondayOf(today)?' · This week':'')));
   const kids=[el('div')];
-  for(let k=0;k<5;k++){const d=addDays(mon,k),o=offInfo(d);kids.push(el('div',{class:'dh'+(d===today?' today':'')},DOW[parse(d).getDay()],el('span',{},String(parse(d).getDate())),o?el('div',{class:'off'},o.label||'No school'):null,...eventsOn(d).slice(0,2).map(e=>el('div',{class:'evtag',title:(e.category?e.category+' · ':'')+e.title,style:'background:'+(catColour(e.category)||'#7A1F36')+';color:'+inkFor(catColour(e.category)||'#7A1F36')},e.title))))}
+  const dhDrop={ondragover:ev=>{if(ev.dataTransfer.types.includes('text/keydate'))ev.preventDefault()}};
+  for(let k=0;k<5;k++){const d=addDays(mon,k),o=offInfo(d);kids.push(el('div',{class:'dh'+(d===today?' today':''),...dhDrop,ondrop:ev=>{const id=ev.dataTransfer.getData('text/keydate');if(id){ev.preventDefault();moveKeyDate(id,d)}}},DOW[parse(d).getDay()],el('span',{},String(parse(d).getDate())),o?el('div',{class:'off'},o.label||'No school'):null,...eventsOn(d).slice(0,2).map(e=>el('div',{class:'evtag',draggable:'true',ondragstart:ev=>{ev.dataTransfer.setData('text/keydate',e.id);ev.dataTransfer.effectAllowed='move'},title:(e.category?e.category+' · ':'')+e.title+' (drag to another day)',style:'background:'+(catColour(e.category)||'#7A1F36')+';color:'+inkFor(catColour(e.category)||'#7A1F36')},e.title))))}
   // breaks: heights are fractions of a period (104px): recess/lunch/roll call half, Monday assembly a quarter
   const brk=(label,h0,monOnly,bk)=>{const h=Math.round(h0*U/104);kids.push(el('div'));
     const bar=(d)=>{if(!bk)return el('div',{class:'brk',style:'height:'+h+'px'},label);
       const x=bandInfo(d,bk),K=x&&KINDS[x.kind];
-      return slotWrap(d,bk,el('button',{type:'button',class:'brk ed',style:'height:'+h+'px'+(K?';background:'+K.cc+';color:'+inkFor(K.cc):''),onclick:()=>openBand(d,bk)},
+      return slotWrap(d,bk,el('button',{type:'button',class:'brk ed',style:'height:'+h+'px'+(K?';background:'+K.cc+';color:'+inkFor(K.cc):''),draggable:K?'true':false,ondragstart:ev=>{ev.dataTransfer.setData('text/band',d+'|'+bk);ev.dataTransfer.effectAllowed='move'},onclick:()=>openBand(d,bk)},
         K?label+' · '+K.n+(x.text?': '+x.text:''):label))};
     for(let k=0;k<5;k++)kids.push(monOnly&&k>0?el('div'):bar(addDays(mon,k)))};
   const AFTER={1:[['Assembly',26,true],['Recess',52,false,'re']],3:[['Lunch',52,false,'lu']]};
@@ -748,22 +749,48 @@ function render(){
 }
 const bellMins=(d,i)=>{const b=settings.bells[bellSet(d)][i]||['',''],s=tmin(b[0]),e=tmin(b[1]);return s!=null&&e!=null&&e>s?[s,e]:null};
 /* timed events: each sits at its real clock time, interpolated between the bell times of the day's periods (so it can fall between periods, in a break, before or after school) */
+let TA={};
+const timedMin=(A,y)=>{if(y<=A[0][1])return A[0][0];const z=A[A.length-1];if(y>=z[1])return z[0];
+  for(let n=1;n<A.length;n++)if(y<=A[n][1]){const p=A[n-1],q=A[n];return p[0]+(q[0]-p[0])*(y-p[1])/(q[1]-p[1])}return z[0]};
+function dragTimed(ev,t,node){
+  if(ev.button>0)return;
+  const g=$('grid'),sx=ev.clientX,sy=ev.clientY,l0=parseFloat(node.style.left),t0=parseFloat(node.style.top);let moved=false;
+  node.setPointerCapture(ev.pointerId);
+  const mv=e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(!moved&&Math.hypot(dx,dy)<5)return;moved=true;
+    node.style.left=(l0+dx)+'px';node.style.top=(t0+dy)+'px';node.style.zIndex=20;node.style.opacity='.85'};
+  const up=e=>{node.removeEventListener('pointermove',mv);node.removeEventListener('pointerup',up);node.removeEventListener('pointercancel',up);
+    if(!moved){openTimed(t.id);return}
+    node.dataset.moved='1';
+    if(e.type==='pointercancel'){render();return}
+    const gr=g.getBoundingClientRect(),cx=e.clientX-gr.left,top=t0+(e.clientY-sy);
+    const day=Object.keys(TA).find(d=>cx>=TA[d].L&&cx<TA[d].L+TA[d].W)||t.date,Z=TA[day];
+    if(!Z||!Z.A.length){render();return}
+    const dur=tmin(t.end)-tmin(t.start);
+    let m=Math.round(timedMin(Z.A,top)/5)*5;m=Math.max(0,Math.min(24*60-dur,m));
+    const o=timed.find(x=>x.id===t.id);o.date=day;o.start=tclock(m);o.end=tclock(m+dur);
+    dirtyTimed=true;persist();render()};
+  node.addEventListener('pointermove',mv);node.addEventListener('pointerup',up);node.addEventListener('pointercancel',up);
+}
 function placeTimed(mon){
+  TA={};
   const g=$('grid'),gr=g.getBoundingClientRect();
   g.querySelectorAll('.tmd').forEach(n=>n.remove());
   const dhs=[...g.querySelectorAll('.dh')];
   for(let k=0;k<5;k++){
     const d=addDays(mon,k),list=timed.filter(t=>t.date===d).sort((a,b)=>tmin(a.start)-tmin(b.start)||tmin(a.end)-tmin(b.end));
-    if(!list.length||!dhs[k])continue;
+    if(!dhs[k])continue;
     const dh=dhs[k].getBoundingClientRect(),L=dh.left-gr.left,W=dh.width;
     let A=[];
     for(let i=0;i<PERIODS;i++){const b=bellMins(d,i),w=g.querySelector('.slot[data-d="'+d+'"][data-slot="p'+(i+1)+'"]');if(!b||!w)continue;const r=w.getBoundingClientRect();A.push([b[0],r.top-gr.top],[b[1],r.bottom-gr.top])}
     A=A.sort((a,b)=>a[0]-b[0]).filter((a,n,x)=>!n||a[0]>x[n-1][0]);
+    if(!A.length&&!list.length)continue;
     if(!A.length){ // no bell times for this day: list them in the day heading instead
       dhs[k].append(...list.map(t=>{const cc=catColour(t.category)||TIMEDCOL;return el('div',{class:'evtag tmh',title:t.title,style:'background:'+cc+';color:'+inkFor(cc),onclick:()=>openTimed(t.id)},t.start+' '+t.title)}));continue}
     const bs=g.querySelector('.slot[data-d="'+d+'"][data-slot="bs"]'),af=g.querySelector('[data-after="'+d+'"]');
     A.unshift([A[0][0]-90,(bs?bs.getBoundingClientRect().top:dh.bottom)-gr.top]);
     if(af)A.push([A[A.length-1][0]+60,af.getBoundingClientRect().bottom-gr.top]);
+    TA[d]={A,L,W};
+    if(!list.length)continue;
     const Y=m=>{if(m<=A[0][0])return A[0][1];const z=A[A.length-1];if(m>=z[0])return z[1];
       for(let n=1;n<A.length;n++)if(m<=A[n][0]){const p=A[n-1],q=A[n];return p[1]+(q[1]-p[1])*(m-p[0])/(q[0]-p[0])}return z[1]};
     // lanes for overlapping events
@@ -773,7 +800,7 @@ function placeTimed(mon){
     list.forEach((t,n)=>{
       const y1=Y(tmin(t.start)),y2=Y(tmin(t.end)),cc=catColour(t.category)||TIMEDCOL;
       g.append(el('button',{type:'button',class:'tmd',title:t.title+' · '+t.start+'–'+t.end+(t.notes?'\n'+t.notes:''),
-        style:'left:'+(x0+lane[n]*w0)+'px;width:'+(w0-2)+'px;top:'+y1+'px;height:'+Math.max(20,y2-y1)+'px;background:'+cc+';color:'+inkFor(cc),onclick:()=>openTimed(t.id)},
+        style:'left:'+(x0+lane[n]*w0)+'px;width:'+(w0-2)+'px;top:'+y1+'px;height:'+Math.max(20,y2-y1)+'px;background:'+cc+';color:'+inkFor(cc),onpointerdown:ev=>dragTimed(ev,t,ev.currentTarget)},
         el('b',{},t.title),el('span',{},t.start+'–'+t.end)))});
   }
 }
@@ -873,6 +900,19 @@ function openEdit(d,i){
   draw();$('edit').hidden=false;
 }
 
+function moveBand(d,b,d2,b2){
+  const x=bandInfo(d,b);if(!x||(d===d2&&b===b2))return;
+  const kind=x.kind,text=x.text||'';
+  if(settings.bk[parse(d).getDay()+'-'+b])(bdays[d]||(bdays[d]={}))[b]={kind:'',text:''};
+  else if(bdays[d]){delete bdays[d][b];if(!Object.keys(bdays[d]).length)delete bdays[d]}
+  (bdays[d2]||(bdays[d2]={}))[b2]={kind,text};
+  persist();render();
+}
+function moveKeyDate(id,d2){
+  const e=events.find(z=>z.id===id);if(!e||e.date===d2)return;
+  const span=e.end?Math.round((parse(e.end)-parse(e.date))/864e5):0;
+  e.date=d2;e.end=span>0?addDays(d2,span):'';dirtyEvents=true;persist();render();sideRefresh();
+}
 function openBand(d,b){
   const cur=bandInfo(d,b)||{kind:'',text:''},dow=parse(d).getDay(),key=dow+'-'+b,x=parse(d);
   const st={kind:cur.kind||'',text:cur.text||'',repeat:!(bdays[d]&&bdays[d][b])};
@@ -1222,6 +1262,10 @@ function slotWrap(d,slot,node){
   const w=el('div',{class:'slot'},node);w.dataset.d=d;w.dataset.slot=slot;
   const ps=slotPieces(d,slot);
   const can=ev=>ev.dataTransfer&&(ev.dataTransfer.types.includes('text/task')||ev.dataTransfer.types.includes('text/alloc'));
+  if(BANDKEY[slot]){
+    w.addEventListener('dragover',ev=>{if(ev.dataTransfer.types.includes('text/band')){ev.preventDefault();w.classList.add('dropok')}});
+    w.addEventListener('drop',ev=>{const v=ev.dataTransfer.getData('text/band');if(!v)return;ev.preventDefault();ev.stopPropagation();w.classList.remove('dropok');const [sd,sb]=v.split('|');moveBand(sd,sb,d,slot)});
+  }
   w.addEventListener('dragover',ev=>{if(can(ev)){ev.preventDefault();w.classList.add('dropok')}});
   w.addEventListener('dragleave',ev=>{if(!w.contains(ev.relatedTarget))w.classList.remove('dropok')});
   w.addEventListener('drop',ev=>{if(!can(ev))return;ev.preventDefault();ev.stopPropagation();w.classList.remove('dropok');dropInto(ev,d,slot,0)});
