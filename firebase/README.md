@@ -21,3 +21,14 @@ reads only their own classes' files. Nothing here is public.
 ## Files
 - `storage.rules`, `firestore.rules`: access rules (class membership from the token).
 - `private/`: your key, rosters and protected files. Git-ignored.
+
+## Student catch-up (run on your own computer, in this `firebase/` folder)
+`npm install` once. Then, with `private/service-account.json` in place:
+1. `firebase deploy --only firestore:rules,storage --project dorey-desk-classes` (re-run whenever the rules change).
+2. `node make_accounts.js <Class Tracker folder>`: a login for each active student in `classes.csv`. The username is the
+   student ID (e.g. `12ADV-07`, stored as `12adv-07@dorey.local`; no real emails). Passwords are written to
+   `private/passwords-<date>.csv` for printing slips. `--reset 12adv-07,12adv-09` gives new passwords.
+3. `node push_catchup.js <Class Tracker folder>` (`--dry` to preview): sends each student's owed lessons
+   (same rule as the tracker's catch-up slips; N-award topics first). Re-run after ticking Book work.
+Students open `/student/` on the site and log in with their ID and password. Only IDs, class codes and lesson
+codes go to Firebase, never names.

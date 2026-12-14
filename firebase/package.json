@@ -1,0 +1,3 @@
+{ "name": "dorey-desk-firebase", "private": true, "version": "1.0.0",
+  "description": "Account and catch-up push scripts. Run on your own computer.",
+  "dependencies": { "firebase-admin": "^12.0.0" } }

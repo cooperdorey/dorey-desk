@@ -11,6 +11,11 @@ service cloud.firestore {
                   && (!('releaseAt' in resource.data) || resource.data.releaseAt == null || resource.data.releaseAt <= request.time);
       allow write: if false;
     }
+    // students/<id>: one student's own catch-up list (written by push_catchup.js)
+    match /students/{id} {
+      allow read: if request.auth != null && request.auth.token.studentId.lower() == id;
+      allow write: if false;
+    }
     match /{document=**} { allow read, write: if false; }
   }
 }
