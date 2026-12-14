@@ -122,13 +122,14 @@ def bearing(legs,w=None,h=None,names=None):
     for (b,lab),d in zip(legs,L):
         r=math.radians(b); x+=d*math.sin(r); y+=d*math.cos(r); pts.append((x,y))     # y up = north
     xs=[p[0] for p in pts]; ys=[p[1] for p in pts]+[0.0]
-    span=max(max(xs)-min(xs),max(ys)-min(ys),1e-9); sc=120.0/span
-    ytop=max(ys)+30/sc
-    PAD=58
+    span=max(max(xs)-min(xs),max(ys)-min(ys),1e-9); sc=76.0/span
+    ytop=max(ys)+20/sc
+    PAD=36
     minx,maxx=min(xs),max(xs); miny=min(ys)
     W=(maxx-minx)*sc+2*PAD; H=(ytop-miny)*sc+2*PAD-10
     X=lambda v:PAD+(v-minx)*sc; Y=lambda v:PAD-10+(ytop-v)*sc
-    o=[f'<svg viewBox="0 0 {_f(W)} {_f(H)}" width="{_f(W)}" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Arial,sans-serif" font-size="13">']
+    ext=[(X(minx),X(maxx),Y(ytop)-18,Y(miny))]      # pixel extents (x0,x1,y0,y1) of everything drawn
+    o=['@@SVG@@' if False else f'<svg viewBox="@VB@" width="@W@" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Arial,sans-serif" font-size="11.5">']
     halo='stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round"'
     o.append(f'<line x1="{_f(X(0))}" y1="{_f(Y(0))}" x2="{_f(X(0))}" y2="{_f(Y(ytop))}" stroke="#777" stroke-width="1.2" stroke-dasharray="4,3"/>')
     o.append(f'<path d="M{_f(X(0)-4)},{_f(Y(ytop)+9)} L{_f(X(0))},{_f(Y(ytop))} L{_f(X(0)+4)},{_f(Y(ytop)+9)}" fill="none" stroke="#777" stroke-width="1.2"/>')
@@ -140,13 +141,18 @@ def bearing(legs,w=None,h=None,names=None):
         mx,my=(x1+x2)/2,(y1+y2)/2; dx,dy=x2-x1,y2-y1; n=math.hypot(dx,dy) or 1
         nx,ny=-dy/n,dx/n                                    # unit normal; choose the side away from the path's centre
         if (mx+nx-cx)*nx+(my+ny-cy)*ny<0: nx,ny=-nx,-ny
-        lx,ly=mx+nx*15,my+ny*15+4
+        lx,ly=mx+nx*11,my+ny*11+4
         anchor='middle' if abs(nx)<0.5 else ('start' if nx>0 else 'end')
+        tw=6.4*len(lab); ext.append((lx-(tw/2 if anchor=='middle' else (0 if anchor=='start' else tw)),lx+(tw/2 if anchor=='middle' else (tw if anchor=='start' else 0)),ly-12,ly+4))
+        tw=6.4*len(lab); ext.append((lx-(tw/2 if anchor=='middle' else (0 if anchor=='start' else tw)),lx+(tw/2 if anchor=='middle' else (tw if anchor=='start' else 0)),ly-12,ly+4))
         o.append(f'<text x="{_f(lx)}" y="{_f(ly)}" text-anchor="{anchor}" fill="#C65911" {halo}>{lab}</text>')
     for i,(px,py) in enumerate(pts):
-        o.append(f'<circle cx="{_f(X(px))}" cy="{_f(Y(py))}" r="3.6" fill="#1F4E79"/>')
+        o.append(f'<circle cx="{_f(X(px))}" cy="{_f(Y(py))}" r="3" fill="#1F4E79"/>')
         if names and i<len(names):
             ox,oy=X(px)-cx,Y(py)-cy; n=math.hypot(ox,oy) or 1
             if i==0 and len(pts)>1: ox,oy=-0.7,0.7; n=1
-            o.append(f'<text x="{_f(X(px)+ox/n*13)}" y="{_f(Y(py)+oy/n*13+4)}" text-anchor="middle" font-style="italic" font-weight="bold" {halo}>{names[i]}</text>')
+            ext.append((X(px)+ox/n*11-8,X(px)+ox/n*11+8,Y(py)+oy/n*11-10,Y(py)+oy/n*11+6))
+            o.append(f'<text x="{_f(X(px)+ox/n*11)}" y="{_f(Y(py)+oy/n*11+4)}" text-anchor="middle" font-style="italic" font-weight="bold" {halo}>{names[i]}</text>')
+    x0=min(e[0] for e in ext)-10; x1=max(e[1] for e in ext)+10; y0=min(e[2] for e in ext)-2; y1=max(e[3] for e in ext)+14
+    o[0]=o[0].replace('@VB@',f'{_f(x0)} {_f(y0)} {_f(x1-x0)} {_f(y1-y0)}').replace('@W@',_f(x1-x0))
     o.append('</svg>'); return '<div class="fig">'+''.join(o)+'</div>'
