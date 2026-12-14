@@ -1,0 +1,15 @@
+rules_version = '2';
+// Files under classes/<CLASS>/ can be read only by a signed-in student whose
+// token lists that class. Nobody can write from a browser: uploads are made by
+// the Push script (Admin SDK), which bypasses these rules.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /classes/{cls}/{allPaths=**} {
+      allow read: if request.auth != null
+                  && request.auth.token.classes is list
+                  && cls in request.auth.token.classes;
+      allow write: if false;
+    }
+    match /{allPaths=**} { allow read, write: if false; }
+  }
+}

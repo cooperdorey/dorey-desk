@@ -1,0 +1,16 @@
+rules_version = '2';
+// classes/<CLASS>/items/<ID> is the list of lessons and files pushed to a class.
+// Students can read only their own classes' items, and only once releaseAt has
+// passed (blank = released). No browser writes.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /classes/{cls}/items/{item} {
+      allow read: if request.auth != null
+                  && request.auth.token.classes is list
+                  && cls in request.auth.token.classes
+                  && (!('releaseAt' in resource.data) || resource.data.releaseAt == null || resource.data.releaseAt <= request.time);
+      allow write: if false;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
