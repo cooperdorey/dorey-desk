@@ -44,7 +44,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 .nav{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--sheet);cursor:pointer;font-size:20px;line-height:1}
 /* the week */
 .wk{overflow-x:auto;scroll-snap-type:x proximity;margin:0 -14px;padding:0 14px 10px}
-.grid{display:grid;grid-template-columns:46px repeat(5,minmax(150px,1fr));gap:8px;min-width:820px}
+.grid{position:relative;display:grid;grid-template-columns:46px repeat(5,minmax(150px,1fr));gap:8px;min-width:820px}
 .dh{font-weight:600;color:var(--muted);font-size:13px;padding:2px 4px;scroll-snap-align:start}
 .dh.today{color:var(--brand)}
 .dh span{font-family:var(--card);font-size:20px;color:var(--ink);margin-left:6px}
@@ -145,6 +145,8 @@ button,select,input,textarea{font:inherit;color:inherit}
 .grid.fit .brk{font-size:11px;border-radius:7px}
 .grid.fit .pl{padding-top:4px;font-size:11px}
 .grid.fit .dh span{font-size:17px}
+.tmd{touch-action:none;user-select:none;position:absolute;z-index:6;box-sizing:border-box;border:2px solid var(--sheet);border-radius:9px;padding:2px 6px;font:inherit;font-size:12px;text-align:left;overflow:hidden;cursor:pointer;box-shadow:0 3px 10px rgba(20,40,60,.28);line-height:1.2}
+.tmd b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tmd span{font-size:11px;opacity:.9;white-space:nowrap}
 /* editor sheet */
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:10}
 .sheet>div{background:var(--sheet);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom,0px))}
@@ -244,6 +246,7 @@ textarea{resize:vertical;min-height:70px}
     <button class="btn" id="termBtn" type="button">Term dates</button>
     <button class="btn" id="bellBtn" type="button">Bell times</button>
     <button class="btn" id="taskBtn" type="button">Tasks</button>
+    <button class="btn" id="timedBtn" type="button">+ Timed event</button>
     <span id="fileMsg" class="fmsg">Open the folder where your Day book files live (the same school folder as the Class Tracker works) to load and save. Nothing is stored in this browser.</span>
   </div>
   <input type="file" id="fileIn" accept=".csv,text/csv" multiple hidden>
@@ -282,7 +285,7 @@ const to12=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?m[1].padStart(2
 const bellText=(d,i)=>{const b=settings.bells[bellSet(d)][i]||['',''];return b[0]||b[1]?to12(b[0])+(b[1]?'–'+to12(b[1]):''):''};
 
 let settings=DEFAULT_SETTINGS();
-let days={}, bdays={}, tasks=[], dirtyTasks=false, cats=[], catsInit=false, dirtyCats=false, plan=[], dirtyPlan=false, events=[], dirtyEvents=false, tpls=[], tplInit=false, dirtyTpls=false, lastAuto=[];
+let days={}, bdays={}, tasks=[], dirtyTasks=false, cats=[], catsInit=false, dirtyCats=false, plan=[], dirtyPlan=false, events=[], dirtyEvents=false, timed=[], dirtyTimed=false, tpls=[], tplInit=false, dirtyTpls=false, lastAuto=[];
 const today=ymd(new Date());
 let cur=mondayOf(today);
 {const g=parse(today).getDay();if(g===6||g===0)cur=addDays(mondayOf(today),7)}
@@ -331,6 +334,10 @@ function loadPlan(text){plan=parseCSV(text).rows.filter(r=>isDate(r.date)&&r.slo
 const newId=pre=>pre+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const EC=['id','date','end','title','category'];
 function loadEvents(text){events=parseCSV(text).rows.filter(r=>isDate(r.date)&&r.title).map((r,n)=>({id:r.id||('e'+n),date:r.date,end:isDate(r.end)?r.end:'',title:r.title,category:r.category||''}))}
+const TMC=['id','date','start','end','title','category','notes'];
+const tmin=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?+m[1]*60+ +m[2]:null};
+const tclock=m=>pad(Math.floor(m/60))+':'+pad(m%60);
+function loadTimed(text){timed=parseCSV(text).rows.filter(r=>isDate(r.date)&&r.title&&tmin(r.start)!=null).map((r,n)=>({id:r.id||('t'+n),date:r.date,start:tclock(tmin(r.start)),end:tmin(r.end)!=null&&tmin(r.end)>tmin(r.start)?tclock(tmin(r.end)):tclock(tmin(r.start)+30),title:r.title,category:r.category||'',notes:r.notes||''}))}
 const TPC=['name','title','before','days','effort','priority','group'];
 function loadTpls(text){const r=parseCSV(text);tpls=[];r.rows.filter(x=>x.name&&x.title).forEach(x=>{let t=tpls.find(k=>k.name===x.name);if(!t)tpls.push(t={name:x.name,lines:[]});t.lines.push({title:x.title,before:+x.before||0,days:Math.max(1,+x.days||1),effort:Math.max(0,+x.effort||0),priority:PRI.includes(x.priority)?x.priority:'normal',group:(x.group||'').trim()})});tplInit=!!r.head.length}
 const tplRows=()=>tpls.flatMap(t=>t.lines.map(l=>({name:t.name,title:l.title,before:l.before,days:l.days,effort:l.effort||'',priority:l.priority==='normal'?'':l.priority,group:l.group||''})));
@@ -538,12 +545,13 @@ async function saveNow(){
   if(!dir){downloadBlob('daybook.csv',new Blob([toCSV(DC,dayRows())],{type:'text/csv'}));
     if(tasks.length)downloadBlob('daybook-tasks.csv',new Blob([toCSV(TC,taskRows())],{type:'text/csv'}));
     if(events.length||dirtyEvents)downloadBlob('daybook-events.csv',new Blob([toCSV(EC,events)],{type:'text/csv'}));
+    if(timed.length||dirtyTimed)downloadBlob('daybook-timed.csv',new Blob([toCSV(TMC,timed)],{type:'text/csv'}));
     if(tplInit&&(tpls.length||dirtyTpls))downloadBlob('daybook-templates.csv',new Blob([toCSV(TPC,tplRows())],{type:'text/csv'}));
     if(plan.length||dirtyPlan)downloadBlob('daybook-plan.csv',new Blob([toCSV(PC,plan)],{type:'text/csv'}));
     if(catsInit&&(cats.length||dirtyCats))downloadBlob('daybook-categories.csv',new Blob([toCSV(CC,cats)],{type:'text/csv'}));
     dirty=false;updateBar();setMsg('daybook.csv'+(tasks.length?' and daybook-tasks.csv':'')+' downloaded. Save them over the old ones in your folder.');return}
   saving=saving.then(async()=>{
-    try{await writeFile('daybook.csv',toCSV(DC,dayRows()));if(tasks.length||dirtyTasks)await writeFile('daybook-tasks.csv',toCSV(TC,taskRows()));if(catsInit&&(cats.length||dirtyCats))await writeFile('daybook-categories.csv',toCSV(CC,cats));if(plan.length||dirtyPlan)await writeFile('daybook-plan.csv',toCSV(PC,plan));if(events.length||dirtyEvents)await writeFile('daybook-events.csv',toCSV(EC,events));if(tplInit&&(tpls.length||dirtyTpls))await writeFile('daybook-templates.csv',toCSV(TPC,tplRows()));
+    try{await writeFile('daybook.csv',toCSV(DC,dayRows()));if(tasks.length||dirtyTasks)await writeFile('daybook-tasks.csv',toCSV(TC,taskRows()));if(catsInit&&(cats.length||dirtyCats))await writeFile('daybook-categories.csv',toCSV(CC,cats));if(plan.length||dirtyPlan)await writeFile('daybook-plan.csv',toCSV(PC,plan));if(events.length||dirtyEvents)await writeFile('daybook-events.csv',toCSV(EC,events));if(timed.length||dirtyTimed)await writeFile('daybook-timed.csv',toCSV(TMC,timed));if(tplInit&&(tpls.length||dirtyTpls))await writeFile('daybook-templates.csv',toCSV(TPC,tplRows()));
       await writeFile('daybook-settings.csv',toCSV(['key','value'],Object.keys(settings.so).map(k=>({key:k,value:settings.so[k]})).concat(['mon','other'].flatMap(g=>settings.bells[g].map((b,i)=>({key:'bell-'+g+'-'+(i+1),value:b[0]||b[1]?b[0]+'-'+b[1]:''}))))
         .concat([{key:'cycle',value:settings.cycle},{key:'weekA',value:settings.weekA},{key:'free-breaks',value:settings.freeBreaks?'yes':''},{key:'lines',value:settings.lines?'yes':''}])
         .concat(Object.keys(settings.ln).filter(k=>settings.ln[k].course).map(k=>({key:'ln-'+k,value:settings.ln[k].course+'|'+(settings.ln[k].label||'').replace(/\|/g,'')})))
@@ -568,6 +576,7 @@ async function openFolder(force,quiet){
     const s=await readHandle('daybook-settings.csv');loadSettings(s?await s.text():'');defaultTerms();
     const ck=await readHandle('daybook-categories.csv');catsInit=false;cats=[];if(ck)loadCats(await ck.text());dirtyCats=false;
     const ev=await readHandle('daybook-events.csv');loadEvents(ev?await ev.text():'');dirtyEvents=false;
+    const tm=await readHandle('daybook-timed.csv');loadTimed(tm?await tm.text():'');dirtyTimed=false;
     const tp=await readHandle('daybook-templates.csv');tplInit=false;tpls=[];if(tp)loadTpls(await tp.text());dirtyTpls=false;
     const pl=await readHandle('daybook-plan.csv');loadPlan(pl?await pl.text():'');dirtyPlan=false;
     const tk=await readHandle('daybook-tasks.csv');loadTasks(tk?await tk.text():'');dirtyTasks=false;checkReminders();sideRefresh();
@@ -582,7 +591,8 @@ $('fileIn').onchange=async ev=>{
   const files=[...ev.target.files];ev.target.value='';if(!files.length)return;
   dir=null;handles={};let got=0;
   for(const f of files){
-    if(/categor/i.test(f.name)){loadCats(await f.text());got++}
+    if(/timed/i.test(f.name)){loadTimed(await f.text());got++}
+    else if(/categor/i.test(f.name)){loadCats(await f.text());got++}
     else if(/event/i.test(f.name)){loadEvents(await f.text());got++}
     else if(/template/i.test(f.name)){loadTpls(await f.text());got++}
     else if(/plan/i.test(f.name)){loadPlan(await f.text());got++}
@@ -678,9 +688,11 @@ function render(){
   if(view==='tasks')return renderTimeline();
   if(view==='today')return renderToday();
   $('grid').className='grid';
+  const lastEnd=d=>{for(let i=PERIODS-1;i>=0;i--){const b=bellMins(d,i);if(b)return b[1]}return null};
+  const needAfter=[0,1,2,3,4].some(k=>{const d=addDays(cur,k),le=lastEnd(d);return le!=null&&timed.some(t=>t.date===d&&tmin(t.end)>le)});
   const gtop=$('grid').getBoundingClientRect().top+window.scrollY,
     extraH=ORDER.reduce((h,sl)=>{let m=0;for(let k=0;k<5;k++){const d=addDays(cur,k);if(slotPieces(d,sl).length)m=Math.max(m,slotTop(sl,false)+SECROW*secCount(d,sl)-(BANDSEC[sl]?40:72))}return h+Math.max(0,m)},0),
-    U=Math.round(Math.max(46,Math.min(104,(window.innerHeight-gtop-20-40-48-extraH-96)/7.25))),fit=U<96;
+    U=Math.round(Math.max(46,Math.min(104,(window.innerHeight-gtop-20-40-48-extraH-96)/(7.25+(needAfter?1:0))))),fit=U<96;
   $('grid').classList.toggle('fit',fit);$('grid').style.setProperty('--u',U+'px');
   const mon=cur, fri=addDays(mon,4);
   const a=parse(mon),b=parse(fri);
@@ -690,12 +702,13 @@ function render(){
   $('title').replaceChildren(document.createTextNode(tw),
     el('small',{},'Week of '+a.getDate()+' '+MON[a.getMonth()]+(a.getMonth()!==b.getMonth()?' to '+b.getDate()+' '+MON[b.getMonth()]:'')+' '+a.getFullYear()+wl+(mon===mondayOf(today)?' · This week':'')));
   const kids=[el('div')];
-  for(let k=0;k<5;k++){const d=addDays(mon,k),o=offInfo(d);kids.push(el('div',{class:'dh'+(d===today?' today':'')},DOW[parse(d).getDay()],el('span',{},String(parse(d).getDate())),o?el('div',{class:'off'},o.label||'No school'):null,...eventsOn(d).slice(0,2).map(e=>el('div',{class:'evtag',title:(e.category?e.category+' · ':'')+e.title,style:'background:'+(catColour(e.category)||'#7A1F36')+';color:'+inkFor(catColour(e.category)||'#7A1F36')},e.title))))}
+  const dhDrop={ondragover:ev=>{if(ev.dataTransfer.types.includes('text/keydate'))ev.preventDefault()}};
+  for(let k=0;k<5;k++){const d=addDays(mon,k),o=offInfo(d);kids.push(el('div',{class:'dh'+(d===today?' today':''),...dhDrop,ondrop:ev=>{const id=ev.dataTransfer.getData('text/keydate');if(id){ev.preventDefault();moveKeyDate(id,d)}}},DOW[parse(d).getDay()],el('span',{},String(parse(d).getDate())),o?el('div',{class:'off'},o.label||'No school'):null,...eventsOn(d).slice(0,2).map(e=>el('div',{class:'evtag',draggable:'true',ondragstart:ev=>{ev.dataTransfer.setData('text/keydate',e.id);ev.dataTransfer.effectAllowed='move'},title:(e.category?e.category+' · ':'')+e.title+' (drag to another day)',style:'background:'+(catColour(e.category)||'#7A1F36')+';color:'+inkFor(catColour(e.category)||'#7A1F36')},e.title))))}
   // breaks: heights are fractions of a period (104px): recess/lunch/roll call half, Monday assembly a quarter
   const brk=(label,h0,monOnly,bk)=>{const h=Math.round(h0*U/104);kids.push(el('div'));
     const bar=(d)=>{if(!bk)return el('div',{class:'brk',style:'height:'+h+'px'},label);
       const x=bandInfo(d,bk),K=x&&KINDS[x.kind];
-      return slotWrap(d,bk,el('button',{type:'button',class:'brk ed',style:'height:'+h+'px'+(K?';background:'+K.cc+';color:'+inkFor(K.cc):''),onclick:()=>openBand(d,bk)},
+      return slotWrap(d,bk,el('button',{type:'button',class:'brk ed',style:'height:'+h+'px'+(K?';background:'+K.cc+';color:'+inkFor(K.cc):''),draggable:K?'true':false,ondragstart:ev=>{ev.dataTransfer.setData('text/band',d+'|'+bk);ev.dataTransfer.effectAllowed='move'},onclick:()=>openBand(d,bk)},
         K?label+' · '+K.n+(x.text?': '+x.text:''):label))};
     for(let k=0;k<5;k++)kids.push(monOnly&&k>0?el('div'):bar(addDays(mon,k)))};
   const AFTER={1:[['Assembly',26,true],['Recess',52,false,'re']],3:[['Lunch',52,false,'lu']]};
@@ -717,6 +730,7 @@ function render(){
     }
     (AFTER[i]||[]).forEach(b=>brk(b[0],b[1],b[2],b[3]));
   }
+  if(needAfter){kids.push(el('div'));for(let k=0;k<5;k++)kids.push(el('div',{class:'brk','data-after':addDays(mon,k),style:'height:'+U+'px'},'After school'))}
   kids.push(el('div',{class:'upl'},'Starting'));
   for(let k=0;k<5;k++){const d=addDays(mon,k),isT=d===today;
     const list=tasks.filter(t=>!t.done&&((t.start||t.due)===d||(isT&&!t.start&&t.due&&t.due<today)||(isT&&t.start&&t.start<today&&t.due&&t.due<today))).sort((x,y)=>(({high:0,'':1,low:2})[x.priority||'']-({high:0,'':1,low:2})[y.priority||''])||(x.order||0)-(y.order||0));
@@ -731,6 +745,93 @@ function render(){
     box.addEventListener('drop',ev=>{const id=ev.dataTransfer.getData('text/task');box.classList.remove('dropok');if(!id)return;ev.preventDefault();setStart(id,d)});
     kids.push(box)}
   $('grid').replaceChildren(...kids);
+  placeTimed(mon);
+}
+const bellMins=(d,i)=>{const b=settings.bells[bellSet(d)][i]||['',''],s=tmin(b[0]),e=tmin(b[1]);return s!=null&&e!=null&&e>s?[s,e]:null};
+/* timed events: each sits at its real clock time, interpolated between the bell times of the day's periods (so it can fall between periods, in a break, before or after school) */
+let TA={};
+const timedMin=(A,y)=>{if(y<=A[0][1])return A[0][0];const z=A[A.length-1];if(y>=z[1])return z[0];
+  for(let n=1;n<A.length;n++)if(y<=A[n][1]){const p=A[n-1],q=A[n];return p[0]+(q[0]-p[0])*(y-p[1])/(q[1]-p[1])}return z[0]};
+function dragTimed(ev,t,node){
+  if(ev.button>0)return;
+  const g=$('grid'),sx=ev.clientX,sy=ev.clientY,l0=parseFloat(node.style.left),t0=parseFloat(node.style.top);let moved=false;
+  node.setPointerCapture(ev.pointerId);
+  const mv=e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(!moved&&Math.hypot(dx,dy)<5)return;moved=true;
+    node.style.left=(l0+dx)+'px';node.style.top=(t0+dy)+'px';node.style.zIndex=20;node.style.opacity='.85'};
+  const up=e=>{node.removeEventListener('pointermove',mv);node.removeEventListener('pointerup',up);node.removeEventListener('pointercancel',up);
+    if(!moved){openTimed(t.id);return}
+    node.dataset.moved='1';
+    if(e.type==='pointercancel'){render();return}
+    const gr=g.getBoundingClientRect(),cx=e.clientX-gr.left,top=t0+(e.clientY-sy);
+    const day=Object.keys(TA).find(d=>cx>=TA[d].L&&cx<TA[d].L+TA[d].W)||t.date,Z=TA[day];
+    if(!Z||!Z.A.length){render();return}
+    const dur=tmin(t.end)-tmin(t.start);
+    let m=Math.round(timedMin(Z.A,top)/5)*5;m=Math.max(0,Math.min(24*60-dur,m));
+    const o=timed.find(x=>x.id===t.id);o.date=day;o.start=tclock(m);o.end=tclock(m+dur);
+    dirtyTimed=true;persist();render()};
+  node.addEventListener('pointermove',mv);node.addEventListener('pointerup',up);node.addEventListener('pointercancel',up);
+}
+function placeTimed(mon){
+  TA={};
+  const g=$('grid'),gr=g.getBoundingClientRect();
+  g.querySelectorAll('.tmd').forEach(n=>n.remove());
+  const dhs=[...g.querySelectorAll('.dh')];
+  for(let k=0;k<5;k++){
+    const d=addDays(mon,k),list=timed.filter(t=>t.date===d).sort((a,b)=>tmin(a.start)-tmin(b.start)||tmin(a.end)-tmin(b.end));
+    if(!dhs[k])continue;
+    const dh=dhs[k].getBoundingClientRect(),L=dh.left-gr.left,W=dh.width;
+    let A=[];
+    for(let i=0;i<PERIODS;i++){const b=bellMins(d,i),w=g.querySelector('.slot[data-d="'+d+'"][data-slot="p'+(i+1)+'"]');if(!b||!w)continue;const r=w.getBoundingClientRect();A.push([b[0],r.top-gr.top],[b[1],r.bottom-gr.top])}
+    A=A.sort((a,b)=>a[0]-b[0]).filter((a,n,x)=>!n||a[0]>x[n-1][0]);
+    if(!A.length&&!list.length)continue;
+    if(!A.length){ // no bell times for this day: list them in the day heading instead
+      dhs[k].append(...list.map(t=>{const cc=catColour(t.category)||TIMEDCOL;return el('div',{class:'evtag tmh',title:t.title,style:'background:'+cc+';color:'+inkFor(cc),onclick:()=>openTimed(t.id)},t.start+' '+t.title)}));continue}
+    const bs=g.querySelector('.slot[data-d="'+d+'"][data-slot="bs"]'),af=g.querySelector('[data-after="'+d+'"]');
+    A.unshift([A[0][0]-90,(bs?bs.getBoundingClientRect().top:dh.bottom)-gr.top]);
+    if(af)A.push([A[A.length-1][0]+60,af.getBoundingClientRect().bottom-gr.top]);
+    TA[d]={A,L,W};
+    if(!list.length)continue;
+    const Y=m=>{if(m<=A[0][0])return A[0][1];const z=A[A.length-1];if(m>=z[0])return z[1];
+      for(let n=1;n<A.length;n++)if(m<=A[n][0]){const p=A[n-1],q=A[n];return p[1]+(q[1]-p[1])*(m-p[0])/(q[0]-p[0])}return z[1]};
+    // lanes for overlapping events
+    const lane=[],ends=[];
+    list.forEach(t=>{let n=ends.findIndex(e=>e<=tmin(t.start));if(n<0){n=ends.length}ends[n]=tmin(t.end);lane.push(n)});
+    const lanes=Math.max(1,ends.length),x0=L+W*0.26,w0=(W*0.74)/lanes;
+    list.forEach((t,n)=>{
+      const y1=Y(tmin(t.start)),y2=Y(tmin(t.end)),cc=catColour(t.category)||TIMEDCOL;
+      g.append(el('button',{type:'button',class:'tmd',title:t.title+' · '+t.start+'–'+t.end+(t.notes?'\n'+t.notes:''),
+        style:'left:'+(x0+lane[n]*w0)+'px;width:'+(w0-2)+'px;top:'+y1+'px;height:'+Math.max(20,y2-y1)+'px;background:'+cc+';color:'+inkFor(cc),onpointerdown:ev=>dragTimed(ev,t,ev.currentTarget)},
+        el('b',{},t.title),el('span',{},t.start+'–'+t.end)))});
+  }
+}
+const TIMEDCOL='#6B4FA0';
+function openTimed(id,d0){
+  const old=id&&timed.find(x=>x.id===id);
+  const dflt=()=>view==='today'?tdDate:view==='week'&&today>=cur&&today<=addDays(cur,4)?today:view==='week'?cur:(g=>g===6?addDays(today,2):g===0?addDays(today,1):today)(parse(today).getDay());
+  const t=old?{...old}:{id:'',date:d0||dflt(),start:'',end:'',title:'',category:'',notes:''};
+  sheet((body,close)=>{
+    const msg=el('div',{class:'note',style:'color:var(--warn);display:none'});
+    const bad=m=>{msg.textContent=m;msg.style.display=m?'block':'none'};
+    const ok=()=>{if(!t.title.trim()){bad('Give it a title.');return false}if(!isDate(t.date)){bad('Pick a date.');return false}
+      if(tmin(t.start)==null){bad('Set a start time.');return false}
+      if(tmin(t.end)==null)t.end=tclock(tmin(t.start)+30);
+      if(tmin(t.end)<=tmin(t.start)){bad('The end time must be after the start time.');return false}return true};
+    const sv=el('button',{class:'btn solid',type:'button',onclick:()=>{if(!ok())return;
+      const r={id:old?old.id:newId('t'),date:t.date,start:t.start,end:t.end,title:t.title.trim(),category:t.category,notes:t.notes};
+      if(old)timed[timed.indexOf(old)]=r;else timed.push(r);dirtyTimed=true;persist();close()}},old?'Save':'Add');
+    put(body,el('h2',{},old?'Timed event':'Add a timed event'),
+      el('div',{class:'sub'},'Type the exact start and end time. It is drawn on the week at that time, even between periods or in a break.'),
+      el('label',{class:'f',style:'margin-top:10px'},el('span',{class:'sub'},'Title'),el('input',{type:'text',value:t.title,placeholder:'e.g. Staff meeting, Parent call',oninput:ev=>{t.title=ev.target.value}})),
+      el('div',{style:'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px'},
+        el('label',{class:'f'},el('span',{class:'sub'},'Date'),el('input',{type:'date',value:t.date,onchange:ev=>{t.date=ev.target.value}})),
+        el('label',{class:'f'},el('span',{class:'sub'},'Start'),el('input',{type:'time',value:t.start,onchange:ev=>{t.start=ev.target.value}})),
+        el('label',{class:'f'},el('span',{class:'sub'},'End'),el('input',{type:'time',value:t.end,onchange:ev=>{t.end=ev.target.value}}))),
+      el('label',{class:'f',style:'margin-top:8px'},el('span',{class:'sub'},'Colour (category)'),el('select',{onchange:ev=>{t.category=ev.target.value}},el('option',{value:''},'Purple (none)'),...cats.map(k=>el('option',{value:k.name,selected:t.category===k.name},k.name)))),
+      el('label',{class:'f',style:'margin-top:8px'},el('span',{class:'sub'},'Notes (optional)'),el('textarea',{oninput:ev=>{t.notes=ev.target.value}},t.notes)),
+      msg,
+      el('div',{class:'tools'},sv,el('button',{class:'btn',type:'button',onclick:close},'Cancel'),
+        old?el('button',{class:'btn',type:'button',style:'margin-left:auto;color:var(--warn)',onclick:()=>{timed.splice(timed.indexOf(old),1);dirtyTimed=true;persist();close()}},'Delete'):null));
+  },true);
 }
 function setStart(id,d){
   const t=tasks.find(x=>x.id===id);if(!t)return false;
@@ -799,6 +900,19 @@ function openEdit(d,i){
   draw();$('edit').hidden=false;
 }
 
+function moveBand(d,b,d2,b2){
+  const x=bandInfo(d,b);if(!x||(d===d2&&b===b2))return;
+  const kind=x.kind,text=x.text||'';
+  if(settings.bk[parse(d).getDay()+'-'+b])(bdays[d]||(bdays[d]={}))[b]={kind:'',text:''};
+  else if(bdays[d]){delete bdays[d][b];if(!Object.keys(bdays[d]).length)delete bdays[d]}
+  (bdays[d2]||(bdays[d2]={}))[b2]={kind,text};
+  persist();render();
+}
+function moveKeyDate(id,d2){
+  const e=events.find(z=>z.id===id);if(!e||e.date===d2)return;
+  const span=e.end?Math.round((parse(e.end)-parse(e.date))/864e5):0;
+  e.date=d2;e.end=span>0?addDays(d2,span):'';dirtyEvents=true;persist();render();sideRefresh();
+}
 function openBand(d,b){
   const cur=bandInfo(d,b)||{kind:'',text:''},dow=parse(d).getDay(),key=dow+'-'+b,x=parse(d);
   const st={kind:cur.kind||'',text:cur.text||'',repeat:!(bdays[d]&&bdays[d][b])};
@@ -913,6 +1027,7 @@ function renderToday(){
   const left=[];
   if(off)left.push(el('div',{class:'banner',style:'margin:0 0 10px'},off.label||'No school'));
   eventsOn(d).forEach(e=>left.push(el('div',{class:'banner',style:'margin:0 0 10px;border-left:5px solid '+(catColour(e.category)||'#7A1F36')},(e.category?e.category+' · ':'')+e.title)));
+  timed.filter(t=>t.date===d).sort((a,b)=>tmin(a.start)-tmin(b.start)).forEach(t=>left.push(el('div',{class:'banner',style:'margin:0 0 10px;cursor:pointer;border-left:5px solid '+(catColour(t.category)||TIMEDCOL),onclick:()=>openTimed(t.id)},t.start+'–'+t.end+' · '+t.title)));
   left.push(el('div',{class:'card',style:'padding:6px 14px 10px;border-radius:18px;background:var(--sheet);border:1px solid var(--line)'},
     el('div',{style:'display:flex;justify-content:space-between;align-items:baseline;padding:8px 0'},el('h3',{},'Schedule'),el('span',{class:'sub'},free?free+' h free':'')),...sched));
   // tasks
@@ -1147,6 +1262,10 @@ function slotWrap(d,slot,node){
   const w=el('div',{class:'slot'},node);w.dataset.d=d;w.dataset.slot=slot;
   const ps=slotPieces(d,slot);
   const can=ev=>ev.dataTransfer&&(ev.dataTransfer.types.includes('text/task')||ev.dataTransfer.types.includes('text/alloc'));
+  if(BANDKEY[slot]){
+    w.addEventListener('dragover',ev=>{if(ev.dataTransfer.types.includes('text/band')){ev.preventDefault();w.classList.add('dropok')}});
+    w.addEventListener('drop',ev=>{const v=ev.dataTransfer.getData('text/band');if(!v)return;ev.preventDefault();ev.stopPropagation();w.classList.remove('dropok');const [sd,sb]=v.split('|');moveBand(sd,sb,d,slot)});
+  }
   w.addEventListener('dragover',ev=>{if(can(ev)){ev.preventDefault();w.classList.add('dropok')}});
   w.addEventListener('dragleave',ev=>{if(!w.contains(ev.relatedTarget))w.classList.remove('dropok')});
   w.addEventListener('drop',ev=>{if(!can(ev))return;ev.preventDefault();ev.stopPropagation();w.classList.remove('dropok');dropInto(ev,d,slot,0)});
@@ -1574,6 +1693,7 @@ $('vTerm').onclick=()=>{view='term';render()};
 $('vTasks').onclick=()=>{view='tasks';render()};
 $('vToday').onclick=()=>{view='today';render()};
 $('taskBtn').onclick=openTasks;
+$('timedBtn').onclick=()=>openTimed(null);
 $('bellBtn').onclick=()=>sheet((body,close)=>{
   const group=(g,label)=>el('div',{},el('h3',{},label),...settings.bells[g].map((b,i)=>el('div',{style:'display:grid;grid-template-columns:60px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px'},
     el('span',{class:'sub'},'Period '+(i+1)),
