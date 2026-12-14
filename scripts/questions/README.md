@@ -47,3 +47,5 @@ north line. Append the returned string to a prompt, or put several in `figs(...)
 
 Standard 1 sheets are kept short: `--tier=3 --conc=3 --rev=2` keeps that many questions per card, spread from easiest to hardest
 (a question that leans on another, e.g. "the same bag", is skipped). The spec keeps the full bank.
+
+`--drop=1,3,5` leaves those tiers off the sheet (their We Do slides join the nearest kept tier).
