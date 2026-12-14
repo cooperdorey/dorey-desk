@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Dorey Desk · My lessons</title>
+<style>
+:root{--ink:#1D232B;--muted:#667;--paper:#F4F2EC;--sheet:#fff;--line:#d8d4c8;--brand:#1F5B4A;--bad:#B3261E;--badbg:#FCEBE9}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:640px;margin:0 auto;padding:22px 16px 60px}
+h1{font-family:Palatino,Georgia,serif;font-size:28px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:14px}
+.card{background:var(--sheet);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:16px}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;font:inherit}
+button{font:inherit;border:0;border-radius:999px;padding:11px 20px;cursor:pointer;background:var(--brand);color:#fff;margin-top:16px}
+button.ghost{background:transparent;color:var(--brand);border:1px solid var(--line);margin:0}
+.err{color:var(--bad);margin-top:10px;font-size:14px;min-height:20px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.box{border:2px solid var(--bad);background:var(--badbg);border-radius:14px;padding:12px 14px;margin-top:12px}
+.box h2{margin:0 0 6px;font-size:15px;color:var(--bad)}h2.o{font-size:15px;margin:18px 0 4px}
+.l{display:flex;gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}.l:last-child{border:0}
+.l b{min-width:44px}.l a{color:var(--brand);text-decoration:none;font-weight:600}.l a:hover{text-decoration:underline}
+.ok{font-size:18px;margin:6px 0 0}
+</style></head><body><main id="app"></main>
+<script>
+// Firebase web config is public by design; access is controlled by the Firestore / Storage rules.
+const CFG={apiKey:"AIzaSyBUfWhRQ1wl9YU1BF5YGEu61sP5ROaMcQo",projectId:"dorey-desk-classes"};
+const DOMAIN='dorey.local',$=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let sess=null; // held in memory only: nothing about the student is stored in the browser
+
+function loginView(msg){
+  app.innerHTML='<h1>My lessons</h1><div class="sub">Dorey Desk</div><form class="card" id="f"><label for="u">Student ID</label><input id="u" autocomplete="username" autocapitalize="characters" placeholder="e.g. 12ADV-07" required>'
+   +'<label for="p">Password</label><input id="p" type="password" autocomplete="current-password" required><button>Log in</button><div class="err" id="e">'+esc(msg||'')+'</div></form>';
+  $('#f').onsubmit=async ev=>{ev.preventDefault();$('#e').textContent='';
+    try{await login($('#u').value.trim(),$('#p').value);await show()}catch(e){$('#e').textContent=e.message;$('#p').value=''}};
+}
+async function login(id,pw){
+  const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+CFG.apiKey,{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({email:id.toLowerCase()+'@'+DOMAIN,password:pw,returnSecureToken:true})});
+  const j=await r.json();
+  if(!r.ok)throw new Error(/TOO_MANY/.test(JSON.stringify(j))?'Too many tries. Wait a few minutes and try again.':'That ID or password isn’t right.');
+  sess={token:j.idToken,id:id.toLowerCase()};
+}
+const val=v=>v==null?null:'stringValue' in v?v.stringValue:'booleanValue' in v?v.booleanValue:'integerValue' in v?+v.integerValue:'timestampValue' in v?v.timestampValue:'arrayValue' in v?(v.arrayValue.values||[]).map(val):'mapValue' in v?Object.fromEntries(Object.entries(v.mapValue.fields||{}).map(([k,x])=>[k,val(x)])):null;
+async function show(){
+  const r=await fetch('https://firestore.googleapis.com/v1/projects/'+CFG.projectId+'/databases/(default)/documents/students/'+encodeURIComponent(sess.id),{headers:{Authorization:'Bearer '+sess.token}});
+  let d=null;
+  if(r.ok){const j=await r.json();d=Object.fromEntries(Object.entries(j.fields||{}).map(([k,v])=>[k,val(v)]))}
+  else if(r.status!==404){sess=null;return loginView('Couldn’t load your lessons. Try again.')}
+  const owed=(d&&d.owed)||[],naw=owed.filter(o=>o.naw),rest=owed.filter(o=>!o.naw);
+  const row=o=>'<div class="l"><b>'+esc(o.code)+'</b>'+(o.lesson?'<a href="../#'+encodeURI(o.lesson)+'">'+esc(o.title||'Open lesson')+'</a>':'<span>'+esc(o.title)+'</span>')+'</div>';
+  app.innerHTML='<div class="top"><div><h1>My lessons</h1><div class="sub">'+esc(sess.id.toUpperCase())+(d&&d.classes?' · '+esc(d.classes.join(', ')):'')+'</div></div><button class="ghost" id="out">Log out</button></div>'
+   +'<div class="card">'+(owed.length?
+      (naw.length?'<div class="box"><h2>N-award: must be completed ('+naw.length+')</h2>'+naw.map(row).join('')+'</div>':'')
+      +(rest.length?'<h2 class="o">'+(naw.length?'Other lessons':'Lessons to catch up')+' ('+rest.length+')</h2>'+rest.map(row).join(''):'')
+      :'<div class="ok">You’re all caught up. ✔</div>')
+   +'</div>'+(d&&d.updated?'<div class="sub" style="margin-top:10px">Updated '+new Date(d.updated).toLocaleDateString('en-AU',{day:'numeric',month:'short'})+'</div>':'');
+  $('#out').onclick=()=>{sess=null;loginView()};
+}
+loginView();
+</script></body></html>
