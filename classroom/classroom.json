@@ -18,5 +18,10 @@
   "file": "sheets.html",
   "name": "Sheet builder",
   "desc": "Join the practice sheets of several lessons into one PDF: a whole topic, or the lessons you taught in a week, a term or a date range. Optional cover, contents and worked solutions at the back."
+ },
+ {
+  "file": "student-logins.html",
+  "name": "Student logins",
+  "desc": "Make a login (student ID and password) for each student in your class folder, print password slips, and send each student the lessons they owe to the student site. Names stay on your computer."
  }
 ]

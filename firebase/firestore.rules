@@ -1,20 +1,22 @@
 rules_version = '2';
-// classes/<CLASS>/items/<ID> is the list of lessons and files pushed to a class.
-// Students can read only their own classes' items, and only once releaseAt has
-// passed (blank = released). No browser writes.
+// Logins are `<student id>@dorey.local`; the teacher is `teacher@dorey.local`.
+// students/<id> (id lower-case): that student's classes and owed lessons. The student reads their own;
+// only the teacher writes (from classroom/student-logins.html).
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /classes/{cls}/items/{item} {
-      allow read: if request.auth != null
-                  && request.auth.token.classes is list
-                  && cls in request.auth.token.classes
-                  && (!('releaseAt' in resource.data) || resource.data.releaseAt == null || resource.data.releaseAt <= request.time);
-      allow write: if false;
-    }
-    // students/<id>: one student's own catch-up list (written by push_catchup.js)
+    function me() { return request.auth != null && request.auth.token.email != null; }
+    function teacher() { return me() && request.auth.token.email == 'teacher@dorey.local'; }
     match /students/{id} {
-      allow read: if request.auth != null && request.auth.token.studentId.lower() == id;
-      allow write: if false;
+      allow read: if me() && request.auth.token.email == id + '@dorey.local';
+      allow write: if teacher();
+    }
+    // classes/<CLASS>/items/<ID>: lessons and files pushed to a class (later). Readable by students
+    // whose own list names the class, once releaseAt (if any) has passed.
+    match /classes/{cls}/items/{item} {
+      allow read: if me()
+                  && cls in get(/databases/$(database)/documents/students/$(request.auth.token.email.split('@')[0])).data.classes
+                  && (!('releaseAt' in resource.data) || resource.data.releaseAt == null || resource.data.releaseAt <= request.time);
+      allow write: if teacher();
     }
     match /{document=**} { allow read, write: if false; }
   }

@@ -1,14 +1,12 @@
 rules_version = '2';
-// Files under classes/<CLASS>/ can be read only by a signed-in student whose
-// token lists that class. Nobody can write from a browser: uploads are made by
-// the Push script (Admin SDK), which bypasses these rules.
+// For later (protected files; needs Firebase's paid Blaze plan to switch Storage on).
+// Files under classes/<CLASS>/ are readable by a signed-in student whose students/<id> list names that class.
 service firebase.storage {
   match /b/{bucket}/o {
     match /classes/{cls}/{allPaths=**} {
-      allow read: if request.auth != null
-                  && request.auth.token.classes is list
-                  && cls in request.auth.token.classes;
-      allow write: if false;
+      allow read: if request.auth != null && request.auth.token.email != null
+                  && cls in firestore.get(/databases/(default)/documents/students/$(request.auth.token.email.split('@')[0])).data.classes;
+      allow write: if request.auth != null && request.auth.token.email == 'teacher@dorey.local';
     }
     match /{allPaths=**} { allow read, write: if false; }
   }
