@@ -233,6 +233,33 @@ dialog .row{margin-top:12px}
   #printArea .bwPrint th.bm,#printArea .bwPrint td.bm{width:16mm;text-align:center;font-weight:bold}
   #printArea .bwPrint th small{display:block;font-weight:400;font-size:7pt;line-height:1.15;padding:0 1mm}
 }
+
+.lb{background:linear-gradient(160deg,#16302C,#0F2421);border-radius:18px;padding:22px 18px 18px;color:#F4F1E6;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.lb .ttl{text-align:center;font-family:var(--card);font-size:22px;letter-spacing:.04em;margin:0 0 2px;color:#FFE680}
+.lb .sub{text-align:center;font-size:13px;color:#A9C2BC;margin:0 0 18px}
+.pod{display:flex;justify-content:center;align-items:flex-end;gap:14px;margin:0 0 20px}
+.pod .p{flex:1;max-width:230px;text-align:center;border-radius:14px 14px 0 0;padding:14px 8px 12px;position:relative}
+.pod .p1{background:linear-gradient(180deg,rgba(255,214,64,.28),rgba(255,214,64,.06));border:1px solid rgba(255,214,64,.55);padding-bottom:26px}
+.pod .p2{background:linear-gradient(180deg,rgba(210,218,228,.22),rgba(210,218,228,.05));border:1px solid rgba(210,218,228,.4)}
+.pod .p3{background:linear-gradient(180deg,rgba(214,150,90,.25),rgba(214,150,90,.05));border:1px solid rgba(214,150,90,.45)}
+.bub{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-weight:800;color:#3b2c00;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.pod .bub{width:54px;height:54px;font-size:24px;margin-bottom:8px}
+.pod .p1 .bub{width:72px;height:72px;font-size:32px;box-shadow:0 0 0 5px rgba(255,230,128,.35),0 0 26px rgba(255,214,64,.6)}
+.g1{background:linear-gradient(145deg,#FFE680,#E0A800)}.g2{background:linear-gradient(145deg,#F2F4F7,#A9B1BC)}.g3{background:linear-gradient(145deg,#F3C9A0,#B8733A)}
+.pod .nm{font-weight:700;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .mk{font-family:var(--card);font-size:34px;line-height:1.1;margin:2px 0}
+.pod .p1 .mk{font-size:44px;color:#FFE680}
+.pod .cs{font-size:12px;color:#A9C2BC}
+.lrow{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.07);border-radius:12px;padding:9px 12px;margin:0 0 7px;position:relative;overflow:hidden}
+.lrow .rk{width:32px;text-align:center;font-weight:800;font-size:17px;color:#A9C2BC}
+.lrow .who{flex:1;min-width:0}.lrow .who b{display:block;font-size:15px}.lrow .who span{font-size:12px;color:#A9C2BC}
+.lrow .bar2{position:absolute;left:0;bottom:0;height:3px;background:linear-gradient(90deg,#2E9E6B,#FFE680)}
+.lrow .sc{font-family:var(--card);font-size:24px;min-width:48px;text-align:right}
+.bp{padding:2px 10px;border-radius:10px;font-weight:700;font-size:12px;color:#173;white-space:nowrap}
+.hx{background:none;border:0;color:#7E9A94;cursor:pointer;font-size:13px;padding:2px 6px;opacity:.5}.hx:hover{opacity:1;color:#FFB4AB}
+.pod .hx{position:absolute;top:4px;right:4px}
+.lbempty{text-align:center;color:#A9C2BC;padding:18px 0}
+@media(max-width:560px){.pod{gap:6px}.pod .mk{font-size:26px}.pod .p1 .mk{font-size:34px}}
 </style>
 <link rel="stylesheet" href="../assets/theme.css?v=dev">
 <script src="../assets/folder.js?v=dev"></script>
@@ -259,15 +286,15 @@ dialog .row{margin-top:12px}
       <label class="f" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="hTop"> 90 and above only</label>
       <span id="hMsg" class="note" style="margin:0"></span>
     </div>
-    <div class="row" id="hAddRow">
+    <details class="card" style="padding:8px 12px;margin:0 0 14px"><summary style="cursor:pointer">Add a result</summary><div class="row" id="hAddRow" style="margin-top:8px">
       <label class="f">Year<input type="number" id="haYear" min="2000" max="2100" style="width:84px"></label>
       <label class="f">Course<input type="text" id="haCourse" list="hCourses" size="16" placeholder="Mathematics Advanced"></label>
       <label class="f">Student<input type="text" id="haStudent" size="20"></label>
       <label class="f">HSC mark<input type="text" inputmode="decimal" id="haScore" size="5" placeholder="0–100"></label>
       <button class="solid" id="haAdd">Add result</button>
-    </div>
+    </div></details>
     <datalist id="hCourses"></datalist>
-    <div class="card" style="padding:0;overflow-x:auto"><div id="hGrid"></div></div>
+    <div class="lb"><h2 class="ttl" id="hTitle">HSC Leaderboard</h2><p class="sub" id="hSub"></p><div id="hGrid"></div></div>
   </section>
 </div>
 
@@ -366,18 +393,25 @@ function drawHistoric(){
   fill($('hYear'),years,'All years');fill($('hCourse'),courses,'All courses');
   $('hCourses').innerHTML=[...new Set(courses.concat(S.classes.map(r=>r.course).filter(Boolean)))].map(c=>'<option value="'+esc(c)+'">').join('');
   if(!$('haYear').value)$('haYear').value=new Date().getFullYear();
-  if(!S.loaded){box.innerHTML='<p class="empty" style="padding:10px 12px;margin:0">Open your folder or files first.</p>';$('hMsg').textContent='';return}
+  if(!S.loaded){box.innerHTML='<p class="lbempty">Open your folder or files first.</p>';$('hMsg').textContent='';return}
   const top0=$('hTop').checked,min=90;
   const rows=hFilter().filter(x=>!top0||parseFloat(x.r.score)>=min).sort((a,b)=>(parseFloat(b.r.score)||-1)-(parseFloat(a.r.score)||-1)||a.r.student.localeCompare(b.r.student));
-  if(!rows.length){box.innerHTML='<p class="empty" style="padding:10px 12px;margin:0">'+(top0?'Nobody at or above '+min+' for this year and course.':'No results yet. Add one above.')+'</p>';$('hMsg').textContent='';return}
+  if(!rows.length){box.innerHTML='<p class="lbempty">'+(top0?'Nobody at or above '+min+' for this year and course.':'No results yet. Add one above.')+'</p>';$('hMsg').textContent='';return}
   let rank=0,prev=null;
-  const body=rows.map((x,k)=>{const v=parseFloat(x.r.score);if(v!==prev){rank=k+1;prev=v}
-    const b=x.r.band||hBand(x.r.score),auto=!x.r.band;
-    const medal=rank<=3?{1:'linear-gradient(145deg,#FFE680,#E0A800)',2:'linear-gradient(145deg,#F2F4F7,#A9B1BC)',3:'linear-gradient(145deg,#F3C9A0,#B8733A)'}[rank]:'';
-    const rk=isNaN(v)?'':medal?'<span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;font-weight:700;color:#3b2c00;background:'+medal+';box-shadow:0 1px 4px rgba(0,0,0,.3)'+(rank===1?',0 0 0 3px #FFF3B0':'')+'">'+rank+'</span>':rank;
-    return '<tr'+(rank===1?' style="background:#FFF9DB"':'')+'><td>'+rk+'</td><td class="st">'+esc(x.r.student)+'</td><td>'+esc(x.r.year)+'</td><td>'+esc(x.r.course)+'</td><td><b>'+esc(x.r.score)+'</b></td><td><span style="padding:2px 9px;border-radius:10px;font-weight:600;background:'+hBandBg(b)+(auto?';opacity:.7;font-style:italic':'')+'" title="'+(auto?'Worked out from the mark':'Band as entered')+'">'+(b?(/^\d$/.test(b)?'Band ':'')+esc(b):'')+'</span></td><td><button class="quiet rdel" data-hdel="'+x.i+'" title="Delete this result">✕</button></td></tr>'}).join('');
-  box.innerHTML='<table class="rgrid"><thead><tr><th>Rank</th><th class="st">Student</th><th>Year</th><th>Course</th><th>HSC mark</th><th>Band</th><th></th></tr></thead><tbody>'+body+'</tbody></table>';
-  $('hMsg').textContent=rows.length+' result'+(rows.length===1?'':'s');
+  const items=rows.map((x,k)=>{const v=parseFloat(x.r.score);if(v!==prev){rank=k+1;prev=v}
+    const b=x.r.band||hBand(x.r.score);return {x,v,rank,b}});
+  const pill=b=>b?'<span class="bp" style="background:'+hBandBg(b)+'">'+(/^\d$/.test(b)?'Band ':'')+esc(b)+'</span>':'';
+  const del=x=>'<button class="hx" data-hdel="'+x.i+'" title="Delete this result">✕</button>';
+  const pods=items.filter(t=>t.rank<=3&&!isNaN(t.v));
+  const by=n=>pods.filter(t=>t.rank===n);
+  const pcard=t=>'<div class="p p'+t.rank+'">'+del(t.x)+'<div class="bub g'+t.rank+'">'+t.rank+'</div><div class="nm">'+esc(t.x.r.student)+'</div><div class="mk">'+esc(t.x.r.score)+'</div><div class="cs">'+esc(t.x.r.course)+' · '+esc(t.x.r.year)+'</div><div style="margin-top:6px">'+pill(t.b)+'</div></div>';
+  const order=[].concat(by(2),by(1),by(3));
+  const rest=items.filter(t=>!pods.includes(t));
+  box.innerHTML=(order.length?'<div class="pod">'+order.map(pcard).join('')+'</div>':'')+rest.map(t=>'<div class="lrow"><div class="rk">'+(isNaN(t.v)?'':t.rank)+'</div><div class="who"><b>'+esc(t.x.r.student)+'</b><span>'+esc(t.x.r.course)+' · '+esc(t.x.r.year)+'</span></div>'+pill(t.b)+'<div class="sc">'+esc(t.x.r.score)+'</div>'+del(t.x)+'<div class="bar2" style="width:'+Math.max(0,Math.min(100,t.v))+'%"></div></div>').join('');
+  $('hMsg').textContent='';
+  const yv=$('hYear').value,cv=$('hCourse').value;
+  $('hTitle').textContent=(top0?'Top performers':'HSC Leaderboard');
+  $('hSub').textContent=[cv||'All courses',yv||'All years',top0?'90 and above':''].filter(Boolean).join(' · ');
   box.querySelectorAll('[data-hdel]').forEach(b=>b.onclick=()=>{const r=S.hsc[+b.dataset.hdel];if(!confirm('Delete '+r.student+' ('+r.year+' '+r.course+')?'))return;S.hsc.splice(+b.dataset.hdel,1);drawHistoric();persist()});
 }
 function hAdd(year,course,student,score,band){
