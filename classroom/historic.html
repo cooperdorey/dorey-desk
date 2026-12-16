@@ -256,25 +256,17 @@ dialog .row{margin-top:12px}
     <div class="row">
       <label class="f">Year<select id="hYear"></select></label>
       <label class="f">Course<select id="hCourse"></select></label>
-      <label class="f">View<select id="hView"><option value="all">All results</option><option value="top">Top performers only</option></select></label>
-      <label class="f" id="hMinWrap" hidden>At or above<input type="number" id="hMin" min="0" max="100" value="90" style="width:72px"></label>
+      <label class="f" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="hTop"> 90 and above only</label>
       <span id="hMsg" class="note" style="margin:0"></span>
     </div>
-    <div class="tiles" id="hTiles"></div>
     <div class="row" id="hAddRow">
       <label class="f">Year<input type="number" id="haYear" min="2000" max="2100" style="width:84px"></label>
       <label class="f">Course<input type="text" id="haCourse" list="hCourses" size="16" placeholder="Mathematics Advanced"></label>
       <label class="f">Student<input type="text" id="haStudent" size="20"></label>
       <label class="f">HSC mark<input type="text" inputmode="decimal" id="haScore" size="5" placeholder="0–100"></label>
-      <label class="f">Band<input type="text" id="haBand" size="4" placeholder="auto"></label>
       <button class="solid" id="haAdd">Add result</button>
     </div>
     <datalist id="hCourses"></datalist>
-    <details class="card" style="padding:8px 12px;margin:0 0 12px"><summary>Paste many results</summary>
-      <p class="note" style="margin:6px 0">One per line, from a spreadsheet or comma separated: year, course, student, HSC mark, band (band optional).</p>
-      <textarea id="hPaste" rows="5" style="width:100%;box-sizing:border-box"></textarea>
-      <button class="quiet" id="hPasteGo">Add pasted results</button>
-    </details>
     <div class="card" style="padding:0;overflow-x:auto"><div id="hGrid"></div></div>
   </section>
 </div>
@@ -374,21 +366,18 @@ function drawHistoric(){
   fill($('hYear'),years,'All years');fill($('hCourse'),courses,'All courses');
   $('hCourses').innerHTML=[...new Set(courses.concat(S.classes.map(r=>r.course).filter(Boolean)))].map(c=>'<option value="'+esc(c)+'">').join('');
   if(!$('haYear').value)$('haYear').value=new Date().getFullYear();
-  if(!S.loaded){box.innerHTML='<p class="empty" style="padding:10px 12px;margin:0">Open your folder or files first.</p>';$('hTiles').innerHTML='';$('hMsg').textContent='';return}
-  const top0=$('hView').value==='top',min=parseFloat($('hMin').value)||90;$('hMinWrap').hidden=!top0;
+  if(!S.loaded){box.innerHTML='<p class="empty" style="padding:10px 12px;margin:0">Open your folder or files first.</p>';$('hMsg').textContent='';return}
+  const top0=$('hTop').checked,min=90;
   const rows=hFilter().filter(x=>!top0||parseFloat(x.r.score)>=min).sort((a,b)=>(parseFloat(b.r.score)||-1)-(parseFloat(a.r.score)||-1)||a.r.student.localeCompare(b.r.student));
-  if(!rows.length){box.innerHTML='<p class="empty" style="padding:10px 12px;margin:0">'+(top0?'Nobody at or above '+min+' for this year and course.':'No results yet. Add one above or paste a block (saved in hsc.csv).')+'</p>';$('hTiles').innerHTML='';$('hMsg').textContent='';return}
-  const sc=rows.map(x=>parseFloat(x.r.score)).filter(n=>!isNaN(n));
-  const top=n=>rows.filter(x=>{const b=String(x.r.band||hBand(x.r.score)).toUpperCase();return b==='6'||b==='E4'}).length;
-  $('hTiles').innerHTML='<div class="tile"><b>'+rows.length+'</b><span>Results</span></div><div class="tile"><b>'+(sc.length?(sc.reduce((a,b)=>a+b,0)/sc.length).toFixed(1):'–')+'</b><span>Mean HSC mark</span></div><div class="tile good"><b>'+(sc.length?Math.max(...sc):'–')+'</b><span>Highest</span></div><div class="tile good"><b>'+top()+'</b><span>Band 6 / E4</span></div>';
+  if(!rows.length){box.innerHTML='<p class="empty" style="padding:10px 12px;margin:0">'+(top0?'Nobody at or above '+min+' for this year and course.':'No results yet. Add one above.')+'</p>';$('hMsg').textContent='';return}
   let rank=0,prev=null;
   const body=rows.map((x,k)=>{const v=parseFloat(x.r.score);if(v!==prev){rank=k+1;prev=v}
     const b=x.r.band||hBand(x.r.score),auto=!x.r.band;
-    const medal=top0&&rank<=3?{1:'linear-gradient(145deg,#FFE680,#E0A800)',2:'linear-gradient(145deg,#F2F4F7,#A9B1BC)',3:'linear-gradient(145deg,#F3C9A0,#B8733A)'}[rank]:'';
+    const medal=rank<=3?{1:'linear-gradient(145deg,#FFE680,#E0A800)',2:'linear-gradient(145deg,#F2F4F7,#A9B1BC)',3:'linear-gradient(145deg,#F3C9A0,#B8733A)'}[rank]:'';
     const rk=isNaN(v)?'':medal?'<span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;font-weight:700;color:#3b2c00;background:'+medal+';box-shadow:0 1px 4px rgba(0,0,0,.3)'+(rank===1?',0 0 0 3px #FFF3B0':'')+'">'+rank+'</span>':rank;
-    return '<tr'+(top0&&rank===1?' style="background:#FFF9DB"':'')+'><td>'+rk+'</td><td class="st">'+esc(x.r.student)+'</td><td>'+esc(x.r.year)+'</td><td>'+esc(x.r.course)+'</td><td><b>'+esc(x.r.score)+'</b></td><td><span style="padding:2px 9px;border-radius:10px;font-weight:600;background:'+hBandBg(b)+(auto?';opacity:.7;font-style:italic':'')+'" title="'+(auto?'Worked out from the mark':'Band as entered')+'">'+(b?(/^\d$/.test(b)?'Band ':'')+esc(b):'')+'</span></td><td><button class="quiet rdel" data-hdel="'+x.i+'" title="Delete this result">✕</button></td></tr>'}).join('');
+    return '<tr'+(rank===1?' style="background:#FFF9DB"':'')+'><td>'+rk+'</td><td class="st">'+esc(x.r.student)+'</td><td>'+esc(x.r.year)+'</td><td>'+esc(x.r.course)+'</td><td><b>'+esc(x.r.score)+'</b></td><td><span style="padding:2px 9px;border-radius:10px;font-weight:600;background:'+hBandBg(b)+(auto?';opacity:.7;font-style:italic':'')+'" title="'+(auto?'Worked out from the mark':'Band as entered')+'">'+(b?(/^\d$/.test(b)?'Band ':'')+esc(b):'')+'</span></td><td><button class="quiet rdel" data-hdel="'+x.i+'" title="Delete this result">✕</button></td></tr>'}).join('');
   box.innerHTML='<table class="rgrid"><thead><tr><th>Rank</th><th class="st">Student</th><th>Year</th><th>Course</th><th>HSC mark</th><th>Band</th><th></th></tr></thead><tbody>'+body+'</tbody></table>';
-  $('hMsg').textContent=rows.length+' result'+(rows.length===1?'':'s')+' · ranked by HSC mark within the chosen year and course';
+  $('hMsg').textContent=rows.length+' result'+(rows.length===1?'':'s');
   box.querySelectorAll('[data-hdel]').forEach(b=>b.onclick=()=>{const r=S.hsc[+b.dataset.hdel];if(!confirm('Delete '+r.student+' ('+r.year+' '+r.course+')?'))return;S.hsc.splice(+b.dataset.hdel,1);drawHistoric();persist()});
 }
 function hAdd(year,course,student,score,band){
@@ -398,21 +387,11 @@ function hAdd(year,course,student,score,band){
 }
 $('haAdd').onclick=()=>{
   if(!S.loaded){$('hMsg').textContent='Open your folder or files first.';return}
-  if(!hAdd($('haYear').value,$('haCourse').value,$('haStudent').value,$('haScore').value,$('haBand').value)){$('hMsg').textContent='Needs a 4-digit year, course, student and an HSC mark from 0 to 100.';return}
-  $('haStudent').value='';$('haScore').value='';$('haBand').value='';
+  if(!hAdd($('haYear').value,$('haCourse').value,$('haStudent').value,$('haScore').value,'')){$('hMsg').textContent='Needs a 4-digit year, course, student and an HSC mark from 0 to 100.';return}
+  $('haStudent').value='';$('haScore').value='';
   drawHistoric();persist();$('haStudent').focus();
 };
-$('hPasteGo').onclick=()=>{
-  if(!S.loaded){$('hMsg').textContent='Open your folder or files first.';return}
-  let ok=0,bad=0;
-  $('hPaste').value.split(/\r?\n/).filter(l=>l.trim()).forEach(l=>{
-    const c=(l.includes('\t')?l.split('\t'):l.split(',')).map(x=>x.trim().replace(/^"|"$/g,''));
-    if(/^year$/i.test(c[0]))return;
-    hAdd(c[0]||'',c[1]||'',c[2]||'',c[3]||'',c[4]||'')?ok++:bad++});
-  $('hPaste').value=bad?$('hPaste').value:'';
-  drawHistoric();if(ok)persist();$('hMsg').textContent=ok+' added'+(bad?' · '+bad+' line'+(bad===1?'':'s')+' skipped (check year, course, student, mark)':'');
-};
-$('hView').onchange=drawHistoric;$('hMin').oninput=drawHistoric;$('hYear').onchange=drawHistoric;$('hCourse').onchange=drawHistoric;
+$('hTop').onchange=drawHistoric;$('hYear').onchange=drawHistoric;$('hCourse').onchange=drawHistoric;
 
 drawHistoric();
 if(!FSA)setMsg('This browser can’t open folders, so use Open files… and download your changes. (Chrome or Edge can open a folder and save straight back.)');
