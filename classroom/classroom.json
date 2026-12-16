@@ -10,6 +10,11 @@
   "desc": "Open your school folder of class files, then take attendance, print catch-up slips, track book work, LSQ and assessment results, and log N-awards. Names stay on your computer."
  },
  {
+  "file": "historic.html",
+  "name": "Historic data",
+  "desc": "A leaderboard of past HSC results by year and course, with bands, plus a top performers view (90 and above) with gold, silver and bronze ranks. Reads and saves hsc.csv in the folder you open. Names stay on your computer."
+ },
+ {
   "file": "daybook.html",
   "name": "Day book",
   "desc": "A weekly planner: Monday to Friday, five periods. Pick a class (coloured by course) and a lesson from the site, add notes, and tick Taught. Saves to daybook.csv in the folder you open. Sign off stamps dates and your signature onto your program PDF."
