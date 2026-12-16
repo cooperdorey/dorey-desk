@@ -253,9 +253,9 @@ dialog .row{margin-top:12px}
 .bp{padding:2px 10px;border-radius:10px;font-weight:700;font-size:12px;color:#173;white-space:nowrap}
 .hx{background:none;border:0;color:var(--muted);cursor:pointer;font-size:13px;padding:2px 6px;opacity:.5}.hx:hover{opacity:1;color:var(--bad)}
 .lbempty{text-align:center;color:var(--muted);padding:18px 0}
+dialog{border:1px solid var(--line);border-radius:14px;padding:18px 20px;max-width:760px;width:calc(100% - 32px);background:var(--panel);color:var(--ink)}dialog::backdrop{background:rgba(0,0,0,.35)}#impPrev table{border-collapse:collapse;font-size:13px}#impPrev td,#impPrev th{border:1px solid var(--line);padding:3px 8px;text-align:left}
 </style>
 <link rel="stylesheet" href="../assets/theme.css?v=dev">
-<script src="../assets/folder.js?v=dev"></script>
 </head>
 <body>
 <div class="wrap">
@@ -269,6 +269,7 @@ dialog .row{margin-top:12px}
       <label class="f">Year<select id="hYear"></select></label>
       <label class="f">Course<select id="hCourse"></select></label>
       <label class="f" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="hTop"> 90 and above only</label>
+      <button class="quiet" id="hImp">Import RAP export…</button>
       <span id="hMsg" class="note" style="margin:0"></span>
     </div>
     <details class="card" style="padding:8px 12px;margin:0 0 14px"><summary style="cursor:pointer">Add a result</summary><div class="row" id="hAddRow" style="margin-top:8px">
@@ -283,6 +284,30 @@ dialog .row{margin-top:12px}
   </section>
 </div>
 
+<dialog id="impDlg">
+  <h2 style="margin:0 0 6px">Import RAP export</h2>
+  <p class="note" style="margin:0 0 10px">Choose the .xlsx or .csv you exported. Check the columns it guessed, then import. The file is read in your browser only.</p>
+  <input type="file" id="impFile" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+  <div id="impMap" hidden>
+    <div class="row" style="margin-top:12px">
+      <label class="f">Student<select id="mStu"></select></label>
+      <label class="f">Given name (if separate)<select id="mFirst"></select></label>
+      <label class="f">HSC mark<select id="mScore"></select></label>
+      <label class="f">Course column<select id="mCourse"></select></label>
+      <label class="f">Year column<select id="mYear"></select></label>
+    </div>
+    <div class="row">
+      <label class="f">Course (if no column)<input type="text" id="iCourse" list="hCourses" size="22" placeholder="Mathematics Advanced"></label>
+      <label class="f">Year (if no column)<input type="number" id="iYear" min="2000" max="2100" style="width:84px"></label>
+    </div>
+    <p id="impSum" class="note" style="margin:6px 0"></p>
+    <div id="impPrev" style="overflow-x:auto"></div>
+  </div>
+  <div class="row" style="margin:12px 0 0;justify-content:flex-end">
+    <button class="quiet" id="impCancel">Cancel</button>
+    <button class="solid" id="impGo" disabled>Import</button>
+  </div>
+</dialog>
 <script src="../assets/folder.js?v=dev"></script>
 <script>
 'use strict';
@@ -397,8 +422,116 @@ $('haAdd').onclick=()=>{
 };
 $('hTop').onchange=drawHistoric;$('hYear').onchange=drawHistoric;$('hCourse').onchange=drawHistoric;
 
+
+/* ---------- import a RAP export (.xlsx or .csv): guess the columns, let the teacher check them, add the new rows ---------- */
+async function inflateRaw(u8){const out=new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return new Uint8Array(await new Response(out).arrayBuffer())}
+function unzip(buf){
+  const dv=new DataView(buf),u8=new Uint8Array(buf);
+  let e=buf.byteLength-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error('not a zip');
+  const count=dv.getUint16(e+10,true),files={};let p=dv.getUint32(e+16,true);
+  for(let k=0;k<count;k++){
+    if(dv.getUint32(p,true)!==0x02014b50)throw new Error('bad zip');
+    const nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true);
+    files[new TextDecoder().decode(u8.subarray(p+46,p+46+nl))]={method:dv.getUint16(p+10,true),size:dv.getUint32(p+20,true),at:dv.getUint32(p+42,true)};
+    p+=46+nl+xl+cl;
+  }
+  return async name=>{const f=files[name];if(!f)return null;
+    const start=f.at+30+dv.getUint16(f.at+26,true)+dv.getUint16(f.at+28,true),data=u8.subarray(start,start+f.size);
+    return new TextDecoder().decode(f.method===0?data:await inflateRaw(data))};
+}
+const xmlDoc=t=>new DOMParser().parseFromString(t,'application/xml');
+const allTag=(n,tag)=>Array.from(n.getElementsByTagNameNS('*',tag));
+const colIdx=ref=>{let n=0;for(const ch of ref.replace(/[^A-Za-z]/g,'').toUpperCase())n=n*26+ch.charCodeAt(0)-64;return n-1};
+async function readXlsx(buf){
+  const read=await unzip(buf);
+  const wb=xmlDoc(await read('xl/workbook.xml')),sheet=allTag(wb,'sheet')[0];
+  const rid=sheet.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')||sheet.getAttribute('r:id');
+  const rel=allTag(xmlDoc(await read('xl/_rels/workbook.xml.rels')),'Relationship').find(r=>r.getAttribute('Id')===rid);
+  const target=rel.getAttribute('Target'),path=target.startsWith('/')?target.slice(1):'xl/'+target;
+  const ss=await read('xl/sharedStrings.xml');
+  const strings=ss?allTag(xmlDoc(ss),'si').map(si=>allTag(si,'t').map(t=>t.textContent).join('')):[];
+  const rows=[];
+  for(const row of allTag(xmlDoc(await read(path)),'row')){
+    const out=[];
+    for(const c of allTag(row,'c')){
+      const t=c.getAttribute('t'),v=allTag(c,'v')[0],i=colIdx(c.getAttribute('r')||'');
+      out[i<0?out.length:i]=t==='s'?strings[+v.textContent]:t==='inlineStr'?allTag(c,'t').map(x=>x.textContent).join(''):v?v.textContent:'';
+    }
+    rows.push(Array.from(out,x=>x==null?'':String(x).trim()));
+  }
+  return rows;
+}
+function readCsvRows(text){
+  text=String(text||'').replace(/^﻿/,'');const out=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===','||c==='\t'){row.push(f);f=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);f='';out.push(row);row=[]}
+    else f+=c}
+  if(f!==''||row.length){row.push(f);out.push(row)}
+  return out.map(r=>r.map(x=>x.trim()));
+}
+const IMP={head:[],rows:[]};
+const guess=(head,res)=>{for(const re of res){const i=head.findIndex(h=>re.test(h));if(i>=0)return i}return -1};
+function impSetup(rows){
+  rows=rows.filter(r=>r.some(c=>c!==''));
+  let h=rows.findIndex(r=>r.filter(c=>c!=='').length>=2);if(h<0)h=0;
+  IMP.head=(rows[h]||[]).map((c,i)=>c||('Column '+(i+1)));IMP.rows=rows.slice(h+1);
+  const H=IMP.head.map(x=>x.toLowerCase());
+  const opts='<option value="-1">— none —</option>'+IMP.head.map((c,i)=>'<option value="'+i+'">'+esc(c)+'</option>').join('');
+  ['mStu','mFirst','mScore','mCourse','mYear'].forEach(id=>$(id).innerHTML=opts);
+  const last=guess(H,[/^(student )?(family|sur|last) ?name/,/^student name$/,/^student$/,/^name$/,/name/]);
+  $('mStu').value=last;
+  const first=guess(H,[/^(given|first)/]);$('mFirst').value=first>=0&&first!==last?first:-1;
+  $('mScore').value=guess(H,[/hsc.*mark/,/final.*mark/,/^hsc/,/exam.*mark/,/score/,/^mark/,/mark/]);
+  $('mCourse').value=guess(H,[/^course( name)?$/,/course/,/subject/]);
+  $('mYear').value=guess(H,[/^year$/,/exam year|hsc year/]);
+  $('iYear').value=new Date().getFullYear()-1;
+  $('impMap').hidden=false;impPreview();
+}
+function impBuild(){
+  const g=id=>+$(id).value,stu=g('mStu'),fn=g('mFirst'),sc=g('mScore'),co=g('mCourse'),yr=g('mYear');
+  const fbC=$('iCourse').value.trim(),fbY=$('iYear').value.trim();
+  const have=new Set(S.hsc.map(r=>(r.year+'|'+r.course+'|'+r.student).toLowerCase()));
+  const out={add:[],dup:0,bad:0};
+  IMP.rows.forEach(r=>{
+    const cell=i=>i>=0?(r[i]||'').trim():'';
+    let student=cell(stu);if(fn>=0&&cell(fn))student=(cell(fn)+' '+student).trim();
+    const score=cell(sc).replace(/[^\d.]/g,''),course=co>=0?cell(co):fbC,year=yr>=0?cell(yr).replace(/\D/g,'').slice(0,4):fbY;
+    if(!student||!course||!/^\d{4}$/.test(year)||!/^\d+(\.\d+)?$/.test(score)||+score>100){out.bad++;return}
+    const k=(year+'|'+course+'|'+student).toLowerCase();
+    if(have.has(k)){out.dup++;return}
+    have.add(k);out.add.push({year,course,student,score,band:''});
+  });
+  return out;
+}
+function impPreview(){
+  const o=impBuild();
+  $('impSum').textContent=o.add.length+' to add · '+o.dup+' already in hsc.csv · '+o.bad+' skipped (no student, course, year or mark)';
+  $('impPrev').innerHTML=o.add.length?'<table><thead><tr><th>Year</th><th>Course</th><th>Student</th><th>Mark</th></tr></thead><tbody>'+o.add.slice(0,6).map(r=>'<tr><td>'+esc(r.year)+'</td><td>'+esc(r.course)+'</td><td>'+esc(r.student)+'</td><td>'+esc(r.score)+'</td></tr>').join('')+'</tbody></table>'+(o.add.length>6?'<p class="note">…and '+(o.add.length-6)+' more</p>':''):'';
+  $('impGo').disabled=!o.add.length;
+}
+$('hImp').onclick=()=>{
+  if(!S.loaded){$('hMsg').textContent='Open your school folder first.';return}
+  $('impFile').value='';$('impMap').hidden=true;$('impGo').disabled=true;$('impDlg').showModal();
+};
+$('impFile').onchange=async ev=>{
+  const f=ev.target.files[0];if(!f)return;
+  try{
+    const ext=(f.name.split('.').pop()||'').toLowerCase();
+    if(ext!=='xlsx'&&ext!=='csv'){alert('Please choose an .xlsx or .csv file. For an older .xls file, open it in Excel and Save As .xlsx.');return}
+    impSetup(ext==='xlsx'?await readXlsx(await f.arrayBuffer()):readCsvRows(await f.text()));
+  }catch(e){alert('Couldn’t read that file. '+(e&&e.message?e.message:''))}
+};
+['mStu','mFirst','mScore','mCourse','mYear','iCourse','iYear'].forEach(id=>{$(id).onchange=impPreview;$(id).oninput=impPreview});
+$('impCancel').onclick=()=>$('impDlg').close();
+$('impGo').onclick=()=>{
+  const o=impBuild();S.hsc.push(...o.add);$('impDlg').close();drawHistoric();persist();
+  $('hMsg').textContent=o.add.length+' result'+(o.add.length===1?'':'s')+' imported'+(o.dup?' · '+o.dup+' already there':'');
+};
 drawHistoric();
-if(!FSA)setMsg('This browser can’t open folders, so use Open files… and download your changes. (Chrome or Edge can open a folder and save straight back.)');
+if(!FSA)setMsg('This browser can’t open folders, so use Chrome or Edge to read and save your hsc.csv.');
 if(window.DDFolder)DDFolder.auto(()=>openFolder(false,true));
 </script>
 <script src="../assets/nav.js?v=dev"></script>
