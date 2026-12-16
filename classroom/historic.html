@@ -250,11 +250,14 @@ dialog .row{margin-top:12px}
 .pod .mk{font-family:var(--card);font-size:34px;line-height:1.1;margin:2px 0}
 .pod .p1 .mk{font-size:44px;color:#FFE680}
 .pod .cs{font-size:12px;color:#A9C2BC}
-.lrow{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.07);border-radius:12px;padding:9px 12px;margin:0 0 7px;position:relative;overflow:hidden}
-.lrow .rk{width:32px;text-align:center;font-weight:800;font-size:17px;color:#A9C2BC}
-.lrow .who{flex:1;min-width:0}.lrow .who b{display:block;font-size:15px}.lrow .who span{font-size:12px;color:#A9C2BC}
-.lrow .bar2{position:absolute;left:0;bottom:0;height:3px;background:linear-gradient(90deg,#2E9E6B,#FFE680)}
-.lrow .sc{font-family:var(--card);font-size:24px;min-width:48px;text-align:right}
+.bh{display:flex;align-items:center;gap:10px;margin:18px 2px 8px;font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--bc)}
+.bh::after{content:"";flex:1;height:1px;background:var(--bc);opacity:.35}
+.bh small{font-weight:500;letter-spacing:0;text-transform:none;color:#A9C2BC}
+.lrow{display:flex;align-items:center;gap:12px;background:color-mix(in srgb,var(--bc) 16%,transparent);border-left:4px solid var(--bc);border-radius:8px;padding:7px 12px;margin:0 0 5px;position:relative}
+.lrow .rk{width:30px;text-align:center;font-weight:700;font-size:14px;color:#A9C2BC}
+.lrow .who{flex:1;min-width:0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.lrow .who b{font-size:15px}.lrow .who span{font-size:12px;color:#A9C2BC}
+.lrow .sc{font-family:var(--card);font-size:22px;min-width:44px;text-align:right;color:var(--bc)}
+.lrow .hx{opacity:0}.lrow:hover .hx{opacity:.8}
 .bp{padding:2px 10px;border-radius:10px;font-weight:700;font-size:12px;color:#173;white-space:nowrap}
 .hx{background:none;border:0;color:#7E9A94;cursor:pointer;font-size:13px;padding:2px 6px;opacity:.5}.hx:hover{opacity:1;color:#FFB4AB}
 .pod .hx{position:absolute;top:4px;right:4px}
@@ -407,7 +410,15 @@ function drawHistoric(){
   const pcard=t=>'<div class="p p'+t.rank+'">'+del(t.x)+'<div class="bub g'+t.rank+'">'+t.rank+'</div><div class="nm">'+esc(t.x.r.student)+'</div><div class="mk">'+esc(t.x.r.score)+'</div><div class="cs">'+esc(t.x.r.course)+' · '+esc(t.x.r.year)+'</div><div style="margin-top:6px">'+pill(t.b)+'</div></div>';
   const order=[].concat(by(2),by(1),by(3));
   const rest=items.filter(t=>!pods.includes(t));
-  box.innerHTML=(order.length?'<div class="pod">'+order.map(pcard).join('')+'</div>':'')+rest.map(t=>'<div class="lrow"><div class="rk">'+(isNaN(t.v)?'':t.rank)+'</div><div class="who"><b>'+esc(t.x.r.student)+'</b><span>'+esc(t.x.r.course)+' · '+esc(t.x.r.year)+'</span></div>'+pill(t.b)+'<div class="sc">'+esc(t.x.r.score)+'</div>'+del(t.x)+'<div class="bar2" style="width:'+Math.max(0,Math.min(100,t.v))+'%"></div></div>').join('');
+  const BC={'6':'#34C38A','E4':'#34C38A','5':'#4DA3F0','E3':'#4DA3F0','4':'#F2C14E','E2':'#F2C14E','3':'#F29A4E','2':'#EF6F6C','1':'#B58DEF'};
+  const RNG={'6':'90 to 100','5':'80 to 89','4':'70 to 79','3':'60 to 69','2':'50 to 59','1':'below 50'};
+  const col=t=>BC[String(t.b).toUpperCase()]||'#9AA9A4';
+  let html=order.length?'<div class="pod">'+order.map(pcard).join('')+'</div>':'';
+  let cur=null;
+  rest.forEach(t=>{
+    if(t.b!==cur){cur=t.b;html+='<div class="bh" style="--bc:'+col(t)+'">'+(/^\d$/.test(cur)?'Band ':'Band ')+esc(cur||'?')+(RNG[cur]?' <small>'+RNG[cur]+'</small>':'')+'</div>'}
+    html+='<div class="lrow" style="--bc:'+col(t)+'"><div class="rk">'+(isNaN(t.v)?'':t.rank)+'</div><div class="who"><b>'+esc(t.x.r.student)+'</b><span>'+esc(t.x.r.course)+' · '+esc(t.x.r.year)+'</span></div><div class="sc">'+esc(t.x.r.score)+'</div>'+del(t.x)+'</div>'});
+  box.innerHTML=html;
   $('hMsg').textContent='';
   const yv=$('hYear').value,cv=$('hCourse').value;
   $('hTitle').textContent=(top0?'Top performers':'HSC Leaderboard');
