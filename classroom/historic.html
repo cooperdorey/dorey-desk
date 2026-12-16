@@ -283,14 +283,6 @@ dialog .row{margin-top:12px}
   <nav class="crumbs" aria-label="Where you are"><a href="../#">Home</a><a href="../#classroom">Classroom</a><span>Historic data</span></nav>
   <h1>Historic data</h1>
 
-  <div class="bar" id="fileBar">
-    <button class="solid" id="openDir">Open folder</button>
-    <button class="quiet" id="openFiles">Open files…</button>
-    <span class="msg" id="fileMsg">No folder open.</span>
-    <button id="saveAll" disabled>Save</button>
-    <button class="quiet" id="dlAll" disabled>Download</button>
-  </div>
-  <input type="file" id="fileIn" accept=".csv,text/csv" multiple hidden>
 
   <section id="t-his">
     <div class="row">
@@ -344,12 +336,8 @@ function toCSV(cols,rows){
 
 /* ---------- files: hsc.csv (and classes.csv, read only, to suggest course names) ---------- */
 const FSA=typeof window.showDirectoryPicker==='function';
-function setMsg(t){$('fileMsg').textContent=t}
-function updateBar(){
-  $('fileBar').classList.toggle('on',S.loaded);$('fileBar').classList.toggle('dirty',S.dirty);
-  $('saveAll').disabled=!S.loaded||!S.dirty||!S.dir;$('dlAll').disabled=!S.loaded;
-  if(S.loaded)setMsg((S.dir?'Folder open: '+S.dir.name:'File loaded (save by downloading)')+(S.dirty?' · unsaved changes':' · '+S.hsc.length+' results'));
-}
+function setMsg(t){$('hMsg').textContent=t}
+function updateBar(){}
 function loadFromText(ht,ct){
   S.hsc=parseCSV(ht).rows.filter(r=>r.student&&r.course&&r.year).map(r=>{const o={};HC.forEach(k=>o[k]=(r[k]||'').trim());return o});
   S.classes=parseCSV(ct||'').rows.filter(r=>r.course);
@@ -369,17 +357,6 @@ async function openFolder(force,quiet){
     if(!ht){S.dirty=true;updateBar();setMsg('Folder open: '+dir.name+' · no hsc.csv yet, starting empty. Add a result below.')}
   }catch(e){if(!e||e.name!=='AbortError')setMsg('Couldn’t open that folder. '+(e&&e.message?e.message:''))}
 }
-$('openDir').onclick=()=>openFolder(false);
-if(window.DDFolder)DDFolder.addChange($('openDir'),openFolder);
-$('openFiles').onclick=()=>$('fileIn').click();
-$('fileIn').onchange=async ev=>{
-  const files=[...ev.target.files];ev.target.value='';if(!files.length)return;
-  let ht='',ct='';
-  for(const f of files){const t=await f.text(),p=parseCSV(t);
-    if(p.head.includes('score')&&p.head.includes('student'))ht=t;else if(p.head.includes('course')&&p.head.includes('class'))ct=t}
-  S.dir=null;S.handles={};loadFromText(ht,ct);
-  setMsg('File loaded'+(ht?'':' (no hsc.csv chosen, starting empty)')+'. Save by downloading it back over the original.');
-};
 async function saveAll(){
   if(!S.dir||!S.loaded)return false;
   try{
@@ -388,12 +365,6 @@ async function saveAll(){
     S.dirty=false;updateBar();return true;
   }catch(e){setMsg('Couldn’t save to the folder: '+(e&&e.message?e.message:e)+'. Use Download instead.');return false}
 }
-$('saveAll').onclick=saveAll;
-function download(name,text){
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=name;
-  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
-}
-$('dlAll').onclick=()=>{download('hsc.csv',toCSV(HC,S.hsc));S.dirty=false;updateBar()};
 window.addEventListener('beforeunload',e=>{if(S.dirty){e.preventDefault();e.returnValue=''}});
 async function persist(){S.dirty=true;updateBar();if(S.dir)await saveAll()}
 /* ---------- historic data: HSC results by year and course (hsc.csv: year, course, student, score, band) ---------- */
@@ -407,7 +378,7 @@ function drawHistoric(){
   fill($('hYear'),years,'All years');fill($('hCourse'),courses,'All courses');
   $('hCourses').innerHTML=[...new Set(courses.concat(S.classes.map(r=>r.course).filter(Boolean)))].map(c=>'<option value="'+esc(c)+'">').join('');
   if(!$('haYear').value)$('haYear').value=new Date().getFullYear();
-  if(!S.loaded){box.innerHTML='<p class="lbempty">Open your folder or files first.</p>';$('hMsg').textContent='';return}
+  if(!S.loaded){box.innerHTML='<p class="lbempty">'+(FSA?'<button class="solid" id="hOpen">Open school folder</button>':'Open this page in Chrome or Edge to read your hsc.csv.')+'</p>';if($('hOpen'))$('hOpen').onclick=()=>openFolder(false);return}
   const top0=$('hTop').checked,min=90;
   const rows=hFilter().filter(x=>!top0||parseFloat(x.r.score)>=min).sort((a,b)=>(parseFloat(b.r.score)||-1)-(parseFloat(a.r.score)||-1)||a.r.student.localeCompare(b.r.student));
   if(!rows.length){box.innerHTML='<p class="lbempty">'+(top0?'Nobody at or above '+min+' for this year and course.':'No results yet. Add one above.')+'</p>';$('hMsg').textContent='';return}
@@ -447,7 +418,7 @@ function hAdd(year,course,student,score,band){
   S.hsc.push({year,course,student,score,band});return true;
 }
 $('haAdd').onclick=()=>{
-  if(!S.loaded){$('hMsg').textContent='Open your folder or files first.';return}
+  if(!S.loaded){$('hMsg').textContent='Open your school folder first.';return}
   if(!hAdd($('haYear').value,$('haCourse').value,$('haStudent').value,$('haScore').value,'')){$('hMsg').textContent='Needs a 4-digit year, course, student and an HSC mark from 0 to 100.';return}
   $('haStudent').value='';$('haScore').value='';
   drawHistoric();persist();$('haStudent').focus();
