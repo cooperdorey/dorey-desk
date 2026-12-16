@@ -12,12 +12,13 @@
     ['Sheets','sheets','<rect x="6" y="3" width="12" height="15" rx="1.5"/><path d="M9 8h6M9 11h6M9 14h3M4 7v13h11"/>'],
     ['Day book','daybook','<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'],
     ['Class Tracker','tracker','<path d="M5 20V10M12 20V4M19 20v-7"/>'],
+    ['Historic data','historic','<path d="M8 4h8v5a4 4 0 01-8 0zM8 6H5v1a3 3 0 003 3M16 6h3v1a3 3 0 01-3 3M12 13v4M8 20h8M10 17h4"/>'],
     ['Classroom','classroom','<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>'],
     ['Generators','generators','<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="12" cy="12" r="1"/>'],
     ['Admin','admin','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>']];
-  const HREF={search:'#',sheets:'classroom/sheets.html',home:'#',lessons:'#lessons',daybook:'classroom/daybook.html',tracker:'classroom/tracker.html',classroom:'#classroom',generators:'#generators',admin:'#admin'};
+  const HREF={search:'#',sheets:'classroom/sheets.html',home:'#',lessons:'#lessons',daybook:'classroom/daybook.html',tracker:'classroom/tracker.html',historic:'classroom/historic.html',classroom:'#classroom',generators:'#generators',admin:'#admin'};
   const here=()=>{const p=location.pathname,h=location.hash;
-    if(/\/classroom\/sheets/.test(p))return'sheets';if(/\/classroom\/daybook/.test(p))return'daybook';if(/\/classroom\/tracker/.test(p))return'tracker';
+    if(/\/classroom\/sheets/.test(p))return'sheets';if(/\/classroom\/daybook/.test(p))return'daybook';if(/\/classroom\/tracker/.test(p))return'tracker';if(/\/classroom\/historic/.test(p))return'historic';
     if(/\/classroom\//.test(p))return'classroom';if(/\/generators\//.test(p))return'generators';if(/\/admin\//.test(p))return'admin';
     const m=h.match(/^#(generators|classroom|admin|lessons)/);if(m)return m[1];return h.length>1?'lessons':'home'};
   let nav=null,cssDone=false;
@@ -105,7 +106,7 @@
     const k=here();nav.querySelectorAll('nav a').forEach(a=>a.dataset.k===k&&k!=='search'?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}};
   /* theme: follows the system; the button overrides it. Saved only where no student data is held (Class Tracker and Day book just read it) */
   (function(){
-    const keep=!/\/classroom\/(tracker|daybook)/.test(location.pathname),root=document.documentElement;
+    const keep=!/\/classroom\/(tracker|daybook|historic)/.test(location.pathname),root=document.documentElement;
     let t=null;try{t=localStorage.getItem('dd-theme')}catch(e){}
     if(t==='light'||t==='dark')root.dataset.theme=t;
     const dark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
