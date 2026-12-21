@@ -222,6 +222,7 @@ select{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px
 <script src="../assets/vendor/html-to-image.js"></script>
 <script src="../assets/vendor/jspdf.umd.min.js"></script>
 <script src="engine.js?v=dev"></script>
+<script src="mathfix.js?v=dev"></script>
 <script src="tutorial-bank.js?v=dev"></script>
 
 <script>
@@ -284,16 +285,6 @@ document.addEventListener('DOMContentLoaded',()=>{
 
  function render(el){if(typeof renderMathInElement!=='function')return;
   renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],output:'mathml',throwOnError:false});evenBrackets(el);unaryMinus(el)}
- // a minus at the start, or straight after an operator or opening bracket, is a sign, not subtraction: no gap after it
- function unaryMinus(el){el.querySelectorAll('mo').forEach(mo=>{const t=mo.textContent;if(t!=='−'&&t!=='-')return;
-  const prev=mo.previousElementSibling;if(prev&&!(prev.tagName.toLowerCase()==='mo'&&!/^[)\]|}]$/.test(prev.textContent)))return;
-  mo.setAttribute('lspace','0');mo.setAttribute('rspace','0')})}
- // same as assets/app.js: \left…\right only stretches around fractions and matrices
- function evenBrackets(el){el.querySelectorAll('mrow').forEach(row=>{const k=[...row.children],f=k[0],l=k[k.length-1];
-  if(!f||f===l||f.tagName.toLowerCase()!=='mo'||l.tagName.toLowerCase()!=='mo')return;
-  if(f.getAttribute('fence')!=='true'||l.getAttribute('fence')!=='true')return;
-  if(row.querySelector('mfrac, mtable'))return;
-  [f,l].forEach(mo=>{mo.setAttribute('stretchy','false');mo.setAttribute('lspace','0');mo.setAttribute('rspace','0')})})}
  const solHTML=Q=>`<div class="sol">${Q.sol.map(s=>`<div>${s}</div>`).join('')}<div class="ans">Answer: ${Q.ans}</div></div>`;
 
  function generate(){

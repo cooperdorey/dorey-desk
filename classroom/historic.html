@@ -309,34 +309,14 @@ dialog{border:1px solid var(--line);border-radius:14px;padding:18px 20px;max-wid
   </div>
 </dialog>
 <script src="../assets/folder.js?v=dev"></script>
+<script src="../assets/csv.js?v=dev"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const HC=['year','course','student','score','band'];
 const S={hsc:[],classes:[],dir:null,handles:{},loaded:false,dirty:false};
-/* ---------- CSV ---------- */
-function parseCSV(t){
-  t=String(t||'').replace(/^﻿/,'');
-  const out=[];let row=[],f='',q=false;
-  for(let i=0;i<t.length;i++){
-    const c=t[i];
-    if(q){ if(c==='"'){ if(t[i+1]==='"'){f+='"';i++} else q=false } else f+=c }
-    else if(c==='"') q=true;
-    else if(c===','){row.push(f);f=''}
-    else if(c==='\n'||c==='\r'){ if(c==='\r'&&t[i+1]==='\n')i++; row.push(f);f='';out.push(row);row=[] }
-    else f+=c;
-  }
-  if(f!==''||row.length){row.push(f);out.push(row)}
-  const rows=out.filter(r=>r.length>1||(r.length===1&&r[0].trim()!==''));
-  if(!rows.length) return {head:[],rows:[]};
-  const head=rows[0].map(h=>h.trim().toLowerCase());
-  return {head,rows:rows.slice(1).map(r=>{const o={};head.forEach((h,i)=>o[h]=(r[i]==null?'':r[i]).trim());return o})};
-}
-function toCSV(cols,rows){
-  const cell=v=>{v=String(v==null?'':v);return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-  return [cols.join(',')].concat(rows.map(r=>cols.map(c=>cell(r[c])).join(','))).join('\r\n')+'\r\n';
-}
+/* CSV reading and writing (parseCSV, toCSV): assets/csv.js */
 
 /* ---------- files: hsc.csv (and classes.csv, read only, to suggest course names) ---------- */
 const FSA=typeof window.showDirectoryPicker==='function';
