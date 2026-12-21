@@ -539,7 +539,6 @@ function showShort(iso){if(!iso)return '';const d=new Date(iso+'T12:00:00');retu
 /* ---------- reasons ---------- */
 let REASONS=DEFAULT_REASONS.slice();
 function getReasons(){return REASONS.length?REASONS:DEFAULT_REASONS.slice()}
-function setReasons(a){REASONS=a.slice()}
 async function loadReasons(){
   try{const r=await fetch('./reasons.json',{cache:'no-store'});
     if(r.ok){const j=await r.json();if(Array.isArray(j)&&j.length)REASONS=j.map(String)}}catch(e){}
@@ -547,7 +546,6 @@ async function loadReasons(){
 }
 const rName=r=>r.replace(/\*+$/,'').trim();
 const noCatch=r=>/\*$/.test(r.trim());
-function reasonNoCatch(name){return getReasons().some(r=>rName(r)===name&&noCatch(r))}
 
 /* ---------- model helpers ---------- */
 const isGone=r=>!!(r.left&&r.left.trim()&&r.left.trim().toLowerCase()!=='no');

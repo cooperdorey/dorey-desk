@@ -3,3 +3,4 @@ _site/
 .pdf-cache/
 .DS_Store
 search.json
+__pycache__/
