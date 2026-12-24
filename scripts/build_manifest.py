@@ -113,6 +113,9 @@ def read_lesson(path, rel):
         problems.append(f'{rel}: unbalanced <div> tags ({body.count("<div")} open, {body.count("</div>")} close)')
     if re.sub(r'\\\$', '', body).count('$') % 2:
         problems.append(f'{rel}: odd number of $ signs (an unclosed maths expression)')
+    for tex in re.sub(r'\\\$', '', body).split('$')[1::2]:
+        if re.search(r'<[A-Za-z/!?]', tex):   # the browser reads <x as the start of a tag
+            problems.append(f'{rel}: bare < in maths (write \\lt): ${tex[:60]}$')
     sc = search_cards(main)
     return {'code': fm['code'], 'title': fm['title'], 'cards': cards,
             'sheet': any(l.lower().startswith('questions') for _, l, _ in sc), 'sc': sc}
