@@ -1,0 +1,114 @@
+---
+code: 1.09
+title: Formulas in a Spreadsheet
+---
+
+<div class="c"><div class="h">Year 11 Mathematics Standard<span>Episode 9</span></div><div class="b">
+<div class="title">1.09 – Formulas in a Spreadsheet</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 9 · Spreadsheet formulas</span></div><div class="b">
+<div class="rule">Cell formula
+<div class="m">$\texttt{=A3*B3+C3}$</div></div>
+<div class="key">Start with an equals sign. The symbol * means multiply.</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 9 · Spreadsheet formulas</span></div><div class="b">
+<div class="rule">Fixed cell
+<div class="m">$\texttt{\$B\$1}$</div></div>
+<div class="key">Dollar signs keep the cell fixed when a formula is filled down.</div>
+</div></div>
+<div class="c"><div class="h">I Do 1<span>Episode 9 · Spreadsheet formulas</span></div><div class="b" style="min-height:460px">
+Write a formula for cell B3 that can be filled down to B5 to calculate the cost of paint. Find the value shown in cell B5.
+<table border="1" cellpadding="8" style="border-collapse:collapse;margin:16px 0">
+<tr><th></th><th>A</th><th>B</th></tr>
+<tr><th>1</th><td>Price per litre (dollars)</td><td>16</td></tr>
+<tr><th>2</th><td>Litres</td><td>Cost (dollars)</td></tr>
+<tr><th>3</th><td>4</td><td></td></tr>
+<tr><th>4</th><td>9</td><td></td></tr>
+<tr><th>5</th><td>14</td><td></td></tr>
+</table>
+<div class="ws">Cost is litres multiplied by price per litre.<br/>
+The litres change from row to row, so A3 has no dollar signs.<br/>
+The price stays in B1, so fix that cell with dollar signs.<br/>
+Formula in B3: $\texttt{=A3*\$B\$1}$<br/>
+Filled down to B5, the formula is $\texttt{=A5*\$B\$1}$<br/>
+B5: $14\times 16=224$<br/>
+Cell B5 shows $224$.</div>
+</div></div>
+<div class="c"><div class="h">We Do 1<span>Episode 9 · Spreadsheet formulas</span></div><div class="b" style="min-height:460px">
+Write a formula for cell B3 that can be filled down to B5 to calculate pay, and find the value shown in cell B5.
+<table border="1" cellpadding="8" style="border-collapse:collapse;margin:16px 0">
+<tr><th></th><th>A</th><th>B</th></tr>
+<tr><th>1</th><td>Hourly rate (dollars)</td><td>28</td></tr>
+<tr><th>2</th><td>Hours</td><td>Pay (dollars)</td></tr>
+<tr><th>3</th><td>12</td><td></td></tr>
+<tr><th>4</th><td>17</td><td></td></tr>
+<tr><th>5</th><td>23</td><td></td></tr>
+</table>
+<div class="ws">The hours change down the rows. The rate stays in B1, so fix it.<br/>
+Formula in B3: $\texttt{=A3*\$B\$1}$<br/>
+In B5 the formula is $\texttt{=A5*\$B\$1}$<br/>
+B5: $23\times 28=644$<br/>
+Cell B5 shows $644$.</div>
+</div></div>
+<div class="c"><div class="h">We Do 2<span>Episode 9 · Spreadsheet formulas</span></div><div class="b" style="min-height:520px">
+Write a formula for cell B4 that can be filled down to B6 to calculate the fare, and find the value shown in cell B6.
+<table border="1" cellpadding="8" style="border-collapse:collapse;margin:16px 0">
+<tr><th></th><th>A</th><th>B</th></tr>
+<tr><th>1</th><td>Booking fee (dollars)</td><td>5</td></tr>
+<tr><th>2</th><td>Rate per km (dollars)</td><td>3</td></tr>
+<tr><th>3</th><td>Distance (km)</td><td>Fare (dollars)</td></tr>
+<tr><th>4</th><td>8</td><td></td></tr>
+<tr><th>5</th><td>14</td><td></td></tr>
+<tr><th>6</th><td>21</td><td></td></tr>
+</table>
+<div class="ws">Fare is the booking fee plus the rate multiplied by the distance.<br/>
+The fee and the rate stay in B1 and B2, so fix both.<br/>
+Formula in B4: $\texttt{=\$B\$1+\$B\$2*A4}$<br/>
+In B6 the formula is $\texttt{=\$B\$1+\$B\$2*A6}$<br/>
+Multiply before adding.<br/>
+B6: $5+3\times 21=68$<br/>
+Cell B6 shows $68$.</div>
+</div></div>
+<div class="c"><div class="h">We Do 3<span>Episode 9 · Spreadsheet formulas</span></div><div class="b" style="min-height:520px">
+Cell B1 holds the reaction time, in seconds. Write a formula for cell C3 that can be filled down to C5 to calculate the stopping distance. Find the value shown in cell C5.
+<table border="1" cellpadding="8" style="border-collapse:collapse;margin:16px 0">
+<tr><th></th><th>A</th><th>B</th><th>C</th></tr>
+<tr><th>1</th><td>Reaction time (s)</td><td>1.2</td><td></td></tr>
+<tr><th>2</th><td>Speed (m/s)</td><td>Braking distance (m)</td><td>Stopping distance (m)</td></tr>
+<tr><th>3</th><td>15</td><td>19</td><td></td></tr>
+<tr><th>4</th><td>20</td><td>33</td><td></td></tr>
+<tr><th>5</th><td>25</td><td>52</td><td></td></tr>
+</table>
+<div class="ws">Stopping distance is reaction distance plus braking distance.<br/>
+Reaction distance is speed multiplied by reaction time.<br/>
+The speed and braking distance change down the rows. The reaction time stays in B1.<br/>
+Formula in C3: $\texttt{=A3*\$B\$1+B3}$<br/>
+In C5 the formula is $\texttt{=A5*\$B\$1+B5}$<br/>
+C5: $25\times 1.2+52=82$<br/>
+Cell C5 shows $82$.</div>
+</div></div>
+<div class="c"><div class="h">We Do 4<span>Episode 9 · Spreadsheet formulas</span></div><div class="b" style="min-height:560px">
+A cleaner charges a fixed fee and an hourly rate. Ben types $\texttt{=B1+B2*A4}$ in cell B4 and fills it down to B6.
+<table border="1" cellpadding="8" style="border-collapse:collapse;margin:16px 0">
+<tr><th></th><th>A</th><th>B</th></tr>
+<tr><th>1</th><td>Fixed fee (dollars)</td><td>45</td></tr>
+<tr><th>2</th><td>Rate per hour (dollars)</td><td>38</td></tr>
+<tr><th>3</th><td>Hours</td><td>Charge (dollars)</td></tr>
+<tr><th>4</th><td>2</td><td></td></tr>
+<tr><th>5</th><td>5</td><td></td></tr>
+<tr><th>6</th><td>7</td><td></td></tr>
+</table>
+<div style="margin:18px 0 0 20px">(a) Explain why cell B5 does not show the correct charge, and write a correct formula for B4. <em>(2 marks)</em>
+<div class="ws">Cells without dollar signs move down when the formula is filled down.<br/>
+In B5 the formula becomes $\texttt{=B2+B3*A5}$<br/>
+It uses the rate as the fee, and the heading in B3 as the rate, so the result is an error.<br/>
+Fix the fee and the rate: $\texttt{=\$B\$1+\$B\$2*A4}$</div></div>
+<div style="margin:18px 0 0 20px">(b) Show that the correct value in cell B6 is $311$. <em>(1 mark)</em>
+<div class="ws">$\text{B6}=45+38\times 7$<br/>
+$\phantom{\text{B6}}=45+266$<br/>
+$\phantom{\text{B6}}=311$</div></div>
+<div style="margin:18px 0 0 20px">(c) Another cleaner charges $52$ dollars per hour with no fixed fee. Which cleaner is cheaper for $7$ hours, and by how much? <em>(2 marks)</em>
+<div class="ws">$52\times 7=364$<br/>
+From (b), the first cleaner charges $311$ dollars.<br/>
+The first cleaner is cheaper by $364-311=53$ dollars.</div></div>
+</div></div>
