@@ -1,0 +1,92 @@
+---
+code: 9.04
+title: Minimum Spanning Trees
+---
+
+<div class="c"><div class="h">Year 11 Mathematics Standard<span>Episode 4</span></div><div class="b">
+<div class="title">9.04 – Minimum Spanning Trees</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 4 · Minimum spanning tree</span></div><div class="b">
+<div class="rule">Tree
+<div class="m">A tree is a connected network with no cycles.</div></div>
+<div class="key">A cycle is a route along different edges that returns to its start.</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 4 · Minimum spanning tree</span></div><div class="b">
+<div class="rule">Spanning tree
+<div class="m">A spanning tree is a tree that joins every vertex of a network.</div></div>
+<div class="key">It has one fewer edge than the number of vertices.</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 4 · Minimum spanning tree</span></div><div class="b">
+<div class="rule">Minimum spanning tree
+<div class="m">A minimum spanning tree is a spanning tree with the smallest total weight.</div></div>
+<div class="key">Add edges from the smallest weight upwards. Skip any edge that makes a cycle.</div>
+</div></div>
+<div class="c"><div class="h">I Do 1<span>Episode 4 · Minimum spanning tree</span></div><div class="b" style="min-height:520px">
+The network shows the possible pipe routes, in metres, between six sheds; draw a minimum spanning tree and find the cost of the pipe at $\$15$ per metre.
+<div class="fig"><svg viewBox="0 0 440 240" width="440" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="18" text-anchor="middle"><path d="M40 120L150 40M40 120L150 200M150 40L150 200M150 40L290 40M150 40L290 200M150 200L290 200M290 40L290 200M290 40L400 120M290 200L400 120" stroke="#333" stroke-width="2" fill="none"/><g fill="#fff"><rect x="82" y="69" width="26" height="22"/><rect x="82" y="149" width="26" height="22"/><rect x="137" y="109" width="26" height="22"/><rect x="207" y="29" width="26" height="22"/><rect x="207" y="109" width="26" height="22"/><rect x="207" y="189" width="26" height="22"/><rect x="277" y="109" width="26" height="22"/><rect x="332" y="69" width="26" height="22"/><rect x="332" y="149" width="26" height="22"/></g><g fill="#333"><text x="95" y="86">4</text><text x="95" y="166">5</text><text x="150" y="126">3</text><text x="220" y="46">10</text><text x="220" y="126">11</text><text x="220" y="206">8</text><text x="290" y="126">6</text><text x="345" y="86">7</text><text x="345" y="166">9</text></g><g fill="#fff" stroke="#333" stroke-width="2"><circle cx="40" cy="120" r="16"/><circle cx="150" cy="40" r="16"/><circle cx="150" cy="200" r="16"/><circle cx="290" cy="40" r="16"/><circle cx="290" cy="200" r="16"/><circle cx="400" cy="120" r="16"/></g><g fill="#333" font-style="italic"><text x="40" y="126">P</text><text x="150" y="46">Q</text><text x="150" y="206">R</text><text x="290" y="46">S</text><text x="290" y="206">T</text><text x="400" y="126">U</text></g></svg></div>
+<div class="ws">Add edges from the smallest weight upwards.<br/>
+$QR=3$, add.<br/>
+$PQ=4$, add.<br/>
+$PR=5$ makes the cycle $PQR$, so skip it.<br/>
+$ST=6$, add.<br/>
+$SU=7$, add.<br/>
+$RT=8$, add.<br/>
+Six vertices need five edges, so stop.
+<div class="fig"><svg viewBox="0 0 440 240" width="440" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="18" text-anchor="middle"><path d="M40 120L150 40M150 40L150 200M150 200L290 200M290 40L290 200M290 40L400 120" stroke="#333" stroke-width="2" fill="none"/><g fill="#fff"><rect x="82" y="69" width="26" height="22"/><rect x="137" y="109" width="26" height="22"/><rect x="207" y="189" width="26" height="22"/><rect x="277" y="109" width="26" height="22"/><rect x="332" y="69" width="26" height="22"/></g><g fill="#333"><text x="95" y="86">4</text><text x="150" y="126">3</text><text x="220" y="206">8</text><text x="290" y="126">6</text><text x="345" y="86">7</text></g><g fill="#fff" stroke="#333" stroke-width="2"><circle cx="40" cy="120" r="16"/><circle cx="150" cy="40" r="16"/><circle cx="150" cy="200" r="16"/><circle cx="290" cy="40" r="16"/><circle cx="290" cy="200" r="16"/><circle cx="400" cy="120" r="16"/></g><g fill="#333" font-style="italic"><text x="40" y="126">P</text><text x="150" y="46">Q</text><text x="150" y="206">R</text><text x="290" y="46">S</text><text x="290" y="206">T</text><text x="400" y="126">U</text></g></svg></div>
+Total length $=3+4+6+7+8$<br/>
+$\phantom{\text{Total length }}=28$ metres<br/>
+Cost $=28\times 15$<br/>
+$\phantom{\text{Cost }}=420$<br/>
+The pipe costs $\$420$.</div>
+</div></div>
+<div class="c"><div class="h">We Do 1<span>Episode 4 · Minimum spanning tree</span></div><div class="b" style="min-height:520px">
+The network shows the possible cable routes, in metres, between six buildings; draw a minimum spanning tree and find the cost of the cable at $\$12$ per metre.
+<div class="fig"><svg viewBox="0 0 440 240" width="440" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="18" text-anchor="middle"><path d="M40 120L150 40M40 120L150 200M150 40L150 200M150 40L290 40M150 40L290 200M150 200L290 200M290 40L290 200M290 40L400 120M290 200L400 120" stroke="#333" stroke-width="2" fill="none"/><g fill="#fff"><rect x="82" y="69" width="26" height="22"/><rect x="82" y="149" width="26" height="22"/><rect x="137" y="109" width="26" height="22"/><rect x="207" y="29" width="26" height="22"/><rect x="207" y="109" width="26" height="22"/><rect x="207" y="189" width="26" height="22"/><rect x="277" y="109" width="26" height="22"/><rect x="332" y="69" width="26" height="22"/><rect x="332" y="149" width="26" height="22"/></g><g fill="#333"><text x="95" y="86">7</text><text x="95" y="166">4</text><text x="150" y="126">6</text><text x="220" y="46">9</text><text x="220" y="126">8</text><text x="220" y="206">11</text><text x="290" y="126">3</text><text x="345" y="86">5</text><text x="345" y="166">10</text></g><g fill="#fff" stroke="#333" stroke-width="2"><circle cx="40" cy="120" r="16"/><circle cx="150" cy="40" r="16"/><circle cx="150" cy="200" r="16"/><circle cx="290" cy="40" r="16"/><circle cx="290" cy="200" r="16"/><circle cx="400" cy="120" r="16"/></g><g fill="#333" font-style="italic"><text x="40" y="126">A</text><text x="150" y="46">B</text><text x="150" y="206">C</text><text x="290" y="46">D</text><text x="290" y="206">E</text><text x="400" y="126">F</text></g></svg></div>
+<div class="ws">Add edges from the smallest weight upwards.<br/>
+Add $DE=3$, $AC=4$, $DF=5$ and $BC=6$.<br/>
+$AB=7$ makes the cycle $ABC$, so skip it.<br/>
+Add $BE=8$. All six vertices are joined.
+<div class="fig"><svg viewBox="0 0 440 240" width="440" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="18" text-anchor="middle"><path d="M40 120L150 200M150 40L150 200M150 40L290 200M290 40L290 200M290 40L400 120" stroke="#333" stroke-width="2" fill="none"/><g fill="#fff"><rect x="82" y="149" width="26" height="22"/><rect x="137" y="109" width="26" height="22"/><rect x="207" y="109" width="26" height="22"/><rect x="277" y="109" width="26" height="22"/><rect x="332" y="69" width="26" height="22"/></g><g fill="#333"><text x="95" y="166">4</text><text x="150" y="126">6</text><text x="220" y="126">8</text><text x="290" y="126">3</text><text x="345" y="86">5</text></g><g fill="#fff" stroke="#333" stroke-width="2"><circle cx="40" cy="120" r="16"/><circle cx="150" cy="40" r="16"/><circle cx="150" cy="200" r="16"/><circle cx="290" cy="40" r="16"/><circle cx="290" cy="200" r="16"/><circle cx="400" cy="120" r="16"/></g><g fill="#333" font-style="italic"><text x="40" y="126">A</text><text x="150" y="46">B</text><text x="150" y="206">C</text><text x="290" y="46">D</text><text x="290" y="206">E</text><text x="400" y="126">F</text></g></svg></div>
+Total length $=3+4+5+6+8=26$ metres<br/>
+Cost $=26\times 12=312$<br/>
+The cable costs $\$312$.</div>
+</div></div>
+<div class="c"><div class="h">We Do 2<span>Episode 4 · Minimum spanning tree</span></div><div class="b" style="min-height:520px">
+The network shows the possible water pipe routes, in metres, between seven taps. Pipe costs $\$18$ per metre.
+<div class="fig"><svg viewBox="0 0 460 240" width="460" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="18" text-anchor="middle"><path d="M35 120L130 35M35 120L130 205M130 35L230 120M130 205L230 120M130 35L330 35M130 205L330 205M230 120L330 35M230 120L330 205M330 35L425 120M330 205L425 120" stroke="#333" stroke-width="2" fill="none"/><g fill="#fff"><rect x="69" y="67" width="26" height="22"/><rect x="69" y="151" width="26" height="22"/><rect x="167" y="67" width="26" height="22"/><rect x="167" y="151" width="26" height="22"/><rect x="217" y="24" width="26" height="22"/><rect x="217" y="194" width="26" height="22"/><rect x="267" y="67" width="26" height="22"/><rect x="267" y="151" width="26" height="22"/><rect x="365" y="67" width="26" height="22"/><rect x="365" y="151" width="26" height="22"/></g><g fill="#333"><text x="82" y="84">12</text><text x="82" y="168">9</text><text x="180" y="84">14</text><text x="180" y="168">7</text><text x="230" y="41">15</text><text x="230" y="211">13</text><text x="280" y="84">8</text><text x="280" y="168">11</text><text x="378" y="84">10</text><text x="378" y="168">6</text></g><g fill="#fff" stroke="#333" stroke-width="2"><circle cx="35" cy="120" r="16"/><circle cx="130" cy="35" r="16"/><circle cx="130" cy="205" r="16"/><circle cx="230" cy="120" r="16"/><circle cx="330" cy="35" r="16"/><circle cx="330" cy="205" r="16"/><circle cx="425" cy="120" r="16"/></g><g fill="#333" font-style="italic"><text x="35" y="126">A</text><text x="130" y="41">B</text><text x="130" y="211">C</text><text x="230" y="126">D</text><text x="330" y="41">E</text><text x="330" y="211">F</text><text x="425" y="126">G</text></g></svg></div>
+<div style="margin:18px 0 0 20px">(a) Draw a minimum spanning tree and find its total length.
+<div class="ws">Add edges from the smallest weight upwards.<br/>
+Add $FG=6$, $CD=7$, $DE=8$, $AC=9$ and $EG=10$.<br/>
+$DF=11$ makes a cycle, so skip it.<br/>
+Add $AB=12$. All seven vertices are joined.
+<div class="fig"><svg viewBox="0 0 460 240" width="460" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="18" text-anchor="middle"><path d="M35 120L130 35M35 120L130 205M130 205L230 120M230 120L330 35M330 35L425 120M330 205L425 120" stroke="#333" stroke-width="2" fill="none"/><g fill="#fff"><rect x="69" y="67" width="26" height="22"/><rect x="69" y="151" width="26" height="22"/><rect x="167" y="151" width="26" height="22"/><rect x="267" y="67" width="26" height="22"/><rect x="365" y="67" width="26" height="22"/><rect x="365" y="151" width="26" height="22"/></g><g fill="#333"><text x="82" y="84">12</text><text x="82" y="168">9</text><text x="180" y="168">7</text><text x="280" y="84">8</text><text x="378" y="84">10</text><text x="378" y="168">6</text></g><g fill="#fff" stroke="#333" stroke-width="2"><circle cx="35" cy="120" r="16"/><circle cx="130" cy="35" r="16"/><circle cx="130" cy="205" r="16"/><circle cx="230" cy="120" r="16"/><circle cx="330" cy="35" r="16"/><circle cx="330" cy="205" r="16"/><circle cx="425" cy="120" r="16"/></g><g fill="#333" font-style="italic"><text x="35" y="126">A</text><text x="130" y="41">B</text><text x="130" y="211">C</text><text x="230" y="126">D</text><text x="330" y="41">E</text><text x="330" y="211">F</text><text x="425" y="126">G</text></g></svg></div>
+Total $=6+7+8+9+10+12=52$ metres</div></div>
+<div style="margin:18px 0 0 20px">(b) Find the money saved by using the tree instead of laying every route.
+<div class="ws">Add all ten routes.<br/>
+$12+9+14+7+15+13+8+11+10+6=105$<br/>
+Length saved $=105-52=53$ metres<br/>
+Money saved $=53\times 18=954$<br/>
+The saving is $\$954$.</div></div>
+</div></div>
+<div class="c"><div class="h">We Do 3<span>Episode 4 · Minimum spanning tree</span></div><div class="b" style="min-height:520px">
+The network shows the possible cable routes, in metres, between seven classrooms.
+<div class="fig"><svg viewBox="0 0 460 240" width="460" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="18" text-anchor="middle"><path d="M35 120L130 35M35 120L130 205M130 35L230 120M130 205L230 120M130 35L330 35M130 205L330 205M230 120L330 35M230 120L330 205M330 35L425 120M330 205L425 120" stroke="#333" stroke-width="2" fill="none"/><g fill="#fff"><rect x="69" y="67" width="26" height="22"/><rect x="69" y="151" width="26" height="22"/><rect x="167" y="67" width="26" height="22"/><rect x="167" y="151" width="26" height="22"/><rect x="217" y="24" width="26" height="22"/><rect x="217" y="194" width="26" height="22"/><rect x="267" y="67" width="26" height="22"/><rect x="267" y="151" width="26" height="22"/><rect x="365" y="67" width="26" height="22"/><rect x="365" y="151" width="26" height="22"/></g><g fill="#333"><text x="82" y="84">8</text><text x="82" y="168">6</text><text x="180" y="84">5</text><text x="180" y="168">9</text><text x="230" y="41">11</text><text x="230" y="211">10</text><text x="280" y="84">4</text><text x="280" y="168">7</text><text x="378" y="84">12</text><text x="378" y="168">3</text></g><g fill="#fff" stroke="#333" stroke-width="2"><circle cx="35" cy="120" r="16"/><circle cx="130" cy="35" r="16"/><circle cx="130" cy="205" r="16"/><circle cx="230" cy="120" r="16"/><circle cx="330" cy="35" r="16"/><circle cx="330" cy="205" r="16"/><circle cx="425" cy="120" r="16"/></g><g fill="#333" font-style="italic"><text x="35" y="126">P</text><text x="130" y="41">Q</text><text x="130" y="211">R</text><text x="230" y="126">S</text><text x="330" y="41">T</text><text x="330" y="211">U</text><text x="425" y="126">V</text></g></svg></div>
+<div style="margin:18px 0 0 20px">(a) Show that a minimum spanning tree has a total length of $33$ metres.
+<div class="ws">Add edges from the smallest weight upwards.<br/>
+Add $UV=3$, $ST=4$, $QS=5$, $PR=6$, $SU=7$ and $PQ=8$.<br/>
+Six edges join all seven vertices.<br/>
+Total $=3+4+5+6+7+8$<br/>
+$\phantom{\text{Total }}=33$ metres</div></div>
+<div style="margin:18px 0 0 20px">(b) Route $SU$ is blocked. Find the new minimum total and the extra length needed.
+<div class="ws">Remove $SU$ and build the tree again.<br/>
+Add $UV=3$, $ST=4$, $QS=5$, $PR=6$ and $PQ=8$.<br/>
+$RS=9$ makes a cycle, so skip it.<br/>
+Add $RU=10$.<br/>
+Total $=36$ metres<br/>
+Extra $=36-33=3$ metres</div></div>
+<div style="margin:18px 0 0 20px">(c) With $SU$ still blocked, a new route from $T$ to $U$ is possible. Its length is a whole number of metres. Find the greatest length that gives a total below $36$ metres. Justify your answer.
+<div class="ws">The new route could replace $RU=10$ in the tree.<br/>
+This lowers the total only if it is shorter than $10$ metres.<br/>
+The greatest length is $9$ metres.<br/>
+Then the total is $36-10+9=35$ metres.</div></div>
+</div></div>
