@@ -1,0 +1,90 @@
+---
+code: 9.03
+title: Shortest Paths
+---
+
+<div class="c"><div class="h">Year 11 Mathematics Standard<span>Episode 3</span></div><div class="b">
+<div class="title">9.03 – Shortest Paths</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 3 · Shortest path</span></div><div class="b">
+<div class="rule">Path
+<div class="m">A path is a route along edges that does not repeat a vertex.</div></div>
+<div class="key">Name a path by its vertices, in order.</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 3 · Shortest path</span></div><div class="b">
+<div class="rule">Shortest path
+<div class="m">The shortest path between two vertices is the path with the smallest total weight.</div></div>
+<div class="key">It may not use the fewest edges or start with the smallest weight.</div>
+</div></div>
+<div class="c"><div class="h">I Do 1<span>Episode 3 · Shortest path</span></div><div class="b" style="min-height:520px">
+The network shows road distances in kilometres; find the shortest path from $P$ to $U$ and its length, both before and after road $RT$ is closed.
+<div class="fig"><svg viewBox="0 0 440 240" width="440" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="18" text-anchor="middle"><path d="M40 120L150 40M40 120L150 200M150 40L150 200M150 40L290 40M150 200L290 40M150 200L290 200M290 40L290 200M290 40L400 120M290 200L400 120" stroke="#333" stroke-width="2" fill="none"/><g fill="#fff"><rect x="82" y="69" width="26" height="22"/><rect x="82" y="149" width="26" height="22"/><rect x="137" y="109" width="26" height="22"/><rect x="207" y="29" width="26" height="22"/><rect x="207" y="109" width="26" height="22"/><rect x="207" y="189" width="26" height="22"/><rect x="277" y="109" width="26" height="22"/><rect x="332" y="69" width="26" height="22"/><rect x="332" y="149" width="26" height="22"/></g><g fill="#333"><text x="95" y="86">4</text><text x="95" y="166">6</text><text x="150" y="126">5</text><text x="220" y="46">11</text><text x="220" y="126">7</text><text x="220" y="206">8</text><text x="290" y="126">2</text><text x="345" y="86">9</text><text x="345" y="166">5</text></g><g fill="#fff" stroke="#333" stroke-width="2"><circle cx="40" cy="120" r="16"/><circle cx="150" cy="40" r="16"/><circle cx="150" cy="200" r="16"/><circle cx="290" cy="40" r="16"/><circle cx="290" cy="200" r="16"/><circle cx="400" cy="120" r="16"/></g><g fill="#333" font-style="italic"><text x="40" y="126">P</text><text x="150" y="46">Q</text><text x="150" y="206">R</text><text x="290" y="46">S</text><text x="290" y="206">T</text><text x="400" y="126">U</text></g></svg></div>
+<div class="ws">Label each vertex with its smallest distance from $P$.<br/>
+$P:0,\quad Q:4$<br/>
+$R$: the smaller of $6$ and $4+5=9$, so $R:6$.<br/>
+$S$: the smaller of $4+11=15$ and $6+7=13$, so $S:13$.<br/>
+$T$: the smaller of $6+8=14$ and $13+2=15$, so $T:14$.<br/>
+$U$: the smaller of $13+9=22$ and $14+5=19$, so $U:19$.<br/>
+Trace back from $U$: it came from $T$, then $R$, then $P$.<br/>
+Before: the path is $PRTU$, $19$ kilometres.<br/>
+Now remove $RT$. Only labels that used it can change.<br/>
+$T:13+2=15$<br/>
+$U$: the smaller of $22$ and $15+5=20$, so $U:20$.<br/>
+Trace back from $U$: $T$, $S$, $R$, then $P$.<br/>
+After: the path is $PRSTU$, $20$ kilometres.</div>
+</div></div>
+<div class="c"><div class="h">We Do 1<span>Episode 3 · Shortest path</span></div><div class="b" style="min-height:520px">
+The network shows road distances in kilometres; find the shortest path from $A$ to $G$ and its length, both before and after road $DF$ is closed.
+<div class="fig"><svg viewBox="0 0 460 240" width="460" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="18" text-anchor="middle"><path d="M35 120L130 35M35 120L130 205M130 35L230 120M130 205L230 120M130 35L330 35M130 205L330 205M230 120L330 35M230 120L330 205M330 35L425 120M330 205L425 120" stroke="#333" stroke-width="2" fill="none"/><g fill="#fff"><rect x="69" y="67" width="26" height="22"/><rect x="69" y="151" width="26" height="22"/><rect x="167" y="67" width="26" height="22"/><rect x="167" y="151" width="26" height="22"/><rect x="217" y="24" width="26" height="22"/><rect x="217" y="194" width="26" height="22"/><rect x="267" y="67" width="26" height="22"/><rect x="267" y="151" width="26" height="22"/><rect x="365" y="67" width="26" height="22"/><rect x="365" y="151" width="26" height="22"/></g><g fill="#333"><text x="82" y="84">5</text><text x="82" y="168">3</text><text x="180" y="84">4</text><text x="180" y="168">8</text><text x="230" y="41">9</text><text x="230" y="211">9</text><text x="280" y="84">7</text><text x="280" y="168">2</text><text x="378" y="84">3</text><text x="378" y="168">4</text></g><g fill="#fff" stroke="#333" stroke-width="2"><circle cx="35" cy="120" r="16"/><circle cx="130" cy="35" r="16"/><circle cx="130" cy="205" r="16"/><circle cx="230" cy="120" r="16"/><circle cx="330" cy="35" r="16"/><circle cx="330" cy="205" r="16"/><circle cx="425" cy="120" r="16"/></g><g fill="#333" font-style="italic"><text x="35" y="126">A</text><text x="130" y="41">B</text><text x="130" y="211">C</text><text x="230" y="126">D</text><text x="330" y="41">E</text><text x="330" y="211">F</text><text x="425" y="126">G</text></g></svg></div>
+<div class="ws">Label each vertex with its smallest distance from $A$.<br/>
+$A:0,\quad B:5,\quad C:3$<br/>
+$D$: the smaller of $5+4=9$ and $3+8=11$, so $D:9$.<br/>
+$E$: the smaller of $5+9=14$ and $9+7=16$, so $E:14$.<br/>
+$F$: the smaller of $3+9=12$ and $9+2=11$, so $F:11$.<br/>
+$G$: the smaller of $14+3=17$ and $11+4=15$, so $G:15$.<br/>
+Trace back from $G$.<br/>
+Before: the path is $ABDFG$, $15$ kilometres.<br/>
+Remove $DF$, so $F:12$.<br/>
+$G$: the smaller of $17$ and $12+4=16$, so $G:16$.<br/>
+After: the path is $ACFG$, $16$ kilometres.</div>
+</div></div>
+<div class="c"><div class="h">We Do 2<span>Episode 3 · Shortest path</span></div><div class="b" style="min-height:520px">
+The network shows road distances in kilometres.
+<div class="fig"><svg viewBox="0 0 460 240" width="460" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="18" text-anchor="middle"><path d="M35 120L130 35M35 120L130 205M130 35L230 120M130 205L230 120M130 35L330 35M130 205L330 205M230 120L330 35M230 120L330 205M330 35L425 120M330 205L425 120" stroke="#333" stroke-width="2" fill="none"/><g fill="#fff"><rect x="69" y="67" width="26" height="22"/><rect x="69" y="151" width="26" height="22"/><rect x="167" y="67" width="26" height="22"/><rect x="167" y="151" width="26" height="22"/><rect x="217" y="24" width="26" height="22"/><rect x="217" y="194" width="26" height="22"/><rect x="267" y="67" width="26" height="22"/><rect x="267" y="151" width="26" height="22"/><rect x="365" y="67" width="26" height="22"/><rect x="365" y="151" width="26" height="22"/></g><g fill="#333"><text x="82" y="84">6</text><text x="82" y="168">8</text><text x="180" y="84">9</text><text x="180" y="168">3</text><text x="230" y="41">7</text><text x="230" y="211">12</text><text x="280" y="84">5</text><text x="280" y="168">6</text><text x="378" y="84">9</text><text x="378" y="168">4</text></g><g fill="#fff" stroke="#333" stroke-width="2"><circle cx="35" cy="120" r="16"/><circle cx="130" cy="35" r="16"/><circle cx="130" cy="205" r="16"/><circle cx="230" cy="120" r="16"/><circle cx="330" cy="35" r="16"/><circle cx="330" cy="205" r="16"/><circle cx="425" cy="120" r="16"/></g><g fill="#333" font-style="italic"><text x="35" y="126">H</text><text x="130" y="41">I</text><text x="130" y="211">J</text><text x="230" y="126">K</text><text x="330" y="41">L</text><text x="330" y="211">M</text><text x="425" y="126">N</text></g></svg></div>
+<div style="margin:18px 0 0 20px">(a) Find the shortest path from $H$ to $N$ and its length.
+<div class="ws">Label each vertex with its smallest distance from $H$.<br/>
+$H:0,\quad I:6,\quad J:8$<br/>
+$K$: the smaller of $6+9=15$ and $8+3=11$, so $K:11$.<br/>
+$L$: the smaller of $6+7=13$ and $11+5=16$, so $L:13$.<br/>
+$M$: the smaller of $8+12=20$ and $11+6=17$, so $M:17$.<br/>
+$N$: the smaller of $13+9=22$ and $17+4=21$, so $N:21$.<br/>
+The path is $HJKMN$, $21$ kilometres.</div></div>
+<div style="margin:18px 0 0 20px">(b) A new $2$ kilometre road opens between $L$ and $M$. Find the new shortest path and how much shorter it is.
+<div class="ws">Check the labels the new road can lower.<br/>
+$M$: the smaller of $17$ and $13+2=15$, so $M:15$.<br/>
+$N$: the smaller of $22$ and $15+4=19$, so $N:19$.<br/>
+The path is $HILMN$, $19$ kilometres.<br/>
+$21-19=2$, so it is $2$ kilometres shorter.</div></div>
+</div></div>
+<div class="c"><div class="h">We Do 3<span>Episode 3 · Shortest path</span></div><div class="b" style="min-height:520px">
+The network shows road distances in kilometres.
+<div class="fig"><svg viewBox="0 0 490 250" width="490" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="18" text-anchor="middle"><path d="M35 125L135 55M35 125L135 195M135 55L245 35M135 55L245 125M135 195L245 125M135 195L245 215M245 35L355 55M245 125L355 55M245 125L355 195M245 215L355 195M355 55L455 125M355 195L455 125" stroke="#333" stroke-width="2" fill="none"/><g fill="#fff"><rect x="72" y="79" width="26" height="22"/><rect x="72" y="149" width="26" height="22"/><rect x="177" y="34" width="26" height="22"/><rect x="177" y="79" width="26" height="22"/><rect x="177" y="149" width="26" height="22"/><rect x="177" y="194" width="26" height="22"/><rect x="287" y="34" width="26" height="22"/><rect x="287" y="79" width="26" height="22"/><rect x="287" y="149" width="26" height="22"/><rect x="287" y="194" width="26" height="22"/><rect x="392" y="79" width="26" height="22"/><rect x="392" y="149" width="26" height="22"/></g><g fill="#333"><text x="85" y="96">7</text><text x="85" y="166">5</text><text x="190" y="51">8</text><text x="190" y="96">6</text><text x="190" y="166">9</text><text x="190" y="211">6</text><text x="300" y="51">9</text><text x="300" y="96">7</text><text x="300" y="166">5</text><text x="300" y="211">10</text><text x="405" y="96">8</text><text x="405" y="166">6</text></g><g fill="#fff" stroke="#333" stroke-width="2"><circle cx="35" cy="125" r="16"/><circle cx="135" cy="55" r="16"/><circle cx="135" cy="195" r="16"/><circle cx="245" cy="35" r="16"/><circle cx="245" cy="125" r="16"/><circle cx="245" cy="215" r="16"/><circle cx="355" cy="55" r="16"/><circle cx="355" cy="195" r="16"/><circle cx="455" cy="125" r="16"/></g><g fill="#333" font-style="italic"><text x="35" y="131">A</text><text x="135" y="61">B</text><text x="135" y="201">C</text><text x="245" y="41">D</text><text x="245" y="131">E</text><text x="245" y="221">F</text><text x="355" y="61">G</text><text x="355" y="201">H</text><text x="455" y="131">I</text></g></svg></div>
+<div style="margin:18px 0 0 20px">(a) Show that the shortest path from $A$ to $I$ is $24$ kilometres long.
+<div class="ws">Label each vertex with its smallest distance from $A$.<br/>
+$A:0,\quad B:7,\quad C:5,\quad D:15,\quad F:11$<br/>
+$E$: the smaller of $7+6=13$ and $5+9=14$, so $E:13$.<br/>
+$G$: the smaller of $15+9=24$ and $13+7=20$, so $G:20$.<br/>
+$H$: the smaller of $13+5=18$ and $11+10=21$, so $H:18$.<br/>
+$I$: the smaller of $20+8=28$ and $18+6=24$, so $I:24$.<br/>
+The shortest path is $ABEHI$, which is $24$ kilometres long.</div></div>
+<div style="margin:18px 0 0 20px">(b) Road $EH$ is closed. Find the new shortest path and its length.
+<div class="ws">Remove $EH$, so $H:21$.<br/>
+$I$: the smaller of $28$ and $21+6=27$, so $I:27$.<br/>
+The path is $ACFHI$, $27$ kilometres.</div></div>
+<div style="margin:18px 0 0 20px">(c) With $EH$ still closed, a new road from $E$ to $I$ is planned. Its length is a whole number of kilometres. Find the greatest length that shortens the trip from $A$ to $I$. Justify your answer.
+<div class="ws">The smallest distance to $E$ is still $13$.<br/>
+The new route must be shorter than $27$ kilometres.<br/>
+$27-13=14$, so the road must be shorter than $14$ kilometres.<br/>
+The greatest length is $13$ kilometres.<br/>
+Then the trip is $13+13=26$ kilometres, which is shorter than $27$.</div></div>
+</div></div>
