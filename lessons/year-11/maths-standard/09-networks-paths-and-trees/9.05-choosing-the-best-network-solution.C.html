@@ -1,0 +1,97 @@
+---
+code: 9.05
+title: Choosing the Best Network Solution
+---
+
+<div class="c"><div class="h">Year 11 Mathematics Standard<span>Episode 5</span></div><div class="b">
+<div class="title">9.05 – Choosing the Best Network Solution</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 5 · Best path or tree</span></div><div class="b">
+<div class="rule">Shortest is not always best
+<div class="m">The shortest path is not always the best path, and need not be in a minimum spanning tree.</div></div>
+<div class="key">Best may mean quickest or cheapest. Check what the question asks.</div>
+</div></div>
+<div class="c"><div class="h">I Do 1<span>Episode 5 · Best path or tree</span></div><div class="b" style="min-height:520px">
+Road $PT$ is a dirt road driven at $40$ km/h and all other roads are driven at $80$ km/h; find the shortest path and the quickest path from $P$ to $T$, and explain why the shortest path is not in the minimum spanning tree.
+<div style="margin-top:8px">Distances are in kilometres.</div>
+<div class="fig"><svg viewBox="0 0 440 235" width="440" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="18" text-anchor="middle"><path d="M40 200L70 110M70 110L220 35M220 35L370 110M370 110L400 200M70 110L370 110" stroke="#333" stroke-width="2" fill="none"/><path d="M40 200L400 200" stroke="#333" stroke-width="2" stroke-dasharray="8 6" fill="none"/><g fill="#fff"><rect x="42" y="144" width="26" height="22"/><rect x="132" y="61" width="26" height="22"/><rect x="282" y="61" width="26" height="22"/><rect x="372" y="144" width="26" height="22"/><rect x="207" y="99" width="26" height="22"/><rect x="178" y="189" width="84" height="22"/></g><g fill="#333"><text x="55" y="161">6</text><text x="145" y="78">5</text><text x="295" y="78">7</text><text x="385" y="161">4</text><text x="220" y="116">10</text><text x="220" y="206">16 (dirt)</text></g><g fill="#fff" stroke="#333" stroke-width="2"><circle cx="40" cy="200" r="16"/><circle cx="70" cy="110" r="16"/><circle cx="220" cy="35" r="16"/><circle cx="370" cy="110" r="16"/><circle cx="400" cy="200" r="16"/></g><g fill="#333" font-style="italic"><text x="40" y="206">P</text><text x="70" y="116">Q</text><text x="220" y="41">R</text><text x="370" y="116">S</text><text x="400" y="206">T</text></g></svg></div>
+<div class="ws">List the sensible paths from $P$ to $T$ and add each distance.<br/>
+$PT=16$<br/>
+$PQST=6+10+4=20$<br/>
+$PQRST=6+5+7+4=22$<br/>
+The shortest path is $PT$, $16$ kilometres.<br/>
+Quickest means least time, so use time $=$ distance $\div$ speed.<br/>
+$PT:\ 16\div 40=0.4$ hours, which is $24$ minutes.<br/>
+$PQST:\ 20\div 80=0.25$ hours, which is $15$ minutes.<br/>
+$PQRST:\ 22\div 80=0.275$ hours, which is $16.5$ minutes.<br/>
+The quickest path is $PQST$, $15$ minutes.<br/>
+Now build the tree from the smallest weight upwards.<br/>
+Add $ST=4$, $QR=5$, $PQ=6$ and $RS=7$.<br/>
+All five vertices are joined, so stop.<br/>
+$P$ and $T$ are already joined by shorter edges.<br/>
+Adding $PT$ would make a cycle, so it is left out.</div>
+</div></div>
+<div class="c"><div class="h">We Do 1<span>Episode 5 · Best path or tree</span></div><div class="b" style="min-height:520px">
+Road $AD$ is a dirt road driven at $30$ km/h and all other roads are driven at $60$ km/h; find the shortest path and the quickest path from $A$ to $D$, and explain why the shortest path is not in the minimum spanning tree.
+<div style="margin-top:8px">Distances are in kilometres.</div>
+<div class="fig"><svg viewBox="0 0 440 235" width="440" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="18" text-anchor="middle"><path d="M40 200L70 110M70 110L220 35M220 35L370 110M370 110L400 200M70 110L370 110" stroke="#333" stroke-width="2" fill="none"/><path d="M40 200L400 200" stroke="#333" stroke-width="2" stroke-dasharray="8 6" fill="none"/><g fill="#fff"><rect x="42" y="144" width="26" height="22"/><rect x="132" y="61" width="26" height="22"/><rect x="282" y="61" width="26" height="22"/><rect x="372" y="144" width="26" height="22"/><rect x="207" y="99" width="26" height="22"/><rect x="178" y="189" width="84" height="22"/></g><g fill="#333"><text x="55" y="161">5</text><text x="145" y="78">4</text><text x="295" y="78">6</text><text x="385" y="161">3</text><text x="220" y="116">9</text><text x="220" y="206">13 (dirt)</text></g><g fill="#fff" stroke="#333" stroke-width="2"><circle cx="40" cy="200" r="16"/><circle cx="70" cy="110" r="16"/><circle cx="220" cy="35" r="16"/><circle cx="370" cy="110" r="16"/><circle cx="400" cy="200" r="16"/></g><g fill="#333" font-style="italic"><text x="40" y="206">A</text><text x="70" y="116">B</text><text x="220" y="41">C</text><text x="370" y="116">E</text><text x="400" y="206">D</text></g></svg></div>
+<div class="ws">Add the distance along each path.<br/>
+$AD=13,\ ABED=17,\ ABCED=18$<br/>
+The shortest path is $AD$, $13$ kilometres.<br/>
+Quickest means least time.<br/>
+$AD:\ 13\div 30$ hours, which is $26$ minutes.<br/>
+At $60$ km/h, each kilometre takes $1$ minute.<br/>
+$ABED=17$ minutes, $ABCED=18$ minutes<br/>
+The quickest path is $ABED$, $17$ minutes.<br/>
+Build the tree from the smallest weight upwards.<br/>
+Add $DE=3$, $BC=4$, $AB=5$ and $CE=6$.<br/>
+$A$ and $D$ are already joined by shorter edges.<br/>
+$AD$ would make a cycle, so it is not in the tree.</div>
+</div></div>
+<div class="c"><div class="h">We Do 2<span>Episode 5 · Best path or tree</span></div><div class="b" style="min-height:520px">
+The network shows road distances in kilometres. A van travels at $60$ km/h. Roadworks on $EF$ add $9$ minutes.
+<div class="fig"><svg viewBox="0 0 440 240" width="440" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="18" text-anchor="middle"><path d="M40 120L150 40M40 120L150 200M150 40L150 200M150 40L290 40M150 200L290 200M290 40L290 200M290 40L400 120M290 200L400 120" stroke="#333" stroke-width="2" fill="none"/><g fill="#fff"><rect x="82" y="69" width="26" height="22"/><rect x="82" y="149" width="26" height="22"/><rect x="137" y="109" width="26" height="22"/><rect x="207" y="29" width="26" height="22"/><rect x="207" y="189" width="26" height="22"/><rect x="277" y="109" width="26" height="22"/><rect x="332" y="69" width="26" height="22"/><rect x="332" y="149" width="26" height="22"/></g><g fill="#333"><text x="95" y="86">8</text><text x="95" y="166">4</text><text x="150" y="126">3</text><text x="220" y="46">6</text><text x="220" y="206">5</text><text x="290" y="126">7</text><text x="345" y="86">9</text><text x="345" y="166">11</text></g><g fill="#fff" stroke="#333" stroke-width="2"><circle cx="40" cy="120" r="16"/><circle cx="150" cy="40" r="16"/><circle cx="150" cy="200" r="16"/><circle cx="290" cy="40" r="16"/><circle cx="290" cy="200" r="16"/><circle cx="400" cy="120" r="16"/></g><g fill="#333" font-style="italic"><text x="40" y="126">A</text><text x="150" y="46">B</text><text x="150" y="206">C</text><text x="290" y="46">D</text><text x="290" y="206">E</text><text x="400" y="126">F</text></g></svg></div>
+<div style="margin:18px 0 0 20px">(a) Find the shortest path from $A$ to $F$ and the time it takes.
+<div class="ws">Label each vertex with its smallest distance from $A$.<br/>
+$C:4,\ B:7,\ E:9,\ D:13,\ F:20$<br/>
+The shortest path is $ACEF$, $20$ kilometres.<br/>
+At $60$ km/h, each kilometre takes $1$ minute.<br/>
+It uses $EF$, so time $=20+9=29$ minutes.</div></div>
+<div style="margin:18px 0 0 20px">(b) Find the quickest path from $A$ to $F$.
+<div class="ws">Compare the paths that avoid the roadworks.<br/>
+$ACBDF=22,\ ABDF=23,\ ACEDF=25$<br/>
+The quickest path is $ACBDF$, $22$ minutes.</div></div>
+<div style="margin:18px 0 0 20px">(c) Draw a minimum spanning tree. Explain why the shortest path is not in it.
+<div class="ws">Add $BC=3$, $AC=4$, $CE=5$ and $BD=6$.<br/>
+$DE=7$ makes the cycle $BCED$, so skip it.<br/>
+$AB=8$ makes the cycle $ABC$, so skip it.<br/>
+Add $DF=9$. All six vertices are joined.
+<div class="fig"><svg viewBox="0 0 440 240" width="440" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="18" text-anchor="middle"><path d="M40 120L150 200M150 40L150 200M150 40L290 40M150 200L290 200M290 40L400 120" stroke="#333" stroke-width="2" fill="none"/><g fill="#fff"><rect x="82" y="149" width="26" height="22"/><rect x="137" y="109" width="26" height="22"/><rect x="207" y="29" width="26" height="22"/><rect x="207" y="189" width="26" height="22"/><rect x="332" y="69" width="26" height="22"/></g><g fill="#333"><text x="95" y="166">4</text><text x="150" y="126">3</text><text x="220" y="46">6</text><text x="220" y="206">5</text><text x="345" y="86">9</text></g><g fill="#fff" stroke="#333" stroke-width="2"><circle cx="40" cy="120" r="16"/><circle cx="150" cy="40" r="16"/><circle cx="150" cy="200" r="16"/><circle cx="290" cy="40" r="16"/><circle cx="290" cy="200" r="16"/><circle cx="400" cy="120" r="16"/></g><g fill="#333" font-style="italic"><text x="40" y="126">A</text><text x="150" y="46">B</text><text x="150" y="206">C</text><text x="290" y="46">D</text><text x="290" y="206">E</text><text x="400" y="126">F</text></g></svg></div>
+$EF=11$ is left out, since $E$ and $F$ are already joined.<br/>
+The shortest path uses $EF$, so it is not in the tree.</div></div>
+</div></div>
+<div class="c"><div class="h">We Do 3<span>Episode 5 · Best path or tree</span></div><div class="b" style="min-height:520px">
+The network shows dirt roads, in kilometres. A hospital is at $A$ and a town is at $G$.
+<div class="fig"><svg viewBox="0 0 460 240" width="460" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="18" text-anchor="middle"><path d="M35 120L130 35M35 120L130 205M130 35L230 120M130 205L230 120M130 35L330 35M130 205L330 205M230 120L330 35M230 120L330 205M330 35L425 120M330 205L425 120" stroke="#333" stroke-width="2" fill="none"/><g fill="#fff"><rect x="69" y="67" width="26" height="22"/><rect x="69" y="151" width="26" height="22"/><rect x="167" y="67" width="26" height="22"/><rect x="167" y="151" width="26" height="22"/><rect x="217" y="24" width="26" height="22"/><rect x="217" y="194" width="26" height="22"/><rect x="267" y="67" width="26" height="22"/><rect x="267" y="151" width="26" height="22"/><rect x="365" y="67" width="26" height="22"/><rect x="365" y="151" width="26" height="22"/></g><g fill="#333"><text x="82" y="84">5</text><text x="82" y="168">4</text><text x="180" y="84">7</text><text x="180" y="168">11</text><text x="230" y="41">13</text><text x="230" y="211">9</text><text x="280" y="84">3</text><text x="280" y="168">6</text><text x="378" y="84">12</text><text x="378" y="168">8</text></g><g fill="#fff" stroke="#333" stroke-width="2"><circle cx="35" cy="120" r="16"/><circle cx="130" cy="35" r="16"/><circle cx="130" cy="205" r="16"/><circle cx="230" cy="120" r="16"/><circle cx="330" cy="35" r="16"/><circle cx="330" cy="205" r="16"/><circle cx="425" cy="120" r="16"/></g><g fill="#333" font-style="italic"><text x="35" y="126">A</text><text x="130" y="41">B</text><text x="130" y="211">C</text><text x="230" y="126">D</text><text x="330" y="41">E</text><text x="330" y="211">F</text><text x="425" y="126">G</text></g></svg></div>
+<div style="margin:18px 0 0 20px">(a) The council seals the roads of a minimum spanning tree. Show that it seals $33$ kilometres.
+<div class="ws">Add edges from the smallest weight upwards.<br/>
+Add $DE=3$, $AC=4$, $AB=5$, $DF=6$, $BD=7$ and $FG=8$.<br/>
+All seven vertices are joined.<br/>
+Total $=3+4+5+6+7+8$<br/>
+$\phantom{\text{Total }}=33$ kilometres</div></div>
+<div style="margin:18px 0 0 20px">(b) Find the shortest path from $A$ to $G$ and its length.
+<div class="ws">Label each vertex with its smallest distance from $A$.<br/>
+$B:5,\ C:4,\ D:12,\ E:15,\ F:13,\ G:21$<br/>
+The shortest path is $ACFG$, $21$ kilometres.</div></div>
+<div style="margin:18px 0 0 20px">(c) An ambulance uses only sealed roads at $60$ km/h. Find how many minutes longer its trip takes than the shortest path driven at the same speed.
+<div class="ws">In the tree, the only path is $ABDFG$.<br/>
+$5+7+6+8=26$ kilometres<br/>
+At $60$ km/h, each kilometre takes $1$ minute.<br/>
+$26-21=5$, so the trip takes $5$ minutes longer.</div></div>
+<div style="margin:18px 0 0 20px">(d) The trip must take no more than $23$ minutes. Sealing costs $\$20\,000$ per kilometre. State which one extra road to seal and find its cost. Justify your answer.
+<div class="ws">The shortest path needs only one unsealed road, $CF$.<br/>
+Sealing $CF$ allows $ACFG$, which takes $21$ minutes.<br/>
+$21$ is less than $23$, so seal $CF$.<br/>
+Cost $=9\times 20\,000=180\,000$<br/>
+The cost is $\$180\,000$.</div></div>
+</div></div>
