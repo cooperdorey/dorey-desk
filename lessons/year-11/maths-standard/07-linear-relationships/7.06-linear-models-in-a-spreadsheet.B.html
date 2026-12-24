@@ -1,0 +1,98 @@
+---
+code: 7.06
+title: Linear Models in a Spreadsheet
+---
+
+<div class="c"><div class="h">Year 11 Mathematics Standard<span>Episode 6</span></div><div class="b">
+<div class="title">7.06 – Linear Models in a Spreadsheet</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 6 · Linear model spreadsheet</span></div><div class="b">
+<div class="rule">A linear model in a spreadsheet cell
+<div class="m">$\texttt{=\$B\$1*A5+\$B\$2}$</div></div>
+<div class="key">B1 holds the gradient, B2 the vertical intercept and A5 the input.</div>
+</div></div>
+<div class="c"><div class="h">I Do 1<span>Episode 6 · Linear model spreadsheet</span></div><div class="b" style="min-height:520px">
+A spreadsheet models the cost of hiring a paddle board. The hourly rate is in cell B1 and the booking fee is in cell B2.
+<div class="fig"><svg viewBox="0 0 400 220" width="400" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="14" fill="#333"><path d="M2 2H398V26H2ZM2 2H36V218H2Z" fill="#eee"/><path d="M2 2H398M2 26H398M2 50H398M2 74H398M2 98H398M2 122H398M2 146H398M2 170H398M2 194H398M2 218H398M2 2V218M36 2V218M230 2V218M398 2V218" stroke="#999" fill="none"/><g text-anchor="middle"><text x="133" y="19">A</text><text x="314" y="19">B</text><text x="19" y="43">1</text><text x="19" y="67">2</text><text x="19" y="91">3</text><text x="19" y="115">4</text><text x="19" y="139">5</text><text x="19" y="163">6</text><text x="19" y="187">7</text><text x="19" y="211">8</text></g><text x="44" y="43">Hourly rate (dollars)</text><text x="236" y="43">9</text><text x="44" y="67">Booking fee (dollars)</text><text x="236" y="67">16</text><text x="44" y="115">Hours</text><text x="236" y="115">Cost (dollars)</text><text x="44" y="139">1</text><text x="44" y="163">3</text><text x="44" y="187">5</text><text x="44" y="211">7</text></svg></div>
+<div style="margin:18px 0 0 20px">(a) Write a formula for cell B5 that can be filled down to B8. (1 mark)
+<div class="ws">The hours in A5 change from row to row.<br/>
+The rate and fee stay in B1 and B2, so fix them with dollar signs.<br/>
+$\texttt{=\$B\$1*A5+\$B\$2}$</div></div>
+<div style="margin:18px 0 0 20px">(b) Find the values shown in cells B5 to B8. (2 marks)
+<div class="ws">B5: $9\times 1+16=25$<br/>
+B6: $9\times 3+16=43$<br/>
+B7: $9\times 5+16=61$<br/>
+B8: $9\times 7+16=79$</div></div>
+<div style="margin:18px 0 0 20px">(c) Use a graph of these values to find the number of hours that costs $\$70$. (1 mark)
+<div class="fig"><svg viewBox="0 0 400 325" width="400" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="14" fill="#333"><path d="M98 30V282M136 30V282M174 30V282M212 30V282M250 30V282M288 30V282M326 30V282M364 30V282M60 254H364M60 226H364M60 198H364M60 170H364M60 142H364M60 114H364M60 86H364M60 58H364M60 30H364" stroke="#ddd" fill="none"/><path d="M60 20V282H376" stroke="#333" stroke-width="1.5" fill="none"/><g text-anchor="middle"><text x="60" y="300">0</text><text x="98" y="300">1</text><text x="136" y="300">2</text><text x="174" y="300">3</text><text x="212" y="300">4</text><text x="250" y="300">5</text><text x="288" y="300">6</text><text x="326" y="300">7</text><text x="364" y="300">8</text></g><g text-anchor="end"><text x="52" y="259">10</text><text x="52" y="231">20</text><text x="52" y="203">30</text><text x="52" y="175">40</text><text x="52" y="147">50</text><text x="52" y="119">60</text><text x="52" y="91">70</text><text x="52" y="63">80</text><text x="52" y="35">90</text></g><text x="364" y="318" text-anchor="end">Hours</text><text x="30" y="14">Cost (dollars)</text></svg></div>
+<div class="ws">Plot the four points and rule a line through them.<br/>
+Read across from $70$, then down to the hours axis.
+<div class="fig"><svg viewBox="0 0 400 325" width="400" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="14" fill="#333"><path d="M98 30V282M136 30V282M174 30V282M212 30V282M250 30V282M288 30V282M326 30V282M364 30V282M60 254H364M60 226H364M60 198H364M60 170H364M60 142H364M60 114H364M60 86H364M60 58H364M60 30H364" stroke="#ddd" fill="none"/><path d="M60 20V282H376" stroke="#333" stroke-width="1.5" fill="none"/><g text-anchor="middle"><text x="60" y="300">0</text><text x="98" y="300">1</text><text x="136" y="300">2</text><text x="174" y="300">3</text><text x="212" y="300">4</text><text x="250" y="300">5</text><text x="288" y="300">6</text><text x="326" y="300">7</text><text x="364" y="300">8</text></g><g text-anchor="end"><text x="52" y="259">10</text><text x="52" y="231">20</text><text x="52" y="203">30</text><text x="52" y="175">40</text><text x="52" y="147">50</text><text x="52" y="119">60</text><text x="52" y="91">70</text><text x="52" y="63">80</text><text x="52" y="35">90</text></g><text x="364" y="318" text-anchor="end">Hours</text><text x="30" y="14">Cost (dollars)</text><path d="M98 212L326 60.8" stroke="#C55A11" stroke-width="2.5" fill="none"/><path d="M60 86H288V282" stroke="#333" stroke-dasharray="6 4" fill="none"/><circle cx="98" cy="212" r="4.5" fill="#C55A11"/><circle cx="174" cy="161.6" r="4.5" fill="#C55A11"/><circle cx="250" cy="111.2" r="4.5" fill="#C55A11"/><circle cx="326" cy="60.8" r="4.5" fill="#C55A11"/></svg></div>
+The cost is $\$70$ for $6$ hours.</div></div>
+</div></div>
+<div class="c"><div class="h">We Do 1<span>Episode 6 · Linear model spreadsheet</span></div><div class="b" style="min-height:520px">
+A spreadsheet models the cost of hiring a kayak. The hourly rate, $\$7$, is in cell B1 and the booking fee, $\$25$, is in cell B2. The numbers of hours, $2$, $4$, $6$ and $8$, are in cells A5 to A8.
+<div class="fig"><svg viewBox="0 0 400 220" width="400" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="14" fill="#333"><path d="M2 2H398V26H2ZM2 2H36V218H2Z" fill="#eee"/><path d="M2 2H398M2 26H398M2 50H398M2 74H398M2 98H398M2 122H398M2 146H398M2 170H398M2 194H398M2 218H398M2 2V218M36 2V218M230 2V218M398 2V218" stroke="#999" fill="none"/><g text-anchor="middle"><text x="133" y="19">A</text><text x="314" y="19">B</text><text x="19" y="43">1</text><text x="19" y="67">2</text><text x="19" y="91">3</text><text x="19" y="115">4</text><text x="19" y="139">5</text><text x="19" y="163">6</text><text x="19" y="187">7</text><text x="19" y="211">8</text></g><text x="44" y="43">Hourly rate (dollars)</text><text x="236" y="43">7</text><text x="44" y="67">Booking fee (dollars)</text><text x="236" y="67">25</text><text x="44" y="115">Hours</text><text x="236" y="115">Cost (dollars)</text><text x="44" y="139">2</text><text x="44" y="163">4</text><text x="44" y="187">6</text><text x="44" y="211">8</text></svg></div>
+<div style="margin:18px 0 0 20px">(a) Write a formula for cell B5 that can be filled down to B8. (1 mark)
+<div class="ws">Fix the rate cell and the fee cell.<br/>
+$\texttt{=\$B\$1*A5+\$B\$2}$</div></div>
+<div style="margin:18px 0 0 20px">(b) Find the values shown in cells B5 to B8. (2 marks)
+<div class="ws">B5: $7\times 2+25=39$<br/>
+B6: $7\times 4+25=53$<br/>
+B7: $7\times 6+25=67$<br/>
+B8: $7\times 8+25=81$</div></div>
+<div style="margin:18px 0 0 20px">(c) Use a graph of these values to find the number of hours that costs $\$60$. (1 mark)
+<div class="fig"><svg viewBox="0 0 400 325" width="400" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="14" fill="#333"><path d="M94 30V282M128 30V282M162 30V282M196 30V282M230 30V282M264 30V282M298 30V282M332 30V282M366 30V282M60 254H366M60 226H366M60 198H366M60 170H366M60 142H366M60 114H366M60 86H366M60 58H366M60 30H366" stroke="#ddd" fill="none"/><path d="M60 20V282H376" stroke="#333" stroke-width="1.5" fill="none"/><g text-anchor="middle"><text x="60" y="300">0</text><text x="94" y="300">1</text><text x="128" y="300">2</text><text x="162" y="300">3</text><text x="196" y="300">4</text><text x="230" y="300">5</text><text x="264" y="300">6</text><text x="298" y="300">7</text><text x="332" y="300">8</text><text x="366" y="300">9</text></g><g text-anchor="end"><text x="52" y="259">10</text><text x="52" y="231">20</text><text x="52" y="203">30</text><text x="52" y="175">40</text><text x="52" y="147">50</text><text x="52" y="119">60</text><text x="52" y="91">70</text><text x="52" y="63">80</text><text x="52" y="35">90</text></g><text x="366" y="318" text-anchor="end">Hours</text><text x="30" y="14">Cost (dollars)</text></svg></div>
+<div class="ws">Plot the points, rule the line, then read across from $60$.
+<div class="fig"><svg viewBox="0 0 400 325" width="400" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="14" fill="#333"><path d="M94 30V282M128 30V282M162 30V282M196 30V282M230 30V282M264 30V282M298 30V282M332 30V282M366 30V282M60 254H366M60 226H366M60 198H366M60 170H366M60 142H366M60 114H366M60 86H366M60 58H366M60 30H366" stroke="#ddd" fill="none"/><path d="M60 20V282H376" stroke="#333" stroke-width="1.5" fill="none"/><g text-anchor="middle"><text x="60" y="300">0</text><text x="94" y="300">1</text><text x="128" y="300">2</text><text x="162" y="300">3</text><text x="196" y="300">4</text><text x="230" y="300">5</text><text x="264" y="300">6</text><text x="298" y="300">7</text><text x="332" y="300">8</text><text x="366" y="300">9</text></g><g text-anchor="end"><text x="52" y="259">10</text><text x="52" y="231">20</text><text x="52" y="203">30</text><text x="52" y="175">40</text><text x="52" y="147">50</text><text x="52" y="119">60</text><text x="52" y="91">70</text><text x="52" y="63">80</text><text x="52" y="35">90</text></g><text x="366" y="318" text-anchor="end">Hours</text><text x="30" y="14">Cost (dollars)</text><path d="M128 172.8L332 55.2" stroke="#C55A11" stroke-width="2.5" fill="none"/><path d="M60 114H230V282" stroke="#333" stroke-dasharray="6 4" fill="none"/><circle cx="128" cy="172.8" r="4.5" fill="#C55A11"/><circle cx="196" cy="133.6" r="4.5" fill="#C55A11"/><circle cx="264" cy="94.4" r="4.5" fill="#C55A11"/><circle cx="332" cy="55.2" r="4.5" fill="#C55A11"/></svg></div>
+The cost is $\$60$ for $5$ hours.</div></div>
+</div></div>
+<div class="c"><div class="h">We Do 2<span>Episode 6 · Linear model spreadsheet</span></div><div class="b" style="min-height:520px">
+A spreadsheet models the water left in a draining tank.
+<div class="fig"><svg viewBox="0 0 400 220" width="400" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="14" fill="#333"><path d="M2 2H398V26H2ZM2 2H36V218H2Z" fill="#eee"/><path d="M2 2H398M2 26H398M2 50H398M2 74H398M2 98H398M2 122H398M2 146H398M2 170H398M2 194H398M2 218H398M2 2V218M36 2V218M230 2V218M398 2V218" stroke="#999" fill="none"/><g text-anchor="middle"><text x="133" y="19">A</text><text x="314" y="19">B</text><text x="19" y="43">1</text><text x="19" y="67">2</text><text x="19" y="91">3</text><text x="19" y="115">4</text><text x="19" y="139">5</text><text x="19" y="163">6</text><text x="19" y="187">7</text><text x="19" y="211">8</text></g><text x="44" y="43">Litres lost per minute</text><text x="236" y="43">35</text><text x="44" y="67">Starting volume (litres)</text><text x="236" y="67">600</text><text x="44" y="115">Minutes</text><text x="236" y="115">Volume (litres)</text><text x="44" y="139">4</text><text x="44" y="163">8</text><text x="44" y="187">12</text><text x="44" y="211">16</text></svg></div>
+<div style="margin:18px 0 0 20px">(a) Write a formula for cell B5 that can be filled down to B8. (1 mark)
+<div class="ws">Start with the volume in B2 and take away the water lost.<br/>
+B1 and B2 are fixed.<br/>
+$\texttt{=\$B\$2-\$B\$1*A5}$</div></div>
+<div style="margin:18px 0 0 20px">(b) Find the values shown in cells B5 to B8. (2 marks)
+<div class="ws">B5: $600-35\times 4=460$<br/>
+B6: $600-35\times 8=320$<br/>
+B7: $600-35\times 12=180$<br/>
+B8: $600-35\times 16=40$</div></div>
+<div style="margin:18px 0 0 20px">(c) Use a graph of these values to find when $250$ litres are left. (1 mark)
+<div class="fig"><svg viewBox="0 0 400 340" width="400" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="13" fill="#333"><path d="M94 30V294M128 30V294M162 30V294M196 30V294M230 30V294M264 30V294M298 30V294M332 30V294M366 30V294M60 272H366M60 250H366M60 228H366M60 206H366M60 184H366M60 162H366M60 140H366M60 118H366M60 96H366M60 74H366M60 52H366M60 30H366" stroke="#ddd" fill="none"/><path d="M60 20V294H376" stroke="#333" stroke-width="1.5" fill="none"/><g text-anchor="middle"><text x="60" y="311">0</text><text x="94" y="311">2</text><text x="128" y="311">4</text><text x="162" y="311">6</text><text x="196" y="311">8</text><text x="230" y="311">10</text><text x="264" y="311">12</text><text x="298" y="311">14</text><text x="332" y="311">16</text><text x="366" y="311">18</text></g><g text-anchor="end"><text x="52" y="276">50</text><text x="52" y="254">100</text><text x="52" y="232">150</text><text x="52" y="210">200</text><text x="52" y="188">250</text><text x="52" y="166">300</text><text x="52" y="144">350</text><text x="52" y="122">400</text><text x="52" y="100">450</text><text x="52" y="78">500</text><text x="52" y="56">550</text><text x="52" y="34">600</text></g><text x="366" y="330" text-anchor="end">Minutes</text><text x="30" y="14">Volume (litres)</text></svg></div>
+<div class="ws">Plot the points, rule the line, then read across from $250$.
+<div class="fig"><svg viewBox="0 0 400 340" width="400" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="13" fill="#333"><path d="M94 30V294M128 30V294M162 30V294M196 30V294M230 30V294M264 30V294M298 30V294M332 30V294M366 30V294M60 272H366M60 250H366M60 228H366M60 206H366M60 184H366M60 162H366M60 140H366M60 118H366M60 96H366M60 74H366M60 52H366M60 30H366" stroke="#ddd" fill="none"/><path d="M60 20V294H376" stroke="#333" stroke-width="1.5" fill="none"/><g text-anchor="middle"><text x="60" y="311">0</text><text x="94" y="311">2</text><text x="128" y="311">4</text><text x="162" y="311">6</text><text x="196" y="311">8</text><text x="230" y="311">10</text><text x="264" y="311">12</text><text x="298" y="311">14</text><text x="332" y="311">16</text><text x="366" y="311">18</text></g><g text-anchor="end"><text x="52" y="276">50</text><text x="52" y="254">100</text><text x="52" y="232">150</text><text x="52" y="210">200</text><text x="52" y="188">250</text><text x="52" y="166">300</text><text x="52" y="144">350</text><text x="52" y="122">400</text><text x="52" y="100">450</text><text x="52" y="78">500</text><text x="52" y="56">550</text><text x="52" y="34">600</text></g><text x="366" y="330" text-anchor="end">Minutes</text><text x="30" y="14">Volume (litres)</text><path d="M128 91.6L332 276.4" stroke="#C55A11" stroke-width="2.5" fill="none"/><path d="M60 184H230V294" stroke="#333" stroke-dasharray="6 4" fill="none"/><circle cx="128" cy="91.6" r="4.5" fill="#C55A11"/><circle cx="196" cy="153.2" r="4.5" fill="#C55A11"/><circle cx="264" cy="214.8" r="4.5" fill="#C55A11"/><circle cx="332" cy="276.4" r="4.5" fill="#C55A11"/></svg></div>
+There are $250$ litres left after $10$ minutes.</div></div>
+</div></div>
+<div class="c"><div class="h">We Do 3<span>Episode 6 · Linear model spreadsheet</span></div><div class="b" style="min-height:520px">
+A spreadsheet models the cost of hiring a bike.
+<div class="fig"><svg viewBox="0 0 400 220" width="400" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="14" fill="#333"><path d="M2 2H398V26H2ZM2 2H36V218H2Z" fill="#eee"/><path d="M2 2H398M2 26H398M2 50H398M2 74H398M2 98H398M2 122H398M2 146H398M2 170H398M2 194H398M2 218H398M2 2V218M36 2V218M230 2V218M398 2V218" stroke="#999" fill="none"/><g text-anchor="middle"><text x="133" y="19">A</text><text x="314" y="19">B</text><text x="19" y="43">1</text><text x="19" y="67">2</text><text x="19" y="91">3</text><text x="19" y="115">4</text><text x="19" y="139">5</text><text x="19" y="163">6</text><text x="19" y="187">7</text><text x="19" y="211">8</text></g><text x="44" y="43">Hourly rate (dollars)</text><text x="236" y="43">6</text><text x="44" y="67">Booking fee (dollars)</text><text x="236" y="67">17</text><text x="44" y="115">Hours</text><text x="236" y="115">Cost (dollars)</text><text x="44" y="139">3</text><text x="44" y="163">5</text><text x="44" y="187">7</text></svg></div>
+<div style="margin:18px 0 0 20px">(a) Write a formula for cell B5 that can be filled down to B7, and find the values shown. (3 marks)
+<div class="ws">Fix the rate cell and the fee cell.<br/>
+$\texttt{=\$B\$1*A5+\$B\$2}$<br/>
+B5: $6\times 3+17=35$<br/>
+B6: $6\times 5+17=47$<br/>
+B7: $6\times 7+17=59$</div></div>
+<div style="margin:18px 0 0 20px">(b) The value in cell B1 is changed to $8$. Find the new values in cells B5 to B7. (1 mark)
+<div class="ws">The formulas stay the same. Only the rate changes.<br/>
+B5: $8\times 3+17=41$<br/>
+B6: $8\times 5+17=57$<br/>
+B7: $8\times 7+17=73$</div></div>
+<div style="margin:18px 0 0 20px">(c) Explain how the graph of cost against hours changes. (2 marks)
+<div class="ws">The rate is the gradient, so the new line is steeper.<br/>
+The booking fee is the vertical intercept, so the line still starts at $17$.</div></div>
+</div></div>
+<div class="c"><div class="h">We Do 4<span>Episode 6 · Linear model spreadsheet</span></div><div class="b" style="min-height:520px">
+A student types $\texttt{=B1*A5+B2}$ into cell B5 and fills it down. Cell B3 is empty, so it counts as zero.
+<div class="fig"><svg viewBox="0 0 400 196" width="400" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif" font-size="14" fill="#333"><path d="M2 2H398V26H2ZM2 2H36V194H2Z" fill="#eee"/><path d="M2 2H398M2 26H398M2 50H398M2 74H398M2 98H398M2 122H398M2 146H398M2 170H398M2 194H398M2 2V194M36 2V194M230 2V194M398 2V194" stroke="#999" fill="none"/><g text-anchor="middle"><text x="133" y="19">A</text><text x="314" y="19">B</text><text x="19" y="43">1</text><text x="19" y="67">2</text><text x="19" y="91">3</text><text x="19" y="115">4</text><text x="19" y="139">5</text><text x="19" y="163">6</text><text x="19" y="187">7</text></g><text x="44" y="43">Cost per ride (dollars)</text><text x="236" y="43">5</text><text x="44" y="67">Entry fee (dollars)</text><text x="236" y="67">30</text><text x="44" y="115">Rides</text><text x="236" y="115">Cost (dollars)</text><text x="44" y="139">2</text><text x="44" y="163">4</text><text x="44" y="187">6</text></svg></div>
+<div style="margin:18px 0 0 20px">(a) Show that cell B6 displays $120$. (2 marks)
+<div class="ws">Filled down one row, every reference moves down one row.<br/>
+B6 holds $\texttt{=B2*A6+B3}$<br/>
+B3 is empty, so use $0$.<br/>
+$30\times 4+0=120$</div></div>
+<div style="margin:18px 0 0 20px">(b) Write the correct formula for cell B5, and find the correct value for cell B6. (2 marks)
+<div class="ws">The rate and fee cells must stay fixed.<br/>
+$\texttt{=\$B\$1*A5+\$B\$2}$<br/>
+B6: $5\times 4+30=50$</div></div>
+</div></div>
