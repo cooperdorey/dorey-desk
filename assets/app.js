@@ -20,6 +20,7 @@ function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTim
 function isRe(label){return /^re-teach/i.test(label)}
 // Questions cards (label starts "Questions") are Present-only: one DRB tier each, shown by the Questions button on the We Do slides named in their `for:` comment
 function isQ(label){return /^questions/i.test(label)}
+function isHsc(label){return /^hsc\b/i.test(label)}
 function isRight(label){return /\b(we do|your turn)\b/i.test(label)}
 // TeX output (PDFs) stretches every \left( \right) to the tallest thing inside; keep that only for pairs that hold a fraction, as the MathML path does
 function plainPairs(seg){
@@ -722,11 +723,13 @@ async function openLesson(L){
   const sheet = document.createElement('div'); sheet.className = 'sheet'; sheet.id = 'sheet';
   deck.replaceChildren(sheet); let r = null;
   list.forEach(card=>{
+    // HSC question cards fill both columns, reading left to right
+    if (!showRe && isHsc(labelOf(card)) && r && r.dataset.hsc === 'left'){ r.dataset.hsc = 'full'; r.append(withCopy(card)); return }
     const el = withCopy(card), right = !showRe && isRight(labelOf(card));
     if (!right || !r){
       const row=document.createElement('div');row.className='row';
       const l=document.createElement('div'); r=document.createElement('div'); row.append(l,r); sheet.append(row);
-      if (!right){ l.append(el); return }
+      if (!right){ l.append(el); if (!showRe && isHsc(labelOf(card))) r.dataset.hsc = 'left'; return }
     }
     r.append(el);
   });
@@ -871,7 +874,7 @@ function presKind(label){
   if (/^warm-up/i.test(label)) return 'warm';
   if (/^fact/i.test(label)) return 'fact';
   if (/^i do/i.test(label)) return 'ido';
-  if (/^we do/i.test(label)) return 'wedo';
+  if (/^(we do|hsc)\b/i.test(label)) return 'wedo';
   if (/^title|^year /i.test(label)) return 'title';
   return 'atom';
 }
@@ -980,7 +983,7 @@ function presDraw(full){
   const row = document.createElement('div'); row.className = 'row'; const l = document.createElement('div'); row.append(l); sheet.append(row);
   cards.forEach(c=>l.append(c.cloneNode(true)));
   // an I Do / We Do slide steps its worked solution line by line (A, then arrows); other slides keep Show answers
-  P.wn = !P.sub && cards.some(c=>/^(i do|we do)/i.test(labelOf(c))) ? presSteps(sheet) : 0;
+  P.wn = !P.sub && cards.some(c=>/^(i do|we do|hsc)\b/i.test(labelOf(c))) ? presSteps(sheet) : 0;
   P.w = P.wn && full ? P.wn : 0;
   stage.replaceChildren(sheet); math(sheet); presMap();
   // size for what is showing now (answers hidden = bigger); Show answers / Hide answers refit it

@@ -274,6 +274,10 @@ math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",math,serif}
 .shot-in img{max-width:100%;border:1px solid var(--line);border-radius:6px;background:#fff}
 .shot-in p{margin:0;font-size:14px;color:var(--muted)}
 
+/* tables inside question cards */
+.tbl{border-collapse:collapse;margin:10px auto;line-height:1.5}
+.tbl th,.tbl td{border:1px solid #555;padding:5px 14px;text-align:center}
+
 /* ---- Worked solutions written inside question cards ---- */
 .ws{color:#2E7D32;font-size:21px;line-height:1.9;margin-top:10px}
 #deck:not(.sol-mode) .ws{display:none}
