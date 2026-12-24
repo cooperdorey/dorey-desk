@@ -1,0 +1,76 @@
+---
+code: 6.09
+title: Budget and Vehicle Spreadsheets
+---
+
+<div class="c"><div class="h">Year 11 Mathematics Standard<span>Episode 9</span></div><div class="b">
+<div class="title">6.09 – Budget and Vehicle Spreadsheets</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 9 · Money spreadsheets</span></div><div class="b">
+<div class="rule">Adding a range of cells
+<div class="m">=SUM(B2:B4)</div></div>
+<div class="key">This adds every cell from B2 to B4.</div>
+</div></div>
+<div class="c"><div class="h">I Do 1<span>Episode 9 · Money spreadsheets</span></div><div class="b" style="min-height:520px">
+In a spreadsheet, B1 is the yearly distance ($16\,000$ km) and B2 is the fuel consumption ($9.5$ L/100 km). B3 is the petrol price per litre ($\$1.90$) and B4 is the other yearly costs ($\$2100$). Write formulas for the yearly fuel cost in B5 and the total yearly cost in B6. Find the change in B6 when B3 becomes $\$2.10$.
+<div class="ws">A formula starts with an equals sign and uses cell references, not numbers from the cells.<br/>
+Fuel cost is litres used times the price per litre.<br/>
+B5: =B1/100*B2*B3<br/>
+Total cost is the other costs plus the fuel cost.<br/>
+B6: =B4+B5<br/>
+Work out both cells with the first price.<br/>
+B5 $=16\,000\div 100\times 9.5\times 1.90=2888$<br/>
+B6 $=2100+2888=4988$<br/>
+Only B3 changes. The formulas update B5 and B6.<br/>
+B5 $=16\,000\div 100\times 9.5\times 2.10=3192$<br/>
+B6 $=2100+3192=5292$<br/>
+Change $=5292-4988=304$<br/>
+B6 rises by $\$304$, from $\$4988$ to $\$5292$.</div>
+</div></div>
+<div class="c"><div class="h">We Do 1<span>Episode 9 · Money spreadsheets</span></div><div class="b" style="min-height:520px">
+In a spreadsheet, B1 is the yearly distance ($12\,000$ km) and B2 is the fuel consumption ($7.5$ L/100 km). B3 is the petrol price per litre ($\$1.85$) and B4 is the other yearly costs ($\$2300$). Write formulas for the yearly fuel cost in B5 and the total yearly cost in B6. Find the change in B6 when B3 becomes $\$2.05$.
+<div class="ws">Use cell references, so the sheet updates.<br/>
+B5: =B1/100*B2*B3<br/>
+B6: =B4+B5<br/>
+First price:<br/>
+B5 $=12\,000\div 100\times 7.5\times 1.85=1665$<br/>
+B6 $=2300+1665=3965$<br/>
+New price:<br/>
+B5 $=12\,000\div 100\times 7.5\times 2.05=1845$<br/>
+B6 $=2300+1845=4145$<br/>
+B6 rises by $\$180$, from $\$3965$ to $\$4145$.</div>
+</div></div>
+<div class="c"><div class="h">We Do 2<span>Episode 9 · Money spreadsheets</span></div><div class="b" style="min-height:520px">
+In a spreadsheet, B1 is weekly income ($\$980$), B2 is rent ($\$340$), B3 is food ($\$150$) and B4 is transport ($\$85$) each week. Write formulas for the weekly expenses in B5, the weekly savings in B6 and the yearly savings in B7. Find the change in B7 when B2 becomes $\$375$.
+<div class="ws">Each formula can use a cell that already holds a formula.<br/>
+B5: =SUM(B2:B4)<br/>
+B6: =B1-B5<br/>
+A year has $52$ weeks.<br/>
+B7: =52*B6<br/>
+Current rent:<br/>
+B5 $=575$, B6 $=405$ and B7 $=52\times 405=21\,060$<br/>
+New rent:<br/>
+B5 $=610$, B6 $=370$ and B7 $=52\times 370=19\,240$<br/>
+B7 falls by $\$1820$, from $\$21\,060$ to $\$19\,240$.</div>
+</div></div>
+<div class="c"><div class="h">We Do 3<span>Episode 9 · Money spreadsheets</span></div><div class="b" style="min-height:520px">
+In a spreadsheet, B1 is fortnightly income ($\$2100$) and B2 is fortnightly spending ($\$1700$). B3 is monthly living expenses ($\$2400$) and B4 is the number of months the emergency fund covers ($3$).
+<div style="margin:18px 0 0 20px">(a) Write formulas for the fortnightly savings in B5, the fund in B6 and the number of fortnights in B7. <span style="float:right">(3 marks)</span>
+<div class="ws">Savings are income minus spending.<br/>
+B5: =B1-B2<br/>
+The fund is the monthly expenses times the number of months.<br/>
+B6: =B3*B4<br/>
+The time is the fund divided by the savings each fortnight.<br/>
+B7: =B6/B5</div></div>
+<div style="margin:18px 0 0 20px">(b) Show that B7 increases by $6$ when B2 becomes $\$1800$. <span style="float:right">(2 marks)</span>
+<div class="ws">From (a), find B7 before and after the change.<br/>
+Before: B5 $=400$, B6 $=7200$ and B7 $=7200\div 400=18$<br/>
+B2 affects B5 and B7, but not B6.<br/>
+After: B5 $=300$ and B7 $=7200\div 300=24$<br/>
+$24-18=6$, so B7 increases by $6$ fortnights.</div></div>
+<div style="margin:18px 0 0 20px">(c) B8 is a car's price ($\$14\,600$), B9 is stamp duty ($\$438$) and B10 is registration and insurance ($\$1265$). Write a formula for the total purchase cost in B11, and find it. <span style="float:right">(2 marks)</span>
+<div class="ws">The purchase cost is the sum of the three cells.<br/>
+B11: =SUM(B8:B10)<br/>
+B11 $=14\,600+438+1265=16\,303$<br/>
+The total purchase cost is $\$16\,303$.</div></div>
+</div></div>
