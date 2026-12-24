@@ -14,6 +14,7 @@ We Do levels) live in the Lesson Creator project; this file covers the repo form
 - Worked solutions go inline as `<div class="ws">…</div>` under each question, including
   on model cards. The app hides them in lesson view.
 - A diagram on a question card must not give the answer away: put `class="wsfig"` on each SVG element that does (first attribute; a whole `<svg>`, a `<text>`, a `<tspan>` or a line). It is hidden until answers are shown and removed from audience copies, like `.ws`.
+- HSC question lessons (two per topic: `HSC Questions 1: Bands 3–4` and `HSC Questions 2: Bands 5–6`, last in the topic): cards labelled `HSC 1`, `HSC 2`… with `<span>HSC <year> Q<n> · <m> marks</span>`, the paper wording, a `.ws` solution, and diagrams cropped from the NESA paper as inline PNG data URIs. `HSC` cards fill both columns and step through their working in Present like a We Do. Band grouping is our judgement (NESA does not publish it). Only questions inside the current syllabus.
 - No exercise card. Labels with "We Do" / "your turn" go right; nothing else may use those words.
 - New topic: create the folder and a `_meta.json` with `{"name": "…"}`. A topic folder with no lessons, DRB or tools yet is listed in the manifest with `soon: true` and shows on the course's topic page as a tile marked "Coming soon" (not a link); it becomes a normal topic when its first lesson is added.
 - A topic's Dorey's Resource Book goes in the topic folder as `drb.pdf` (other editions as
