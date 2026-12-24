@@ -277,6 +277,7 @@ math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",math,serif}
 /* ---- Worked solutions written inside question cards ---- */
 .ws{color:#2E7D32;font-size:21px;line-height:1.9;margin-top:10px}
 #deck:not(.sol-mode) .ws{display:none}
+#deck:not(.sol-mode) .wsfig{visibility:hidden}  /* answer labels drawn on a question diagram */
 
 /* dark mode: dark course colours are kept for fills, not for text */
 @media (prefers-color-scheme: dark){
@@ -306,6 +307,7 @@ math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",math,serif}
 #presStage{flex:1;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#f4f4f4}
 #presStage .sheet{flex:none;transform-origin:center center}
 #pres:not(.ans) .ws{display:none}
+#pres:not(.ans) .wsfig{visibility:hidden}
 /* Questions slide: a wide card, the tier's questions stacked full width, large type for the back of the room */
 .sheet.one.wideq{width:1440px}
 .sheet.one.wideq .row{grid-template-columns:1440px}

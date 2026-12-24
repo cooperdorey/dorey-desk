@@ -949,6 +949,8 @@ function presApply(){
   const st = $('presStage').querySelectorAll('.step');
   st.forEach((e,i)=>e.classList.toggle('hid', i >= P.k));
   $('presStage').querySelectorAll('.wl').forEach((e,i)=>e.classList.toggle('hid', i >= P.w));
+  // diagram answers appear with the last line of working
+  $('presStage').querySelectorAll('.wsfig').forEach(e=>e.style.visibility = P.wn && P.w === P.wn ? 'visible' : '');
   $('pAns').textContent = P.wn ? (P.w === 0 ? 'Show answers' : P.w < P.wn ? 'Show all' : 'Hide answers') : ($('pres').classList.contains('ans') ? 'Hide answers' : 'Show answers');
   const base = P.sub ? P.reList.length : P.rows.length;
   $('pPos').textContent = (P.sub ? `${P.subName} ${P.si + 1} of ${P.reList.length}` : `${P.i + 1} / ${P.rows.length}`) + (P.n ? ` · step ${P.k}/${P.n}` : '') + (P.wn && P.w ? ` · working ${P.w}/${P.wn}` : '');

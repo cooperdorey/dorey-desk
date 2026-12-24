@@ -110,6 +110,8 @@ def check_entries(M, cfg, name):
 def strip_answers(text):
     """Remove every <div class="ws">…</div> (nested divs counted) and any separate solutions section."""
     text = re.split(r'<!--\s*solutions\s*-->', text, flags=re.I)[0]
+    # answer labels drawn on a question diagram (class="wsfig")
+    text = re.sub(r'<(\w+) class="wsfig"[^>]*?(?:/>|>.*?</\1>)', '', text, flags=re.S)
     out, pos = [], 0
     for m in re.finditer(r'<div\s+class="ws"[^>]*>', text):
         if m.start() < pos:

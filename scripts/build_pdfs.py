@@ -123,6 +123,7 @@ PRINT_CSS = """
     html,body{background:#fff!important;margin:0}
     #printwrap .copy{display:none!important}
     #printwrap:not(.sol) .ws{display:none}
+    #printwrap:not(.sol) .wsfig{visibility:hidden}
     #printwrap .row{break-inside:avoid}
     #printwrap .row.tall{break-inside:auto}
     #printwrap .c{break-inside:avoid}
