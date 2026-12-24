@@ -116,6 +116,8 @@ def read_lesson(path, rel):
     for tex in re.sub(r'\\\$', '', body).split('$')[1::2]:
         if re.search(r'<[A-Za-z/!?]', tex):   # the browser reads <x as the start of a tag
             problems.append(f'{rel}: bare < in maths (write \\lt): ${tex[:60]}$')
+        if '\t' in tex:   # usually \tan or \times written in a non-raw Python string
+            problems.append(f'{rel}: tab inside maths (a lost \\t?): ${tex[:60]!r}$')
     sc = search_cards(main)
     return {'code': fm['code'], 'title': fm['title'], 'cards': cards,
             'sheet': any(l.lower().startswith('questions') for _, l, _ in sc), 'sc': sc}
