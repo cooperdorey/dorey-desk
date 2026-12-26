@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build a PDF of every lesson (and every version), with and without worked solutions.
 
-    python3 scripts/build_pdfs.py _site [--cache DIR] [--only TEXT]
+    python3 scripts/build_pdfs.py _site [--cache DIR] [--only TEXT] [--jobs N] [--count]
 
 Runs after build_manifest.py, on the collected site folder. Opens each lesson in headless
 Chromium exactly as the site shows it and prints it as a vector PDF (text, maths and diagrams
@@ -13,19 +13,22 @@ between cards (never through one):
     _site/pdf/<lesson id>-answers.pdf   the same cards with worked solutions shown
     _site/pdf/<lesson id>-sheet.pdf     (lessons with Questions cards) the A4 practice sheet, and -sheet-answers.pdf
 
---cache keeps finished PDFs between runs; a lesson is only rebuilt when its file, the
-site's styles/script or this script change. --only builds just the lessons whose id
-contains TEXT (for testing). Needs: pip install playwright, a Chromium
+--cache keeps finished PDFs between runs; a lesson is only rebuilt when its file, its
+course colour, the site's styles/scripts/maths fonts or this script change. --only builds
+just the lessons whose id contains TEXT (for testing). --jobs sets how many browsers
+render at once (default: one per CPU, at most 8). --count only prints how many lessons
+need building (the publish workflow skips installing a browser when it is 0). Needs: pip install playwright, a Chromium
 (python -m playwright install chromium, or set CHROME_PATH) and a Palatino-style font
 (apt install fonts-urw-base35) so the cards match the site.
 """
-import argparse, functools, hashlib, http.server, json, os, re, shutil, socketserver, sys, threading
-from playwright.sync_api import sync_playwright
+import argparse, concurrent.futures, functools, hashlib, http.server, json, os, re, shutil, socketserver, sys, threading
 
 ap = argparse.ArgumentParser()
 ap.add_argument('site')
 ap.add_argument('--cache')
 ap.add_argument('--only', default='')
+ap.add_argument('--jobs', type=int, default=min(os.cpu_count() or 1, 8))
+ap.add_argument('--count', action='store_true')
 args = ap.parse_args()
 SITE = os.path.abspath(args.site)
 OUT = os.path.join(SITE, 'pdf')
@@ -38,8 +41,19 @@ def sha(*paths):
             h.update(fh.read())
     return h.hexdigest()[:16]
 
-SHARED = sha(os.path.join(SITE, 'assets', 'app.css'), os.path.join(SITE, 'assets', 'app.js'),
-             os.path.join(SITE, 'index.html'), os.path.abspath(__file__))
+# Everything besides the lesson itself that changes how a page prints. The publish workflow stamps the commit id into
+# index.html (?v=abc1234); that is taken back out, or every commit would rebuild every PDF.
+def shared_key():
+    assets = os.path.join(SITE, 'assets')
+    files = [os.path.join(assets, f) for f in ('app.css', 'theme.css', 'app.js')]
+    for d, dirs, names in os.walk(os.path.join(assets, 'vendor')):
+        dirs.sort()
+        files += [os.path.join(d, n) for n in sorted(names)
+                  if n in ('katex.min.js', 'katex.min.css', 'auto-render.min.js') or n.endswith('.woff2')]
+    with open(os.path.join(SITE, 'index.html'), 'rb') as fh:
+        shell = re.sub(rb'\?v=[0-9A-Za-z]+', b'?v=', fh.read())
+    return sha(*files, os.path.abspath(__file__)) + hashlib.sha256(shell).hexdigest()[:16]
+SHARED = shared_key()
 
 # Every lesson, and every version of a lesson with versions
 with open(os.path.join(SITE, 'manifest.json'), encoding='utf-8') as fh:
@@ -51,7 +65,7 @@ for y in M['years']:
             for l in t['lessons']:
                 for v in (l.get('versions') or [l]):
                     if args.only in v['id']:
-                        todo.append((v['id'], v['path']))
+                        todo.append((v['id'], v['path'], c.get('colour', '')))
 
 cache_dir = os.path.abspath(args.cache) if args.cache else None
 index = {}
@@ -63,8 +77,8 @@ if cache_dir:
     except (OSError, ValueError):
         index = {}
 
-def key_for(path):
-    return sha(os.path.join(SITE, path)) + SHARED
+def key_for(path, colour):
+    return sha(os.path.join(SITE, path)) + colour + SHARED
 
 def place(lid, suffix, data=None, src=None):
     dest = os.path.join(OUT, lid + suffix + '.pdf')
@@ -82,21 +96,28 @@ def place(lid, suffix, data=None, src=None):
 
 # Reuse cached PDFs where nothing changed
 build = []
-for lid, path in todo:
-    k = key_for(path)
+for lid, path, colour in todo:
+    k = key_for(path, colour)
     sfxs = index.get(lid + '#sfx', ['', '-answers'])
     cached = [os.path.join(cache_dir, lid + x + '.pdf') for x in sfxs] if cache_dir else []
     if cache_dir and index.get(lid) == k and all(os.path.exists(c) for c in cached):
-        for x, c in zip(sfxs, cached):
-            place(lid, x, src=c)
+        if not args.count:
+            for x, c in zip(sfxs, cached):
+                place(lid, x, src=c)
     else:
         build.append((lid, path, k))
-print(f'PDFs: {len(todo) - len(build)} reused, {len(build)} to build')
+if args.count:
+    print(len(build))
+    sys.exit(0)
+print(f'PDFs: {len(todo) - len(build)} reused, {len(build)} to build', flush=True)
 
 # Serve the site locally
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
-srv = socketserver.TCPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=SITE))
+class Server(socketserver.ThreadingTCPServer):
+    daemon_threads = True
+    request_queue_size = 128
+srv = Server(('127.0.0.1', 0), functools.partial(Quiet, directory=SITE))
 port = srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 
@@ -177,7 +198,8 @@ def count_pages(pdf_bytes):
     return len(re.findall(rb'/Type\s*/Page[^s]', pdf_bytes))
 
 failed = []
-if build:
+def render(build):
+    from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=os.environ.get('CHROME_PATH') or None)
         page = browser.new_page(viewport={'width': 2200, 'height': 1400})
@@ -245,6 +267,12 @@ if build:
                 except Exception as e:
                     failed.append(f'{lid} ({"answers" if answers else "lesson"}): {e}')
         browser.close()
+
+# One browser per thread (each with its own Playwright), lessons dealt out in turn
+if build:
+    jobs = max(1, min(args.jobs, len(build)))
+    with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
+        list(pool.map(render, [build[i::jobs] for i in range(jobs)]))
 srv.shutdown()
 
 if cache_dir:

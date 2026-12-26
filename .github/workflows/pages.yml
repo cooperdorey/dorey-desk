@@ -49,9 +49,12 @@ jobs:
       - name: Build lesson PDFs
         continue-on-error: true
         run: |
-          sudo apt-get install -y -q fonts-urw-base35 > /dev/null
-          pip install -q playwright
-          python -m playwright install --with-deps chromium > /dev/null
+          # nothing changed (e.g. a generator or classroom edit): copy the cached PDFs, no browser needed
+          if [ "$(python3 scripts/build_pdfs.py _site --cache .pdf-cache --count)" != 0 ]; then
+            sudo apt-get install -y -q fonts-urw-base35 > /dev/null
+            pip install -q playwright
+            python -m playwright install --with-deps chromium > /dev/null
+          fi
           python3 scripts/build_pdfs.py _site --cache .pdf-cache
       # Cover-teacher and student copies of the site (publish/*.json), built from the finished site and PDFs
       - name: Build audience sites
