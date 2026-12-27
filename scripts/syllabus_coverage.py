@@ -15,6 +15,9 @@ PARTLY = {
     ('year-11/maths-standard', 'Data analysis', 12): 'only one spreadsheet question (3.07)',
 }
 
+# Points Coop has said are taught although no lesson card shows them
+DONE = {('year-12/maths-advanced', 'Integral calculus', n) for n in (2, 4, 12)}
+
 def main(out):
     base = os.path.join(ROOT, 'assets', 'vendor')
     rows, summary = [], []
@@ -32,10 +35,11 @@ def main(out):
                     n += 1
                     codes = [c for c in built if any(x == a['title'] and n in nums for x, nums in MAP[course].get(c, []))]
                     note = PARTLY.get((course, a['title'], n), '')
-                    state = ('no' if not codes else 'hsc' if all(c in hsc for c in codes) else 'part' if note else 'yes')
+                    done = (course, a['title'], n) in DONE
+                    state = ('yes' if done else 'no' if not codes else 'hsc' if all(c in hsc for c in codes) else 'part' if note else 'yes')
                     count[state] += 1
                     mark = {'yes': '☑', 'part': '◐', 'hsc': '◇', 'no': '☐'}[state]
-                    where = ', '.join(codes) if codes else 'Not covered'
+                    where = ', '.join(codes) if codes else 'Done' if done else 'Not covered'
                     if state == 'hsc':
                         where += '<small>HSC questions only, not taught</small>'
                     elif note:
