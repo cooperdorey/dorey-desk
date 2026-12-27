@@ -3,9 +3,27 @@ code: 2.03
 title: The Fundamental Theorem of Calculus
 ---
 
+<!-- intro:start -->
+<div class="c"><div class="h">HSC Do Now 1<span>HSC 2025 Q5 · 1 mark</span></div><div class="b">
+What is $\displaystyle\int\dfrac{1}{\sqrt{x+5}}\,dx$?<br>A. $\dfrac12\sqrt{x+5}+C$<br>B. $2\sqrt{x+5}+C$<br>C. $-\dfrac12\sqrt{x+5}+C$<br>D. $-2\sqrt{x+5}+C$
+<div class="ws">$\displaystyle\int(x+5)^{-\frac12}\,dx=2\sqrt{x+5}+C$<br>B</div>
+</div></div>
+<div class="c"><div class="h">HSC Do Now 2<span>HSC 2024 Q29 · 4 marks</span></div><div class="b">
+Consider the curve $y=ax^2+bx+c$, where $a\neq0$.<br>At a particular point, the tangent and normal to the curve are given by $t(x)=2x+3$ and $n(x)=-\dfrac12x-2$ respectively.<br>The curve has a minimum turning point at $x=-4$.<br>Find the values of $a$, $b$ and $c$.
+<div class="ws">$2x+3=-\dfrac12x-2$ gives $x=-2$<br>The point is $(-2,-1)$<br>$y'=2ax+b$<br>At $x=-2$: $-4a+b=2$<br>At $x=-4$: $-8a+b=0$<br>$a=\dfrac12$ and $b=4$<br>$-1=4a-2b+c$<br>$c=5$</div>
+</div></div>
+<!-- intro:end -->
 <div class="c"><div class="h">Year 12 Mathematics Advanced<span>Episode 3</span></div><div class="b">
 <div class="title">2.03 – The Fundamental Theorem of Calculus</div>
 </div></div>
+<!-- syllabus:start -->
+<div class="c"><div class="h">Syllabus<span>MAV-12-05</span></div><div class="b">
+<p><b>Integral calculus: The Fundamental Theorem of Calculus</b></p>
+<ul><li>Consider the function defined by $A(x)={\int }_{a}^{x}f(t)dt$ and use a graphing application to recognise that $A(x)$ is a primitive of $f(x)$</li><li>Recognise the Fundamental Theorem of Calculus as ${\int }_{a}^{b}f(x)dx=[F(x)]_{a}^{b}=F(b)-F(a)$ for a continuous function $f$ on the interval $a\le x\le b$ where $F(x)$ is any primitive of $f(x)$</li></ul>
+<p><b>Integral calculus: Areas and the definite integral</b></p>
+<ul><li>Apply ${\int }_{a}^{b}f(x)dx=F(b)-F(a)$, where $F(x)$ is a primitive of $f(x)$, to calculate definite integrals and solve related theoretical problems involving functions within the scope of the Mathematics Advanced course</li><li>Recognise and use the result, where $f(x)$ is continuous on the interval $a\le x\le c$, ${\int }_{a}^{b}f(x)dx+{\int }_{b}^{c}f(x)dx={\int }_{a}^{c}f(x)dx$ for all $c$ such that $a\le b\le c$</li><li>Define and use the result ${\int }_{a}^{b}f(x)dx=-{\int }_{b}^{a}f(x)dx$, where $f(x)$ is continuous on the interval $a\le x\le b$</li></ul>
+</div></div>
+<!-- syllabus:end -->
 
 <div class="c"><div class="h">Warm-up<span>Episode 3 · Fundamental Theorem</span></div><div class="b" style="min-height:620px">
 Use the graph of $y=2x$.<div class="fig"><svg viewBox="0 0 410 234" width="410" xmlns="http://www.w3.org/2000/svg"><polygon points="60.0,200.0 300.0,200.0 300.0,48.0" fill="#BBDEFB" stroke="none"/><line x1="52" y1="200" x2="368" y2="200" stroke="#333" stroke-width="1.5"/><polygon points="368,196 376,200 368,204" fill="#333"/><line x1="60" y1="208" x2="60" y2="21" stroke="#333" stroke-width="1.5"/><polygon points="56,21 60,13 64,21" fill="#333"/><text x="380" y="205" font-size="16" font-style="italic" font-family="Georgia,serif">x</text><text x="68" y="21" font-size="16" font-style="italic" font-family="Georgia,serif">y</text><line x1="120" y1="196" x2="120" y2="204" stroke="#333"/><text x="120" y="220" font-size="15" text-anchor="middle" font-family="Georgia,serif">1</text><line x1="300" y1="196" x2="300" y2="204" stroke="#333"/><text x="300" y="220" font-size="15" text-anchor="middle" font-family="Georgia,serif">4</text><line x1="56" y1="162" x2="64" y2="162" stroke="#333"/><text x="51" y="167" font-size="15" text-anchor="end" font-family="Georgia,serif">2</text><line x1="56" y1="48" x2="64" y2="48" stroke="#333"/><text x="51" y="53" font-size="15" text-anchor="end" font-family="Georgia,serif">8</text><polyline points="60.0,200.0 330.0,29.0" fill="none" stroke="#1F4E79" stroke-width="3"/><line x1="120" y1="200" x2="120" y2="162" stroke="#555" stroke-dasharray="5 4"/></svg></div><div style="margin:18px 0 0 20px">a) Find the area under $y=2x$ from $x=0$ to $x=4$.<div class="ws">Triangle with base $4$ and height $8$.<br>Area $=\tfrac{1}{2}\times4\times8=16$</div></div><div style="margin:18px 0 0 20px">b) Find the area under $y=2x$ from $x=0$ to $x=1$.<div class="ws">Triangle with base $1$ and height $2$.<br>Area $=\tfrac{1}{2}\times1\times2=1$</div></div><div style="margin:18px 0 0 20px">c) Use (a) and (b) to find the area from $x=1$ to $x=4$.<div class="ws">$16-1=15$</div></div><div style="margin:18px 0 0 20px">d) Write the area from $x=0$ to $x=t$ as a function of $t$.<div class="ws">Base $t$ and height $2t$.<br>Area $=\tfrac{1}{2}\times t\times2t=t^{2}$</div></div><div style="margin:18px 0 0 20px">e) Compare your answers to (a) and (b) with $t^{2}$.<div class="ws">$16=4^{2}$ and $1=1^{2}$.<br>$t^{2}$ is a primitive of $2t$, and the area from $1$ to $4$ is $4^{2}-1^{2}$.</div></div>

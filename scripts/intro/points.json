@@ -1,0 +1,936 @@
+{
+ "adv11": [
+  {
+   "title": "Exponential and logarithmic functions",
+   "codes": [
+    "MAV-11-07",
+    "MAV-11-08"
+   ],
+   "url": "https://curriculum.nsw.edu.au/learning-areas/mathematics/mathematics-advanced-11-12-2024/content/year-11/fa576d8dce",
+   "groups": [
+    {
+     "title": "Exponential functions",
+     "items": [
+      "Graph the exponential functions $y=k({a}^{x})$ and $y=k({a}^{-x})$ for constants $a$ and $k$ where $a\\gt 0$, $a\\ne 1$ and $k\\ne 0$, and identify its asymptote, $y$-intercept, domain and range",
+      "Describe the behaviour of $y=k({a}^{x})$ and $y=k({a}^{-x})$ as $x\\to \\infty$ and $x\\to -\\infty$",
+      "Examine the gradient of the tangent to the curve $y={a}^{x}$ at its $y$-intercept for varying values of $a$, and verify using graphing applications that there is a unique number $e\\approx 2.71828182845$..., such that the gradient of the tangent to $y={e}^{x}$ at $x=0$ is 1, and call this number $e$ Euler’s number",
+      "Examine the gradient function of $y={a}^{x}$ with graphing applications and identify that the gradient function is $\\dfrac{d}{dx}({a}^{x})=k{a}^{x}$, for some constant $k$ depending only on $a$",
+      "Conclude that Euler’s number, $e$, is a unique number such that $\\dfrac{d}{dx}({e}^{x})={e}^{x}$, that is, ${e}^{x}$ is its own derivative"
+     ]
+    },
+    {
+     "title": "Logarithmic functions",
+     "items": [
+      "Define the logarithm of a number $y$, where $y\\gt 0$, to any positive base $a$ as the index to which $a$ is raised to give $y$",
+      "Use the notation ${\\log }_{a}y$ for the logarithm of $y$ to the base $a$",
+      "Define the natural logarithm $\\ln a={\\log }_{e}a$",
+      "Use digital tools to determine rational and irrational values of exponential and logarithmic expressions",
+      "Explain that $y={a}^{x}$ is equivalent to $x={\\log }_{a}y$ for $a\\gt 0$ and $a\\ne 1$, and use the equivalence to solve equations of the form ${a}^{x}=b$, for $a\\gt 0$",
+      "Recognise and use the logarithmic properties: ${\\log }_{a}{a}^{x}=x$ for all real $x$, ${a}^{{\\log }_{a}x}=x$ where $x\\gt 0$",
+      "Derive the laws of logarithms from the laws of indices ${\\log }_{a}m+{\\log }_{a}n={\\log }_{a}(mn)$, ${\\log }_{a}m-{\\log }_{a}n={\\log }_{a}(\\dfrac{m}{n})$ and ${\\log }_{a}({m}^{n})=n{\\log }_{a}m$",
+      "Justify the logarithmic results ${\\log }_{a}a=1$, ${\\log }_{a}1=0$ and ${\\log }_{a}(\\dfrac{1}{x})=-{\\log }_{a}x$",
+      "Apply the logarithmic laws and results to simplify expressions, solve equations and prove results, using digital tools where necessary",
+      "Prove the change of base rule ${\\log }_{a}x=\\dfrac{{\\log }_{b}x}{{\\log }_{b}a}$ and use it to solve problems",
+      "Graph the logarithmic function $y={\\log }_{a}x$ for $a\\gt 0$ and $a\\ne 1$",
+      "Use graphing applications to identify the graphs of $y={a}^{x}$ and $y={\\log }_{a}x$ as reflections of each other in the line $y=x$, in cases where $a\\gt 1$ and $0\\lt a\\lt 1$"
+     ]
+    }
+   ]
+  }
+ ],
+ "adv12": [
+  {
+   "title": "Further graph transformations and modelling",
+   "codes": [
+    "MAV-12-01",
+    "MAV-12-02"
+   ],
+   "url": "https://curriculum.nsw.edu.au/learning-areas/mathematics/mathematics-advanced-11-12-2024/content/year-12/fa3b2bda67",
+   "groups": [
+    {
+     "title": "Transformations of trigonometric functions",
+     "items": [
+      "Use graphing applications to explore reflections, translations and dilations of, and confirm that the principles of transformations hold for, the trigonometric functions $f(x)=\\sin x$, $f(x)=\\cos x$ and $f(x)=\\tan x$",
+      "Apply the principles of transformations to graph transformations of the trigonometric functions $f(x)=\\sin x$, $f(x)=\\cos x$ and $f(x)=\\tan x$, describe which transformations have been applied to $y=f(x)$ and determine the domain, range, horizontal translation, vertical translation, dilation factor, period and amplitude when applicable",
+      "Solve equations and graphical problems involving transformations of the trigonometric functions $f(x)=\\sin x$, $f(x)=\\cos x$ or $f(x)=\\tan x$, using graphing applications or otherwise, within a specified domain"
+     ]
+    },
+    {
+     "title": "Modelling with functions",
+     "items": [
+      "Model and solve problems involving periodic phenomena using transformations of the trigonometric functions $f(x)=\\sin x$, $f(x)=\\cos x$ or $f(x)=\\tan x$, without the use of calculus",
+      "Model and solve practical problems involving functions and their transformations, within the scope of the Mathematics Advanced course, using graphical and algebraic techniques",
+      "Recognise that logarithmic scales are useful to represent a variable that ranges over a large set of values and explain when a logarithmic scale is suitable",
+      "Use logarithmic scales to model and solve problems involving decibels (dB) in acoustics, seismic scales for earthquakes, magnitudes of stars and the pH scale in chemistry"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Sequences and series",
+   "codes": [
+    "MAV-12-03"
+   ],
+   "url": "https://curriculum.nsw.edu.au/learning-areas/mathematics/mathematics-advanced-11-12-2024/content/year-12/fa8db67617",
+   "groups": [
+    {
+     "title": "Sequences and series",
+     "items": [
+      "Define a sequence as an ordered list of objects",
+      "Use the notation ${a}_{n}$, where $n$ is a positive integer, to represent the $n$th term of a sequence",
+      "Distinguish between a finite sequence ${a}_{1},{a}_{2},\\ldots ,{a}_{m}$ that terminates at its $m$th term, for some whole number $m\\ge 1$, and an infinite sequence ${a}_{1},{a}_{2},\\ldots$ that never terminates",
+      "Define the $n$th partial sum ${S}_{n}$ of a sequence ${a}_{1},{a}_{2},\\ldots$ to be the sum of the first $n$ terms of the sequence: ${S}_{n}={a}_{1}+{a}_{2}+\\ldots +{a}_{n}$, for all whole numbers $n\\ge 1$",
+      "Define a series formally as the sum of the terms of an infinite sequence and use the notation ${a}_{1}+{a}_{2}+{a}_{3}+\\ldots$ for the series corresponding to the sequence ${a}_{1},{a}_{2},{a}_{3}\\ldots$",
+      "Use summation notation to represent the sum of terms ${a}_{i}$ to ${a}_{j}$ of a sequence where $j\\gt i$, ${\\sum }_{k=i}^{j}{a}_{k}={a}_{i}+{a}_{i+1}+{a}_{i+2}+\\ldots +{a}_{j-1}+{a}_{j}$"
+     ]
+    },
+    {
+     "title": "Arithmetic sequences and series",
+     "items": [
+      "Define a sequence ${a}_{n}$ to be an arithmetic sequence, or arithmetic progression (AP), if every difference ${a}_{n}-{a}_{n-1}$ of successive terms is the same where $n\\ge 2$, that is ${a}_{n}-{a}_{n-1}=d$ for some constant $d$ called the common difference",
+      "Develop the formula ${a}_{n}=a+(n-1)d$ for the $n$th term of an AP, where $a$ is the first term and $n\\ge 1$, and use it to solve problems",
+      "Recognise that ${a}_{n}$ is a linear function of $n$ in an AP",
+      "Develop the formula ${S}_{n}=\\dfrac{n}{2}(a+{a}_{n})$ for the $n$th partial sum of an AP, and use the formula to solve problems",
+      "Develop the formula ${S}_{n}=\\dfrac{n}{2}[2a+(n-1)d]$ for the $n$th partial sum of an AP, and use the formula to solve problems",
+      "Apply the formulas for arithmetic sequences and their partial sums to model and solve growth and decay problems involving a quantity that is a linear function of time"
+     ]
+    },
+    {
+     "title": "Geometric sequences and series",
+     "items": [
+      "Define a sequence ${a}_{n}$ to be a geometric sequence, or geometric progression (GP), if every ratio $\\dfrac{{a}_{n}}{{a}_{n-1}}$ of successive terms is the same where $n\\ge 2$, that is ${a}_{n}=r{a}_{n-1}$ for some non-zero real number $r$ called the common ratio",
+      "Develop the formula ${a}_{n}=a{r}^{n-1}$ for the $n$th term of a GP, where $a$ is the first term and $n\\ge 1$, and use it to solve problems",
+      "Recognise that ${a}_{n}$ is an exponential function of $n$ in a GP",
+      "Prove by expansion $(x-1)({x}^{n-1}+{x}^{n-2}+\\ldots +{x}^{2}+x+1)={x}^{n}-1$ for whole numbers $n\\ge 1$",
+      "Develop the formula ${S}_{n}=\\dfrac{a(1-{r}^{n})}{1-r}$ for the sum of the first $n$ terms of a GP where $r\\ne 1$, and use this formula to solve problems",
+      "Examine the behaviour of ${a}_{n}$ and ${S}_{n}$ as $n\\to \\infty$ for a GP when $|r|\\lt 1$",
+      "Develop the formula ${S}_{\\infty }=\\dfrac{a}{1-r}$ for the limiting sum of a geometric series with $|r|\\lt 1$, and use this formula to solve problems",
+      "Apply the formulas for geometric sequences and series to model and solve growth and decay problems where a quantity is an exponential function of time"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Differential calculus",
+   "codes": [
+    "MAV-12-04"
+   ],
+   "url": "https://curriculum.nsw.edu.au/learning-areas/mathematics/mathematics-advanced-11-12-2024/content/year-12/fa4d003480",
+   "groups": [
+    {
+     "title": "Differentiation with exponential functions",
+     "items": [
+      "Apply the rules of differentiation to find the derivative of $f(x)=k{e}^{ax}$, where $k$ and $a$ are constants",
+      "Use the chain rule to prove $\\dfrac{d}{dx}({e}^{ax+b})=a{e}^{ax+b}$, where $a$ and $b$ are constants and $a\\ne 0$",
+      "Prove and use the formula $\\dfrac{d}{dx}({a}^{x})=(\\ln a){a}^{x}$, where $a$ is a constant and $a\\gt 0$",
+      "Use the chain rule to differentiate functions of the form ${e}^{f(x)}$"
+     ]
+    },
+    {
+     "title": "Differentiation with logarithmic functions",
+     "items": [
+      "Use chain rule on the identity ${e}^{\\ln x}=x$ to prove the formula $\\dfrac{d}{dx}(\\ln x)=\\dfrac{1}{x}$ for the derivative of the natural logarithm function where $x\\gt 0$",
+      "Prove and use the formula $\\dfrac{d}{dx}({\\log }_{a}x)=\\dfrac{1}{x\\ln a}$, where $a$ is a constant and $a\\gt 0$",
+      "Use the chain rule to differentiate functions of the form $\\ln f(x)$"
+     ]
+    },
+    {
+     "title": "Differentiation with trigonometric functions",
+     "items": [
+      "Determine the formulas $\\dfrac{d}{dx}(\\sin x)=\\cos x$ and $\\dfrac{d}{dx}(\\cos x)=-\\sin x$ informally by using the graphs of $y=\\sin x$ and $y=\\cos x$ and verify with graphing applications",
+      "Use the rules of differentiation to show that $\\dfrac{d}{dx}(\\tan x)=\\sec^{2}x$",
+      "Use the rules of differentiation to find the derivatives of $\\operatorname{cosec} x$, $\\sec x$ and $\\cot x$",
+      "Use the chain rule to differentiate functions of the form $\\sin f(x)$, $\\cos f(x)$ and $\\tan f(x)$"
+     ]
+    },
+    {
+     "title": "Using derivatives",
+     "items": [
+      "Apply the product, quotient and chain rules to differentiate functions of the form $f(x)g(x)$, $\\dfrac{f(x)}{g(x)}$ or $f(g(x))$, where $f(x)$ and $g(x)$ are any of the functions within the scope of the Mathematics Advanced course",
+      "Solve problems involving equations of tangents and normals to curves involving any of the functions within the scope of the Mathematics Advanced course"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Integral calculus",
+   "codes": [
+    "MAV-12-05"
+   ],
+   "url": "https://curriculum.nsw.edu.au/learning-areas/mathematics/mathematics-advanced-11-12-2024/content/year-12/fa41f9f88f",
+   "groups": [
+    {
+     "title": "Primitive functions",
+     "items": [
+      "Define a primitive of a function $f(x)$ as a function $F(x)$ whose derivative $F'(x)=f(x)$ and recognise the process of finding the primitive as the reverse of differentiation",
+      "Recognise that a function whose derivative is everywhere zero is a constant function",
+      "Prove by differentiation that a primitive of $f(x)={x}^{n}$ is $F(x)=\\dfrac{{x}^{n+1}}{n+1}$, for all real $n\\ne -1$",
+      "Prove by differentiation that if $F(x)$ and $G(x)$ are primitives of $f(x)$ and $g(x)$, and $k$ is a constant, then $F(x)+G(x)$ is a primitive of $f(x)+g(x)$, and $kF(x)$ is a primitive of $kf(x)$",
+      "Recognise that primitives of a function $f(x)$ are not unique, and that any two primitives of $f(x)$ differ by a constant, so that if $F(x)$ is a primitive of $f(x)$, the general primitive of $f(x)$ is $F(x)+C$, for some constant $C$",
+      "Determine the primitive of a given function $f(x)$, where $f(x)$ is a sum of functions of the form $k{x}^{n}$ for all real $n\\ne -1$",
+      "Determine the primitive function for functions of the form $f(x)={(ax+b)}^{n}$, for all real $n\\ne -1$, where $a$ and $b$ are constants",
+      "Use algebraic manipulation to express given functions in forms suitable for determining primitive functions",
+      "Determine $f(x)$, given $f'(x)$ and an initial condition $f(a)=b$ where $a$ and $b$ are constants"
+     ]
+    },
+    {
+     "title": "The definite integral",
+     "items": [
+      "Examine for a function $f(x)$, which indicates the rate of change of a quantity, the meaning of ${\\sum }_{a}^{b}f(x)\\Delta x$, where the interval $a\\le x\\le b$ is divided into subintervals of length $\\Delta x$, and describe ${\\sum }_{a}^{b}f(x)\\Delta x$ as an estimate of the total change in that quantity over the interval $a\\le x\\le b$",
+      "Consider the definite integral as ${\\int }_{a}^{b}f(x)dx={\\lim }_{\\Delta x\\to 0}{\\sum }_{a}^{b}f(x)\\Delta x$, noting that this implies that the result of a definite integral will be negative when $f(x)\\le 0$ throughout the interval $a\\le x\\le b$",
+      "Define informally that a function is continuous on the interval $a\\le x\\le b$ if it can be drawn between the two endpoints of the interval without taking the pen off the paper",
+      "Graph the region between the continuous function $y=f(x)$ and the $x$-axis, where $f(x)\\ge 0$ on the interval $a\\le x\\le b$",
+      "Use a graphing application to compare different methods of approximating the area, $A$, of the region between the continuous function $y=f(x)$ and the $x$-axis, where $f(x)\\ge 0$ on the interval $a\\le x\\le b$, by summing the areas of trapezia or rectangles each of width $\\Delta x=\\dfrac{b-a}{n}$ and approximate height $f(x)$ for any $x$ lying in its base, and observe the effect on the precision of the approximation of $A$ as the number $n$ of subintervals of $a\\le x\\le b$ increases, that is as $\\Delta x\\to 0$",
+      "Evaluate the definite integral ${\\int }_{a}^{b}f(x)dx$ by calculating areas using geometrical formulas, where the shape of $f(x)$ allows such calculations, in cases where $f(x)\\ge 0$ throughout $a\\le x\\le b$, $f(x)\\le 0$ throughout $a\\le x\\le b$ or where $f(x)$ changes sign in the interval $a\\le x\\le b$"
+     ]
+    },
+    {
+     "title": "The Fundamental Theorem of Calculus",
+     "items": [
+      "Consider the function defined by $A(x)={\\int }_{a}^{x}f(t)dt$ and use a graphing application to recognise that $A(x)$ is a primitive of $f(x)$",
+      "Recognise the Fundamental Theorem of Calculus as ${\\int }_{a}^{b}f(x)dx=[F(x)]_{a}^{b}=F(b)-F(a)$ for a continuous function $f$ on the interval $a\\le x\\le b$ where $F(x)$ is any primitive of $f(x)$"
+     ]
+    },
+    {
+     "title": "Indefinite integrals",
+     "items": [
+      "Use the notation $\\int f(x)dx$ for the general primitive of $f(x),$ called the indefinite integral of $f(x)$, so that $\\int f(x)dx=F(x)+C$, for some constant $C$, where $F(x)$ is any primitive of $f(x)$",
+      "Recognise integration as the process of finding the indefinite integral of a function",
+      "Use the formula $\\int {x}^{n}dx=\\dfrac{1}{n+1}{x}^{n+1}+C$ for real $n\\ne -1$",
+      "Use the identities $\\int (f(x)+g(x))dx=\\int f(x)dx+\\int g(x)dx$ and $\\int kf(x)dx=k\\int f(x)dx$ for primitives",
+      "Prove by differentiation, and apply $\\int {u}^{n}\\dfrac{du}{dx}dx=\\dfrac{1}{n+1}{u}^{n+1}+C$, where $u$ is a function of $x$, or $\\int f'(x){[f(x)]}^{n}dx=\\dfrac{1}{n+1}{[f(x)]}^{n+1}+C$, for real $n\\ne -1$"
+     ]
+    },
+    {
+     "title": "Integration with exponential functions",
+     "items": [
+      "Establish and use the formula $\\int {e}^{x}dx={e}^{x}+C$",
+      "Establish and use the formula $\\int {e}^{ax+b}dx=\\dfrac{1}{a}{e}^{ax+b}+C$, where $a$ and $b$ are constants and $a\\ne 0$",
+      "Establish and use the formula $\\int {a}^{x}dx=\\dfrac{{a}^{x}}{\\ln a}+C$, where $a$ is a constant and $a\\gt 0$",
+      "Establish and use $\\int {e}^{u}\\dfrac{du}{dx}dx={e}^{u}+C$, where $u$ is a function of $x$, or $\\int f'(x){e}^{f(x)}dx={e}^{f(x)}+C$",
+      "Find primitives of functions involving exponential functions"
+     ]
+    },
+    {
+     "title": "Integration with logarithmic functions",
+     "items": [
+      "Derive and use the formula $\\int \\dfrac{1}{x}dx=\\ln |x|+C$ where $x\\ne 0$",
+      "Establish and use the formula $\\int \\dfrac{1}{ax+b}dx=\\dfrac{1}{a}\\ln |ax+b|+C$, where $a$ and $b$ are constants and $a\\ne 0$",
+      "Establish and use $\\int \\dfrac{u'}{u}dx=\\ln |u|+C$, where $u$ is a function of $x$, or $\\int \\dfrac{f'(x)}{f(x)}dx=\\ln |f(x)|+C$, on a domain where $f(x)\\ne 0$"
+     ]
+    },
+    {
+     "title": "Integration with trigonometric functions",
+     "items": [
+      "Establish and use the formulas $\\int \\sin xdx=-\\cos x+C$, $\\int \\cos xdx=\\sin x+C$ and $\\int \\sec^{2}xdx=\\tan x+C$",
+      "Establish and use indefinite integrals of the form $\\int f(ax+b)dx$, where $a$ and $b$ are constants and $a\\ne 0$, and $f(x)=\\sin x$, $f(x)=\\cos x$ and $f(x)=\\sec^{2}x$",
+      "Determine indefinite integrals of the form $\\int f'(x)\\sin f(x)dx$, $\\int f'(x)\\cos f(x)dx$ and $\\int f'(x)\\sec^{2}f(x)dx$"
+     ]
+    },
+    {
+     "title": "Areas and the definite integral",
+     "items": [
+      "Apply ${\\int }_{a}^{b}f(x)dx=F(b)-F(a)$, where $F(x)$ is a primitive of $f(x)$, to calculate definite integrals and solve related theoretical problems involving functions within the scope of the Mathematics Advanced course",
+      "Describe, in the case where $f(x)\\ge 0$ for all values of $x$ in the interval $a\\le x\\le b$, the area bounded by the graph of the continuous function $y=f(x)$, the $x$-axis and the lines $x=a$ and $x=b$, as ${\\int }_{a}^{b}f(x)dx$",
+      "Recognise, in the case where $f(x)\\le 0$ for all values of $x$ in the interval $a\\le x\\le b$, the area bounded by the graph of the continuous function $y=f(x)$, the $x$-axis and the lines $x=a$ and $x=b$, as $|{\\int }_{a}^{b}f(x)dx|$ or $-{\\int }_{a}^{b}f(x)dx$",
+      "Conclude, for a continuous function $y=f(x)$ on the interval $a\\le x\\le b$, that ${\\int }_{a}^{b}f(x)dx=$ (area of regions between curve and $x$-axis lying above the $x$-axis) $-$ (area of regions between curve and the $x$-axis lying below the $x$-axis)",
+      "Use definite integrals to solve problems involving the areas of regions bounded by the graph of the continuous function $y=f(x)$, the $x$-axis and the lines $x=a$ and $x=b$, in cases where $f(x)\\ge 0$ throughout $a\\le x\\le b$, $f(x)\\le 0$ throughout $a\\le x\\le b$ or where $f(x)$ changes sign in the interval $a\\le x\\le b$, with or without the graph provided",
+      "Use definite integrals to solve problems involving the areas of regions bounded by the graph of the continuous function $y=f(x)$, the $y$-axis and the lines $y=a$ and $y=b$, in cases where $x\\ge 0$ throughout $a\\le y\\le b$, $x\\le 0$ throughout $a\\le y\\le b$ or where $x$ changes sign in the interval $a\\le y\\le b$ with or without the graph provided",
+      "Use the fact that the graphs of $y={a}^{x}$ and $y={\\log }_{a}x$ are reflections of each other in the line $y=x$ to solve problems involving areas between the $x$-axis or $y$-axis and a curve involving either an exponential or logarithmic function",
+      "Recognise and use the result, where $f(x)$ is continuous on the interval $a\\le x\\le c$, ${\\int }_{a}^{b}f(x)dx+{\\int }_{b}^{c}f(x)dx={\\int }_{a}^{c}f(x)dx$ for all $c$ such that $a\\le b\\le c$",
+      "Define and use the result ${\\int }_{a}^{b}f(x)dx=-{\\int }_{b}^{a}f(x)dx$, where $f(x)$ is continuous on the interval $a\\le x\\le b$",
+      "Recognise and use symmetry, particularly odd and even functions, to simplify and solve integration problems",
+      "Use the Trapezoidal rule to approximate integrals",
+      "Use an online computational application to evaluate definite and indefinite integrals involving functions within and beyond the scope of the Mathematics Advanced course",
+      "Model and solve practical problems involving integrals and areas of regions bounded by a curve and the $x$-axis, or by a curve and the $y$-axis, involving functions within the scope of the Mathematics Advanced course"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Applications of calculus",
+   "codes": [
+    "MAV-12-06"
+   ],
+   "url": "https://curriculum.nsw.edu.au/learning-areas/mathematics/mathematics-advanced-11-12-2024/content/year-12/fa383c9104",
+   "groups": [
+    {
+     "title": "Turning points, inflections and graphing",
+     "items": [
+      "Define a function $f(x)$ to be differentiable at $x=a$ if ${\\lim }_{h\\to 0}\\dfrac{f(a+h)-f(a)}{h}$ exists, that is if there is a non-vertical tangent to the curve at the point $P(a,f(a))$ and recognise that if $f(x)$ is differentiable at $x=a$ then it is continuous at $x=a$",
+      "Identify any values of $x$ where a function is continuous, but not differentiable, given either the equation of the function or its graph",
+      "Use repeated differentiation to find second derivatives of a function $y=f(x)$, denoting them by $f''(x)$ or $\\dfrac{{d}^{2}y}{d{x}^{2}}$ or $y''$",
+      "Analyse the stationary points of a function by testing values for $f'(x)$, then classify the stationary points as local minima or local maxima where gradients change around the point, or horizontal points of inflection where gradients have the same sign on both sides of the point",
+      "Interpret the second derivative $y''$ as the gradient function of the first derivative $y'$, and deduce that if $y''\\gt 0$ the curve is concave up and if $y''\\lt 0$ the curve is concave down",
+      "Define a point of inflection on a curve as a point where the concavity changes",
+      "Analyse the value of $f''(x)$ either side of the roots of $f''(x)=0$, and use the resulting concavities to identify which zeroes of $f''(x)$ are points of inflection",
+      "Use the second derivative to classify a stationary point as a local maximum, local minimum or a horizontal point of inflection",
+      "Graph a function by determining local maxima and minima and points of inflection, horizontal and non-horizontal, considering any even or odd symmetry, the domain, any vertical asymptotes or other discontinuities, and where applicable, the behaviour of a function as $x\\to \\pm \\infty$",
+      "Graph $y=f'(x)$ and $y=f''(x)$ for a function $y=f(x)$, given only a graph of $y=f(x)$"
+     ]
+    },
+    {
+     "title": "Optimisation",
+     "items": [
+      "Define a global maximum of a function $f(x)$ to be a point $P(a,f(a))$ on the graph where $f(x)\\le f(a)$, for all $x$ in the domain, and define a global minimum similarly",
+      "Examine whether any discontinuities or endpoints of the domain on which $f(x)$ is being considered are points of maxima or minima",
+      "Model optimisation problems in a variety of contexts by defining variables, noting domain restrictions if necessary, and establishing functions to represent the relationship between variables",
+      "Solve optimisation problems by using calculus to find local and global maxima and minima of differentiable functions, checking discontinuities of $f'(x)$ and endpoints of the domain if applicable",
+      "Formulate conclusions to optimisation problems by evaluating solutions given the constraints of the domain"
+     ]
+    },
+    {
+     "title": "Rates of change",
+     "items": [
+      "Use differentiation to find and interpret the first and second derivatives, $\\dfrac{dQ}{dt}$ and $\\dfrac{{d}^{2}Q}{d{t}^{2}}$, in practical problems where a quantity $Q$ is a function of time $t$",
+      "Use integration to solve practical problems on the rate of change of a quantity $Q,$ where $\\dfrac{dQ}{dt}$ or $\\dfrac{{d}^{2}Q}{d{t}^{2}}$ is given as a function of time $t$, together with sufficient initial conditions",
+      "Describe and examine the graphs of practical situations where the rate of change of a quantity is proportional to the quantity",
+      "Explain that if the rate of change of a positive quantity $Q$ over time $t$ is proportional to the size of $Q$, then this may be represented by $\\dfrac{dQ}{dt}=kQ$ where $k$ is the constant of proportionality, and if $k\\gt 0$ the quantity $Q$ is increasing at a rate proportional to the value of $Q$ at time $t$, while if $k\\lt 0$ the quantity $Q$ is decreasing at a rate proportional to the value of $Q$ at time $t$",
+      "Verify by substitution that the function $Q=A{e}^{kt}$ satisfies the relationship $\\dfrac{dQ}{dt}=kQ$ with $A$ being the initial value of $Q$",
+      "Recognise that the equation $\\dfrac{dQ}{dt}=kQ$ where $Q\\gt 0$, and its solution $Q=A{e}^{kt}$ represent exponential growth when $k\\gt 0$ and exponential decay when $k\\lt 0$",
+      "Graph the function $Q=A{e}^{kt}$, where $k\\gt 0$ and $k\\lt 0$ and $A\\gt 0$ and $A\\lt 0$, with and without graphing applications, and identify any asymptotes",
+      "Model and solve growth and decay problems in various contexts using $\\dfrac{dQ}{dt}=kQ$, $Q=A{e}^{kt}$ and the graph of $Q=A{e}^{kt}$ for $t\\ge 0$, and justify conclusions in the context of the problem",
+      "Determine the velocity and acceleration of a particle moving in a straight line given its displacement from a point as a function of time, and use the notation $\\dfrac{{d}^{2}x}{d{t}^{2}}$ or $\\ddot{x}$ to represent acceleration",
+      "Solve problems relating to the motion of a particle moving in a straight line, using both differentiation and integration to connect the concepts of displacement, velocity and acceleration"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Random variables",
+   "codes": [
+    "MAV-12-07"
+   ],
+   "url": "https://curriculum.nsw.edu.au/learning-areas/mathematics/mathematics-advanced-11-12-2024/content/year-12/fa4579cc54",
+   "groups": [
+    {
+     "title": "Discrete random variables",
+     "items": [
+      "Use the relative frequencies of discrete random variable datasets to estimate the probabilities that the random variable $X$ takes each of its values, and explain why these estimated probabilities add to 1",
+      "Denote the probability that the discrete random variable $X$ takes the value $x$ by $P(X=x)$, or by $P(x)$ if the discrete random variable $X$ is understood",
+      "Define a discrete probability distribution to be the set of values $x$ taken by a discrete random variable $X$, together with the probabilities $P(x)$ that $x$ is the outcome of the experiment",
+      "Define a discrete random variable to be uniformly distributed if it has finitely many values, all with the same probability, and use it to model random phenomena with equally likely outcomes",
+      "Recognise the mean, or expected value, $\\mu$ or $\\text{E}(X)$, of a discrete random variable $X$ as a measure of centre for its distribution",
+      "Generate and use the formulas $\\text{E}(X)=\\mu =\\sum xP(x)$ and $\\text{Var}(X)={\\sigma }^{2}=\\sum {(x-\\mu )}^{2}P(x)=\\sum {x}^{2}P(x)-{\\mu }^{2}$ for the random variable $X$, where $\\text{Var}(X)$ is the variance and $\\sigma$ is the standard deviation of the distribution",
+      "Recognise that the variance is an expected value because $\\text{Var}(X)=\\text{E}({(X-\\mu )}^{2})$",
+      "Generate a probability distribution for a given discrete random variable and represent the probability distribution in graphical and tabular form",
+      "Solve problems involving probabilities, expectation and variance of discrete random variables"
+     ]
+    },
+    {
+     "title": "Continuous random variables",
+     "items": [
+      "Estimate the probability that a continuous random variable falls in some interval using relative frequencies and histograms obtained from data",
+      "Recognise that the probability of a particular value for a continuous random variable is 0 and hence that $P(a\\lt X\\lt b)=P(a\\le X\\lt b)=P(a\\lt X\\le b)=P(a\\le X\\le b)$ since $P(X=a)=P(X=b)=0$ when $X$ is a continuous random variable",
+      "Define the cumulative distribution function (CDF), $F(x)$, as the probability of a random variable, $X$, having values less than or equal to $x$, so $F(x)=P(X\\le x)$ and $P(a\\le x\\le b)=F(b)-F(a)$",
+      "Recognise that the cumulative distribution function, $F(x)$, is non-decreasing for all $x$ in its domain, and graph cumulative distribution functions, given a formula for $F(x)$, with and without graphing applications",
+      "Define a probability density function (PDF), $f(x)$, for a random variable $X$ with cumulative distribution function $F(x)$ as $f(x)=F'(x)$ and recognise that $P(a\\lt X\\lt b)={\\int }_{a}^{b}f(x)dx$",
+      "Recognise the properties of a probability density function: $f(x)\\ge 0$ for all $x$ in the domain of $f(x),$ and ${\\int }_{a}^{b}f(x)dx=1$ if the domain of $f(x)$ is $[a,b]$, or ${\\int }_{-\\infty }^{\\infty }f(x)dx=1$ if the domain of $f(x)$ is all real $x$",
+      "Apply the properties of a probability density function to solve problems and justify conclusions",
+      "Find the mode from a given probability density function",
+      "Obtain the cumulative distribution function using the formula $F(x)={\\int }_{a}^{x}f(t)dt$ where $f(x)$ is a given probability density function defined on the interval $[a,b]$",
+      "Determine and use the probability density function $f(x)=\\dfrac{1}{b-a}$ for a continuous uniform distribution for a random variable $X$ taking values in the interval $[a,b]$",
+      "Use a cumulative distribution function to calculate the median and quartiles for a continuous random variable",
+      "Find the probability density function from a given cumulative distribution function",
+      "Generate the expression for the expected value of a continuous random variable, $E(X)=\\mu ={\\int }_{a}^{b}xf(x)dx$, where the probability density function $f(x)$ is defined on the interval $[a,b]$",
+      "Generate the expression for the variance of a continuous random variable, $\\text{Var}(X)=E({X}^{2})-{\\mu }^{2}={\\int }_{a}^{b}{x}^{2}f(x)dx-{\\mu }^{2}$, where the probability density function $f(x)$ is defined on the interval $[a,b]$",
+      "Evaluate the expected value and the variance of a continuous random variable, where the probability density function $f(x)$ is defined on the interval $[a,b]$, that involve integration of functions within the scope of the Mathematics Advanced course",
+      "Evaluate the expected value and the variance of a continuous random variable, where the probability density function $f(x)$ is defined on the interval $[a,b]$, that involve integration of functions beyond the scope of the Mathematics Advanced course using an online computational application"
+     ]
+    },
+    {
+     "title": "The normal distribution",
+     "items": [
+      "Identify the normal distribution as a continuous probability distribution that is used to model many naturally occurring phenomena",
+      "Identify the graph of the probability density function of a normal distribution, the normal curve, as an ‘ideal’ bell-shaped curve, symmetrical about its mean which is equal to its mode and median, and as having most values concentrated about the mean",
+      "Identify contexts that can be approximately modelled by a normal random variable",
+      "Use the notation $X\\sim N(\\mu ,{\\sigma }^{2})$ to represent a normally distributed random variable that has mean $\\mu$ and standard deviation $\\sigma$",
+      "Represent probabilities associated with the normal distribution by areas of shaded regions under the normal curve, which may extend to $\\pm \\infty$",
+      "Apply the empirical rule to make judgements and solve problems involving probabilities of normally distributed data: that for normal distributions, approximately 68% of data lie within one standard deviation of the mean, approximately 95% within two standard deviations of the mean and approximately 99.7% within three standard deviations of the mean",
+      "Use graphing applications to explore the normal distribution, graph the probability density function $f(x)=\\dfrac{1}{\\sigma \\sqrt{2\\pi }}{e}^{-\\dfrac{({x-\\mu )}^{2}}{2{\\sigma }^{2}}}$, verify the empirical rule and graph the cumulative distribution function",
+      "Recognise features of the normal curve, and identify the global maximum and points of inflection",
+      "Distinguish between a standard normal distribution with mean 0 and standard deviation 1, and the non-standard normal distribution with mean $\\mu$ and standard deviation $\\sigma$",
+      "Define the $z$-score, or standardised score, by the formula $z=\\dfrac{x-\\mu }{\\sigma }$, where $\\mu$ is the mean and $\\sigma$ is the standard deviation, and $x$ is an observed value of a random variable",
+      "Interpret the $z$-score as the number of standard deviations a score lies above or below the mean",
+      "Use $z$-scores to compare scores from different sets of data and justify conclusions",
+      "Use $z$-scores to identify probabilities of events less or more extreme than a given outcome and solve problems using tables for the standard normal distribution",
+      "Solve problems involving finding the mean or standard deviation of a normal random variable given the probability of an event less or more extreme than a given outcome",
+      "Use $z$-scores to make judgements related to probabilities of certain events or given sets of data assuming an underlying normal distribution"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Financial mathematics",
+   "codes": [
+    "MAV-12-08"
+   ],
+   "url": "https://curriculum.nsw.edu.au/learning-areas/mathematics/mathematics-advanced-11-12-2024/content/year-12/fa4572a048",
+   "groups": [
+    {
+     "title": "Reducing balance loans",
+     "items": [
+      "Recognise a reducing balance loan algebraically as a compound interest loan with periodic repayments",
+      "Examine the effect of varying the interest rate and repayment amount on the time taken to repay a loan, with or without digital tools or by using a given graph",
+      "Solve problems that involve reducing balance loans by calculating the total amount paid, equal periodic repayments, the amount still owing and the time taken to repay the loan"
+     ]
+    },
+    {
+     "title": "Annuities",
+     "items": [
+      "Identify an annuity as either an investment account with regular, equal contributions and interest compounding at the end of each period, or as a single sum investment from which regular equal withdrawals are made",
+      "Define and model the future value of an annuity as the sum of all the payments, together with the interest they have earned",
+      "Examine the effect of varying the amount initially invested, the value of the periodic payment, the interest rate and the duration of the annuity on the total value of the investment, using digital tools",
+      "Solve problems involving annuities in which payments are made at the end of each time period and the future value of an annuity is calculated at the end of one of these periods using the formula for the sum of the first $n$ terms of a geometric sequence"
+     ]
+    }
+   ]
+  }
+ ],
+ "std11": [
+  {
+   "title": "Formulas and equations",
+   "codes": [
+    "MST-11-01"
+   ],
+   "url": "https://curriculum.nsw.edu.au/learning-areas/mathematics/mathematics-standard-11-12-2024/content/year-11/fa346f5353",
+   "groups": [
+    {
+     "title": "",
+     "items": [
+      "Substitute numbers into linear and non-linear algebraic expressions, equations and formulas",
+      "Evaluate the subject of a formula, given the value of other pronumerals in the formula",
+      "Calculate distance, speed and time (with change of units of measurement as required) and stopping distances of vehicles using $\\text{speed}=\\dfrac{\\text{distance}}{\\text{time}}$ and $\\text{stopping distance}=\\text{reaction distance}+\\text{braking distance}$",
+      "Apply the formulas $\\text{BAC}_{\\text{male}}=\\dfrac{10N-7.5H}{6.8M}$ and $\\text{BAC}_{\\text{female}}=\\dfrac{10N-7.5H}{5.5M}$ to calculate and interpret blood alcohol content (BAC) based on drink consumption and body weight, where $N$ is the number of standard drinks consumed, $H$ is the number of hours of drinking and $M$ is the person’s weight in kilograms",
+      "Apply the formula $\\text{Time}=\\dfrac{\\text{BAC}}{0.015}$ to determine the number of hours required for a person to stop consuming alcohol in order to reach zero BAC",
+      "Identify and explain the limitations of methods used to estimate BAC",
+      "Calculate the required medication dosages for children and adults given age or weight, using Fried’s, Young’s and Clark’s formula as appropriate",
+      "Apply given formulas to solve problems in a variety of contexts",
+      "Change the subject of linear and non-linear formulas limited to quadratics of the form $y=a{x}^{2}+c$ to solve problems and make decisions about solutions in the context of the problem",
+      "Represent a word problem as a linear equation, solve the equation and interpret the solution in the context of the problem",
+      "Use a spreadsheet to perform calculations involving formulas"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Linear relationships",
+   "codes": [
+    "MST-11-02"
+   ],
+   "url": "https://curriculum.nsw.edu.au/learning-areas/mathematics/mathematics-standard-11-12-2024/content/year-11/fabe84d89c",
+   "groups": [
+    {
+     "title": "Linear modelling",
+     "items": [
+      "Determine the $y$-intercept and gradient of a straight line given in graphical form",
+      "Determine the equation of a straight line of the form $y=mx+c$ where $m$ is the gradient and $c$ is the $y$-intercept",
+      "Determine the $y$-intercept and gradient from the equation of a straight line",
+      "Construct a straight-line graph, with and without using graphing applications",
+      "Model linear relationships and interpret the features of those relationships in a variety of contexts, noting that the $y$-intercept is the vertical intercept and the gradient is the rate of change",
+      "Interpolate and extrapolate from a linear model in a practical context",
+      "Identify and describe the limitations of a linear model in a practical context",
+      "Use a spreadsheet to model a linear relationship in a variety of contexts"
+     ]
+    },
+    {
+     "title": "Direct variation",
+     "items": [
+      "Recognise that a direct variation relationship of the form $y=kx$ produces a straight-line graph",
+      "Explain that a direct variation relationship of the form $y=kx$ is a graph that passes through the origin with gradient $k$ being the constant of variation",
+      "Identify and represent direct variation of the form $y=kx$ from descriptions of situations in which one quantity varies directly with another quantity",
+      "Evaluate $k$ in equations of the form $y=kx$, given one pair of values for the variables, and use the resulting formula to find other values of the variables to solve problems in a variety of contexts",
+      "Graph and analyse equations of the form $y=kx$ to solve problems in a variety of contexts"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Earning money",
+   "codes": [
+    "MST-11-03"
+   ],
+   "url": "https://curriculum.nsw.edu.au/learning-areas/mathematics/mathematics-standard-11-12-2024/content/year-11/faacdf9b3d",
+   "groups": [
+    {
+     "title": "Ways of earning",
+     "items": [
+      "Solve problems involving salaries",
+      "Solve problems involving wages, penalty rates for overtime, weekends and public holidays, given an hourly rate of pay",
+      "Calculate an individual’s earnings from commission, sliding scale commission, piecework, royalties, government payments and as a sole trader",
+      "Calculate weekly, fortnightly, monthly and yearly earnings assuming $1\\text{year}=52\\text{weeks}$",
+      "Calculate leave loading by finding a percentage of eligible normal pay",
+      "Use a spreadsheet to model an employee’s income including overtime, salary, bonuses, commission, piecework and royalties"
+     ]
+    },
+    {
+     "title": "Taxation",
+     "items": [
+      "Determine taxable income by examining allowable deductions",
+      "Determine tax payable by interpreting and applying information in tax tables",
+      "Calculate the weekly, fortnightly or monthly tax to be deducted from a worker’s pay under the Australian Pay-As-You-Go (PAYG) taxation system using tax tables",
+      "Calculate the Medicare levy from taxable income",
+      "Calculate net earnings after deductions, taxation and the Medicare levy",
+      "Determine by calculation if more tax is payable or if a refund is owed after completing a tax return",
+      "Use a spreadsheet to model scenarios involving taxation"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Managing money",
+   "codes": [
+    "MST-11-04"
+   ],
+   "url": "https://curriculum.nsw.edu.au/learning-areas/mathematics/mathematics-standard-11-12-2024/content/year-11/fa8d2fb431",
+   "groups": [
+    {
+     "title": "Purchasing goods",
+     "items": [
+      "Apply percentage increase and decrease to determine the cost of goods, and profit and loss",
+      "Calculate the goods and service tax (GST) or value-added tax (VAT) when purchasing goods and services in Australia and internationally",
+      "Solve problems involving GST or VAT",
+      "Examine payment options involving buy now, pay later and analyse the costs associated with these schemes for purchasing goods",
+      "Calculate the cost of buying on terms that involve paying an initial deposit and making regular repayments",
+      "Compare the total cost of using different methods of purchasing goods and justify which method of purchasing is best suited to a given context",
+      "Calculate the cost of purchasing a vehicle by considering the purchase price or loan repayments, registration, compulsory and non-compulsory third-party insurance, comprehensive insurance and stamp duty at current rates"
+     ]
+    },
+    {
+     "title": "Budgeting",
+     "items": [
+      "Examine the ongoing costs of a vehicle",
+      "Use a spreadsheet to model the costs of purchasing, running and maintaining a vehicle",
+      "Calculate household costs including electricity, water and gas usage from household bills",
+      "Prepare a personal budget for a given income, considering fixed and discretionary spending",
+      "Use a spreadsheet to model personal and household budgets",
+      "Examine budgeting, saving, establishing an emergency fund with 3 to 6 months of living expenses, and monitoring spending as strategies designed to minimise financial problems"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Applications of measurement",
+   "codes": [
+    "MST-11-05"
+   ],
+   "url": "https://curriculum.nsw.edu.au/learning-areas/mathematics/mathematics-standard-11-12-2024/content/year-11/fad74ae493",
+   "groups": [
+    {
+     "title": "Practicalities of measurement",
+     "items": [
+      "Identify and convert between the metric units of length: millimetres (mm), centimetres (cm), metres (m) and kilometres (km)",
+      "Identify and convert between metric units of area, using ${1\\text{cm}}^{2}=100{\\text{mm}}^{2}$, $1{\\mathrm{m}}^{2}=10000{\\text{cm}}^{2}$, $1\\text{ha}=10000{\\mathrm{m}}^{2}$ and $1{\\text{km}}^{2}=1000000{\\mathrm{m}}^{2}$",
+      "Identify and convert between metric units of volume, using ${1\\text{cm}}^{3}=1000{\\text{mm}}^{3}$, $1{\\mathrm{m}}^{3}=1000000{\\text{cm}}^{3}$, and $1{\\text{km}}^{3}=1000000000{\\mathrm{m}}^{3}$",
+      "Identify and convert between the metric units of capacity: millilitres (mL), litres (L), kilolitres (kL) and megalitres (ML)",
+      "Identify and convert between units of volume and capacity, using $1\\text{cm}^{3}=1\\text{mL}$, $1{\\mathrm{m}}^{3}=1000\\mathrm{L}=1\\text{kL}$ and $1000\\text{kL}=1\\text{ML}$",
+      "Identify and convert between the metric units of mass: milligrams (mg), grams (g), kilograms (kg) and tonnes (t)",
+      "Apply scientific notation to represent numbers involving standard prefixes: nano- (n) for ${10}^{-9}$, micro- (µ) for ${10}^{-6}$, milli- (m) for ${10}^{-3}$, centi- (c) for ${10}^{-2}$, kilo- (k) for ${10}^{3}$, mega- (M) for ${10}^{6}$, giga- (G) for ${10}^{9}$ and tera- (T) for ${10}^{12}$, with and without a required number of significant figures"
+     ]
+    },
+    {
+     "title": "Perimeter, area and volume",
+     "items": [
+      "Solve practical problems requiring the calculation of perimeters and areas of triangles, rectangles, parallelograms, trapeziums, circles, sectors of circles and composite shapes in a variety of contexts",
+      "Apply Pythagoras’ theorem to solve problems involving right-angled triangles",
+      "Calculate perimeters and areas of irregularly shaped blocks of land by dissection into triangles, rectangles and trapeziums",
+      "Solve practical problems involving the surface area of prisms, cylinders, spheres and composite solids in a variety of contexts",
+      "Solve practical problems involving volume and capacity of prisms, cylinders, spheres, cones, pyramids and composite solids in a variety of contexts",
+      "Apply the Trapezoidal rule $A\\approx \\dfrac{h}{2}({d}_{f}+{d}_{l})$, where $A$ is the area, ${d}_{f}$ and ${d}_{l}$ are the lengths of the parallel sides of the trapezium, ${d}_{f}$ is the first length and ${d}_{l}$ is the last length, and $h$ is the perpendicular distance between them, to solve a variety of practical problems involving area, volume and capacity for up to four applications"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Time and location",
+   "codes": [
+    "MST-11-06"
+   ],
+   "url": "https://curriculum.nsw.edu.au/learning-areas/mathematics/mathematics-standard-11-12-2024/content/year-11/fa136ea49c",
+   "groups": [
+    {
+     "title": "Positions on the Earth’s surface",
+     "items": [
+      "Identify a location on the Earth's surface using latitude, longitude and position coordinates, with and without using digital tools",
+      "Apply $15^{\\circ}=1$ hour time difference to calculate the time differences between locations on Earth given the relevant longitudes"
+     ]
+    },
+    {
+     "title": "Time and time differences",
+     "items": [
+      "Convert between seconds (s), minutes (min) and hours (h)",
+      "Represent and convert between 12-hour and 24-hour time formats",
+      "Solve a variety of practical problems by calculating elapsed time",
+      "Solve problems involving time zones in Australia, making necessary allowances for daylight saving",
+      "Represent time difference between locations using Coordinated Universal Time (UTC)",
+      "Solve practical problems involving UTC"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Networks, paths and trees",
+   "codes": [
+    "MST-11-07"
+   ],
+   "url": "https://curriculum.nsw.edu.au/learning-areas/mathematics/mathematics-standard-11-12-2024/content/year-11/fabf235394",
+   "groups": [
+    {
+     "title": "Network concepts",
+     "items": [
+      "Describe a network as a collection of objects (vertices) interconnected by lines (edges) that can represent systems in the real world",
+      "Define and use the network terminology: vertex, edge, degree, directed networks and weighted edges",
+      "Examine circumstances in which networks are used in a variety of real-world applications",
+      "Construct a network diagram to represent information from a given table or map, showing weighted and directed edges",
+      "Solve problems involving network diagrams in a variety of practical contexts"
+     ]
+    },
+    {
+     "title": "Shortest paths and spanning trees",
+     "items": [
+      "Define and use the network terminology: path, tree, spanning tree and minimum spanning tree",
+      "Determine the minimum spanning tree of a network with weighted edges, using any method",
+      "Use minimum spanning trees to solve minimal connector problems",
+      "Identify a shortest path on a network diagram with no more than 10 vertices",
+      "Describe a circumstance in which a shortest path is not necessarily the best path nor contained in any minimum spanning tree"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Data analysis",
+   "codes": [
+    "MST-11-08"
+   ],
+   "url": "https://curriculum.nsw.edu.au/learning-areas/mathematics/mathematics-standard-11-12-2024/content/year-11/fa4de413b8",
+   "groups": [
+    {
+     "title": "Statistical investigation process",
+     "items": [
+      "Identify an issue and pose a question to a targeted population to gather statistical information",
+      "Develop a survey by applying questionnaire design principles of clear language, unambiguous questions and consideration of number of choices",
+      "Examine issues of privacy, bias, ethics and responsiveness to diverse groups and cultures"
+     ]
+    },
+    {
+     "title": "Population and sample",
+     "items": [
+      "Compare and contrast systematic sampling, self-selected sampling, random sampling and stratified sampling",
+      "Justify whether a sample obtained from a population is representative of the population by considering the sampling method",
+      "Describe the potential faults in the design and practicalities of a data collection process by considering survey design, experiments and observational studies, and misunderstandings and misrepresentations"
+     ]
+    },
+    {
+     "title": "Data classification",
+     "items": [
+      "Classify and describe variables as numerical or categorical",
+      "Describe a numerical variable as discrete or continuous",
+      "Describe a categorical variable as nominal or ordinal",
+      "Identify collections of data that can be described as numerical or categorical depending on responses"
+     ]
+    },
+    {
+     "title": "Display and interpret grouped and ungrouped data",
+     "items": [
+      "Recognise and explain why some datasets need to be grouped to allow for appropriate representation and analysis",
+      "Use a spreadsheet to organise and represent data using appropriate graphs",
+      "Represent a numerical dataset as either a frequency distribution table or a cumulative frequency distribution table and graph the associated histogram with polygon, both with and without using digital tools",
+      "Represent categorical datasets in tables and column graphs as appropriate, with and without using digital tools",
+      "Select the type of graph best suited to represent various single datasets and justify the choice of graph",
+      "Identify and describe the shape of the distribution of a dataset as either symmetric, positively skewed or negatively skewed",
+      "Interpret and analyse dot plots, line graphs, sector graphs, stem-and-leaf plots, back-to-back stem-and-leaf plots and divided bar charts related to real-world applications",
+      "Analyse a statistical infographic and justify the choice of graphical representations used for the relevant dataset",
+      "Interpret and consider limitations of graphical representations to make conclusions and predictions",
+      "Explain why a given graphical representation can lead to a misinterpretation of data"
+     ]
+    },
+    {
+     "title": "Measures of centre and spread",
+     "items": [
+      "Describe the mean, median and mode as measures of centre and calculate their values for a dataset in graphical form and tabular form, using a scientific calculator and other digital tools",
+      "Identify and describe datasets as uniform, unimodal, bimodal or multimodal",
+      "Identify the range and standard deviation as measures of spread to describe variation in a dataset",
+      "Calculate the range and population standard deviation $\\sigma$ of a dataset using a scientific calculator or other digital tools",
+      "Compare datasets using measures of centre and measures of spread",
+      "Examine the merits of each measure of centre and justify where each measure is most appropriately used",
+      "Identify and describe real-world examples illustrating appropriate and inappropriate uses of measures of centre and measures of spread",
+      "Use a spreadsheet to analyse data including calculating measures of centre and spread"
+     ]
+    },
+    {
+     "title": "Quartiles and interquartile range",
+     "items": [
+      "Determine the five-number summary from a set of numerical data or graphical representation",
+      "Determine the interquartile range (IQR) of datasets",
+      "Compare and contrast the use of range and IQR as measures of spread"
+     ]
+    },
+    {
+     "title": "Five-number summary and box plots",
+     "items": [
+      "Represent numerical datasets using a box plot to display a five-number summary, with and without using digital tools",
+      "Compare and contrast the measures of centre, spread and shape using parallel box plots",
+      "Determine quartiles from datasets displayed in histograms and dot plots, and represent these datasets as a box plot",
+      "Interpret box plots to draw conclusions and make inferences about a dataset"
+     ]
+    },
+    {
+     "title": "Clusters and outliers",
+     "items": [
+      "Identify clusters, gaps and outliers and explain their occurrence in the context of the data",
+      "Apply ${Q}_{1}-1.5\\times \\text{IQR}$ and ${Q}_{3}+1.5\\times \\text{IQR}$ to formally identify outliers",
+      "Explain the impact of outliers on the measures of centre and spread"
+     ]
+    }
+   ]
+  }
+ ],
+ "std12": [
+  {
+   "title": "Algebraic relationships",
+   "codes": [
+    "MST-12-S1-01"
+   ],
+   "url": "https://curriculum.nsw.edu.au/learning-areas/mathematics/mathematics-standard-11-12-2024/content/year-12/fa493dfdfb",
+   "groups": [
+    {
+     "title": "Simultaneous linear equations",
+     "items": [
+      "Graph two linear equations using a table of values or a graphing application and identify the point of intersection",
+      "Solve a pair of simultaneous linear equations by finding the point of intersection of their graphs, with and without graphing applications",
+      "Determine and interpret the point of intersection of two linear graphs in a variety of practical contexts",
+      "Use simultaneous equations to model and analyse the break-even point of a problem where cost and revenue are represented by linear equations",
+      "Identify the break-even point and solve problems involving profit and loss by using a spreadsheet to model the problem"
+     ]
+    },
+    {
+     "title": "Graphs of practical situations",
+     "items": [
+      "Construct a linear or exponential graph using a table of values or graphing application to make predictions in practical contexts",
+      "Represent the description of a real-world situation graphically",
+      "Identify the strengths and limitations of linear and exponential models in given practical contexts"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Investment",
+   "codes": [
+    "MST-12-S1-02"
+   ],
+   "url": "https://curriculum.nsw.edu.au/learning-areas/mathematics/mathematics-standard-11-12-2024/content/year-12/faf818a3d6",
+   "groups": [
+    {
+     "title": "",
+     "items": [
+      "Calculate simple interest for different interest rates and time periods using the formula $I=Prn$ where $I$ = simple interest, $P$ = principal, $r$= interest rate per time period and $n$ = number of time periods",
+      "Solve problems involving simple interest in a variety of contexts",
+      "Compare simple interest graphs for different interest rates and time periods, with and without using digital tools",
+      "Calculate the future value, present value or interest rate of a compound interest investment using the formula $\\text{FV}=\\text{PV}{(1+r)}^{n}$ where $\\text{FV}$ = future value of the investment, $\\text{PV}$ = present value of the investment, $r$ = interest rate per time period and $n$ = number of time periods",
+      "Solve problems involving compound interest in a variety of contexts, including inflation and appreciation",
+      "Compare the growth of simple interest and compound interest investments either numerically or from a given graph",
+      "Use a spreadsheet to model investments using both simple and compound interest",
+      "Compare and contrast savings accounts, term deposits and buying property as investment strategies"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Depreciation and loans",
+   "codes": [
+    "MST-12-S1-03"
+   ],
+   "url": "https://curriculum.nsw.edu.au/learning-areas/mathematics/mathematics-standard-11-12-2024/content/year-12/fa9ea10adb",
+   "groups": [
+    {
+     "title": "Depreciation",
+     "items": [
+      "Apply the straight-line depreciation method to calculate the depreciation of an asset using the formula $S={V}_{0}-Dn$ where $S$ = salvage value, ${V}_{0}$ = initial value of the asset, $D$ = depreciation amount per time period and $n$ = number of time periods",
+      "Apply the declining balance method to calculate the depreciation of an asset using the formula $S={V}_{0}{(1-r)}^{n}$ where $S$ = salvage value, ${V}_{0}$ = initial value of the asset, $r$ = depreciation rate per time period and $n$ = number of time periods",
+      "Explain the similarities and differences between the declining balance formula and the compound interest formula",
+      "Compare straight-line depreciation and declining balance depreciation either numerically or from a given graph",
+      "Use a spreadsheet to model depreciation using the straight-line and declining balance methods"
+     ]
+    },
+    {
+     "title": "Loans",
+     "items": [
+      "Compare and analyse the costs associated with buy now, pay later, short term and long term loans",
+      "Model a reducing balance loan as an application of compound interest, given the interest rate per time period, with periodic repayments, using a table for up to three time periods",
+      "Examine the effect of changing the repayment frequency, making additional repayments or a making a lump-sum payment on the term and cost of repaying a loan",
+      "Use a spreadsheet to model and solve problems involving a reducing balance loan in a variety of contexts"
+     ]
+    },
+    {
+     "title": "Credit cards",
+     "items": [
+      "Explain how credit cards are an example of a reducing balance loan",
+      "Compare credit card interest rates with interest rates for other loan types",
+      "Identify the various fees and charges associated with credit card usage, and explain the meaning of an interest-free period",
+      "Interpret a credit card statement, examining the implications of only making the minimum payment",
+      "Calculate the compound interest charged on a transaction or outstanding balance for a given number of days",
+      "Compare credit cards and personal loans as options to meet short-term, medium-term and long-term financial goals"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Right-angled triangles",
+   "codes": [
+    "MST-12-S1-04"
+   ],
+   "url": "https://curriculum.nsw.edu.au/learning-areas/mathematics/mathematics-standard-11-12-2024/content/year-12/fa9c5d0bea",
+   "groups": [
+    {
+     "title": "",
+     "items": [
+      "Apply Pythagoras’ theorem to solve practical problems in two dimensions",
+      "Apply trigonometric ratios to find the lengths of unknown sides in right-angled triangles given an angle in both degrees, and degrees and minutes",
+      "Apply trigonometric ratios to find the size of unknown angles in right-angled triangles, in both degrees, and degrees and minutes",
+      "Identify and interpret true bearings and compass bearings and convert between them",
+      "Solve practical problems involving Pythagoras’ theorem, the trigonometry of right-angled triangles, angles of elevation and depression, and true bearings and compass bearings"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Ratios and rates",
+   "codes": [
+    "MST-12-S1-05"
+   ],
+   "url": "https://curriculum.nsw.edu.au/learning-areas/mathematics/mathematics-standard-11-12-2024/content/year-12/faf13dc7b0",
+   "groups": [
+    {
+     "title": "Ratios",
+     "items": [
+      "Recognise ratios and explain their relationship with fractions",
+      "Express a ratio in simplest form",
+      "Determine the ratio of two quantities",
+      "Divide a quantity in a given ratio",
+      "Solve practical problems involving ratios",
+      "Explain the relationship between ratios and map scales and apply this relationship to solve problems in a variety of practical contexts",
+      "Obtain measurements from scale drawings and building plans with commonly used symbols to solve problems in a variety of practical contexts",
+      "Estimate and compare quantities, materials and costs using measurements taken from scale drawings"
+     ]
+    },
+    {
+     "title": "Rates",
+     "items": [
+      "Explain the difference between ratios and rates",
+      "Represent given information as a unit rate",
+      "Convert between rates",
+      "Make comparisons between rates in a variety of practical contexts",
+      "Compare unit prices to determine best buys",
+      "Use rates to solve problems in a variety of practical contexts",
+      "Interpret and analyse distance–time graphs to solve problems related to speed, distance and time",
+      "Examine fuel consumption rates to compare the efficiency of vehicles"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Bivariate data analysis",
+   "codes": [
+    "MST-12-S1-06"
+   ],
+   "url": "https://curriculum.nsw.edu.au/learning-areas/mathematics/mathematics-standard-11-12-2024/content/year-12/faf283a852",
+   "groups": [
+    {
+     "title": "Bivariate datasets",
+     "items": [
+      "Distinguish between situations involving one-variable data and bivariate data and explain when each is needed",
+      "Explain the difference between variables that show correlation and those that have a causal relationship",
+      "Identify the independent and dependent variables within a bivariate dataset where appropriate",
+      "Analyse relationships between independent and dependent variables that may be described as causal"
+     ]
+    },
+    {
+     "title": "Scatter plots and lines of best fit",
+     "items": [
+      "Represent a bivariate dataset using a scatter plot",
+      "Create a line of best fit on a scatter plot for a bivariate dataset, by eye and with digital tools",
+      "Describe the form of a dataset as linear or non-linear based on the association between two variables",
+      "Describe the strength of a linear relationship between two variables as strong, moderate or weak, and its direction as positive or negative",
+      "Examine lines of best fit to make predictions and recognise limitations of interpolation and extrapolation for bivariate datasets within a variety of contexts"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Relative frequency and probability",
+   "codes": [
+    "MST-12-S1-07"
+   ],
+   "url": "https://curriculum.nsw.edu.au/learning-areas/mathematics/mathematics-standard-11-12-2024/content/year-12/fa473a4513",
+   "groups": [
+    {
+     "title": "",
+     "items": [
+      "Recognise that probabilities range from 0 (impossible) to 1 (certain) and can be represented as fractions, decimals and percentages",
+      "Identify and define the sample space as the set of all possible outcomes of a chance experiment",
+      "Determine the number of outcomes for an experiment",
+      "Express the probability of an event that has a finite number of equally likely outcomes, as $P(\\text{event})=\\dfrac{\\text{number of favourable outcomes}}{\\text{total number of outcomes}}$",
+      "Apply $P(\\text{an event does not occur})=1-P(\\text{the event does occur})$ to calculate the probability of the complement of an event",
+      "Represent equally likely outcomes using arrays and tree diagrams to solve problems, involving replacement where applicable, in two-stage events",
+      "Use relative frequency as an estimate of probability",
+      "Recognise that increasing the number of trials produces relative frequencies that become closer in value to the theoretical probability",
+      "Calculate the expected frequency of an event occurring using $np$ where $n$ is the number of times an experiment is repeated, and $p$ is the probability that the event occurs each of those times",
+      "Examine the use of statistics and the associated probabilities in shaping decisions made by the media, governments and companies"
+     ]
+    }
+   ]
+  }
+ ],
+ "s4": [
+  {
+   "title": "Algebraic techniques",
+   "codes": [
+    "MA4-ALG-C-01"
+   ],
+   "url": "https://curriculum.nsw.edu.au/learning-areas/mathematics/mathematics-k-10-2022/content/stage-4/fafcecf0db",
+   "groups": [
+    {
+     "title": "Examine the concept of pronumerals as a way of representing numbers",
+     "items": [
+      "Examine and recognise that pronumerals can be used to represent one or more numerical values and when pronumerals have more than one numerical value, they may then be referred to as variables",
+      "Identify and define an algebraic expression as an expression formed by combining numbers and algebraic symbols using arithmetic operations",
+      "Use concise algebraic notation and conventions for multiplication, division and powers, and explain the meanings for each convention"
+     ]
+    },
+    {
+     "title": "Create algebraic expressions and evaluate them by substitution",
+     "items": [
+      "Generate algebraic expressions by translating descriptions and vice versa",
+      "Substitute numbers into algebraic expressions and evaluate the result",
+      "Generate a number pattern from an algebraic expression"
+     ]
+    },
+    {
+     "title": "Extend and apply the laws and properties of arithmetic to algebraic terms and expressions",
+     "items": [
+      "Generalise the associative property of addition and multiplication to algebraic expressions",
+      "Generalise the commutative property to algebraic expressions",
+      "Identify like terms, and add and subtract them to simplify algebraic expressions",
+      "Simplify algebraic expressions that involve multiplication and division, including simple algebraic fractions",
+      "Simplify algebraic expressions involving mixed operations"
+     ]
+    },
+    {
+     "title": "Extend and apply the distributive law to the expansion of algebraic expressions",
+     "items": [
+      "Explain the role and meaning of grouping symbols in algebraic expressions",
+      "Apply the distributive law to expand and simplify algebraic expressions by removing grouping symbols"
+     ]
+    },
+    {
+     "title": "Factorise algebraic expressions by identifying numerical and algebraic factors",
+     "items": [
+      "Identify and list factors of a single term",
+      "Factorise algebraic expressions using knowledge of factors and finding the highest common numerical factor (HCF)",
+      "Factorise algebraic expressions using knowledge of factors by finding a common algebraic factor, including expressions involving more than 2 terms, and verify the result by expansion"
+     ]
+    }
+   ]
+  }
+ ]
+}

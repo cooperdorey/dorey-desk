@@ -25,6 +25,7 @@ We Do levels) live in the Lesson Creator project; this file covers the repo form
 - Brackets: use plain `( )`; use `\left( … \right)` only around fractions. Don't use `\big`.
   (The app draws non-fraction `\left…\right` pairs at normal size so pairs always match.)
 - Before committing, run `python3 scripts/build_manifest.py`; it must report no problems.
+- Do Now and Syllabus cards: every lesson file has two past-paper cards before the title (`HSC Do Now 1` multiple choice, `HSC Do Now 2` up to 5 marks, both from earlier lessons) and a `Syllabus` card after it with the NESA dot points word for word. `scripts/add_intro_cards.py` writes them between `<!-- intro:start/end -->` and `<!-- syllabus:start/end -->` comments, so don't hand-edit inside those. After adding or republishing a lesson (publishing overwrites the file), map its code in `scripts/intro/mapping.py` if it is new, rerun the script, then `build_manifest.py`. Questions and prerequisites are in `scripts/intro/bank.py`; dot point text is in `scripts/intro/points.json` (copied from curriculum.nsw.edu.au). `scripts/syllabus_coverage.py OUT.html` makes the dot-point checklist.
 - Re-teach cards: a card whose label starts `Re-teach` is hidden from the lesson view and the main PDFs. A lesson that has any shows a
   Re-teach cards button (one card per row, 760px) and gets `pdf/<id>-reteach.pdf` and `-reteach-answers.pdf` (A4 portrait-shaped pages,
   for importing into OneNote). Put them last in the lesson file.
