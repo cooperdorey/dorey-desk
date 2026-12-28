@@ -3,3 +3,8 @@ _site/
 .pdf-cache/
 .DS_Store
 search.json
+# Firebase: keys, rosters and protected material never go in this public repo
+firebase/private/
+firebase/*service-account*.json
+firebase/roster*.csv
+firebase/.firebaserc

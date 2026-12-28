@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Student logins – Dorey Desk</title>
+<link rel="icon" href="../assets/icons/icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0F766E">
+<style>
+:root{--paper:#F2F3F5;--panel:#FFFFFF;--ink:#1D232B;--muted:#5E6672;--line:#D9DDE3;--brand:#0F766E;--brand-ink:#FFFFFF;--tint:#E3F2F0;--bad:#B42318;--ok:#157347;
+ --ui:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--card:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+@media (prefers-color-scheme:dark){:root{--paper:#16191E;--panel:#20242B;--ink:#ECEEF1;--muted:#A5ACB7;--line:#343A43;--brand:#5FCFC2;--brand-ink:#062A26;--tint:#1B3A37;--bad:#F4A39B;--ok:#7BD8A4}}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.5}
+.wrap{max-width:860px;margin:0 auto;padding:18px clamp(16px,4vw,48px) 64px}
+.home{font-family:var(--card);font-weight:700;font-size:16px;color:var(--brand);text-decoration:none}
+.crumbs{margin-top:4px;font-size:13px;color:var(--muted)}.crumbs a{color:var(--muted);text-decoration:none}
+h1{font-family:var(--card);font-size:clamp(28px,4.5vw,40px);line-height:1.05;margin:14px 0 4px}
+h2{font-family:var(--card);font-size:19px;margin:0 0 8px}
+.lead{margin:0 0 16px;color:var(--muted)}
+button,input{font:inherit;font-size:14px;color:inherit}
+button{padding:8px 14px;border-radius:8px;border:1px solid var(--brand);background:transparent;color:var(--brand);cursor:pointer}
+button:disabled{opacity:.5;cursor:default}button.solid{background:var(--brand);color:var(--brand-ink);font-weight:600}
+input{padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.msg{margin-top:10px;font-size:14px;min-height:20px}.bad{color:var(--bad)}.good{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
+.slips{display:none}
+@media print{
+  body{background:#fff;color:#000}.wrap>*:not(.slips){display:none!important}
+  .slips{display:grid;grid-template-columns:1fr 1fr;gap:8mm;padding:6mm}
+  .slip{border:1px dashed #666;padding:5mm;break-inside:avoid;font-size:12pt;line-height:1.5}.slip b{font-size:14pt}
+}
+</style></head>
+<body><div class="wrap">
+<a class="home" href="../">Dorey Desk</a><div class="crumbs"><a href="./">Classroom</a> › Student logins</div>
+<h1>Student logins</h1>
+<p class="lead">Make a login for each student (their ID and a password) and send them the lessons they owe. Names stay in your folder; Firebase only gets IDs, classes and lesson codes.</p>
+
+<div class="card"><h2>1. Teacher sign-in</h2>
+ <div class="row"><input id="tp" type="password" placeholder="Teacher password" autocomplete="current-password" style="min-width:220px"><button class="solid" id="tin">Sign in</button></div>
+ <div class="msg" id="m1"></div></div>
+
+<div class="card"><h2>2. Open your class folder</h2>
+ <div class="row"><button class="solid" id="open">Open folder</button></div>
+ <div class="msg" id="m2"></div></div>
+
+<div class="card" id="act" hidden><h2>3. Students</h2>
+ <div id="sum"></div>
+ <div class="row" style="margin-top:12px"><button class="solid" id="mk">Create logins for new students</button><button id="push">Send lesson lists</button></div>
+ <div class="msg" id="m3"></div></div>
+
+<div class="card" id="pw" hidden><h2>New passwords</h2>
+ <p class="lead" style="margin-bottom:8px">Shown once. Print the slips or download the file now; the passwords are not saved anywhere else.</p>
+ <div class="row"><button class="solid" id="print">Print slips</button><button id="csv">Download file</button></div>
+ <table id="pt" style="margin-top:10px"></table></div>
+<div class="slips" id="slips"></div>
+</div>
+<script src="../assets/folder.js?v=dev"></script>
+<script>
+// Firebase web config is public by design; who can read or write what is decided by the Firestore rules.
+const CFG={apiKey:"AIzaSyBUfWhRQ1wl9YU1BF5YGEu61sP5ROaMcQo",projectId:"dorey-desk-classes"};
+const DOMAIN='dorey.local',TEACHER='teacher@'+DOMAIN;
+const $=s=>document.querySelector(s),setMsg=(id,t,c)=>{const e=$(id);e.textContent=t;e.className='msg '+(c||'')};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let tok=null,refresh=null,tokAt=0,dir=null,data=null,made=[];
+
+/* ---- Firebase over REST ---- */
+const post=(url,body,h)=>fetch(url,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},h||{}),body:JSON.stringify(body)});
+const IT='https://identitytoolkit.googleapis.com/v1/accounts:';
+async function teacherToken(){
+  if(Date.now()-tokAt>45*60e3&&refresh){const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+CFG.apiKey,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(refresh)});
+    const j=await r.json();if(r.ok){tok=j.id_token;refresh=j.refresh_token;tokAt=Date.now()}}
+  return tok;
+}
+$('#tin').onclick=async()=>{
+  const r=await post(IT+'signInWithPassword?key='+CFG.apiKey,{email:TEACHER,password:$('#tp').value,returnSecureToken:true}),j=await r.json();
+  if(!r.ok){setMsg('#m1','That password isn’t right, or the teacher account isn’t set up in Firebase yet.','bad');return}
+  tok=j.idToken;refresh=j.refreshToken;tokAt=Date.now();$('#tp').value='';setMsg('#m1','Signed in.','good');ready();
+};
+async function makeLogin(id,pw){
+  const r=await post(IT+'signUp?key='+CFG.apiKey,{email:id.toLowerCase()+'@'+DOMAIN,password:pw,returnSecureToken:false}),j=await r.json();
+  if(r.ok)return 'made';
+  const m=JSON.stringify(j);
+  if(/EMAIL_EXISTS/.test(m))return 'exists';
+  if(/TOO_MANY/.test(m))return 'wait';
+  if(/OPERATION_NOT_ALLOWED/.test(m))return 'closed';
+  return 'error:'+((j.error&&j.error.message)||r.status);
+}
+const fv=v=>Array.isArray(v)?{arrayValue:{values:v.map(fv)}}:typeof v==='boolean'?{booleanValue:v}:{stringValue:String(v)};
+const fmap=o=>({mapValue:{fields:Object.fromEntries(Object.entries(o).map(([k,v])=>[k,fv(v)]))}});
+async function sendDocs(docs){
+  const base='projects/'+CFG.projectId+'/databases/(default)/documents';
+  for(let i=0;i<docs.length;i+=100){
+    const writes=docs.slice(i,i+100).map(d=>({update:{name:base+'/students/'+d.id.toLowerCase(),fields:{classes:fv(d.classes),owed:{arrayValue:{values:d.owed.map(fmap)}}}},
+      updateTransforms:[{fieldPath:'updated',setToServerValue:'REQUEST_TIME'}]}));
+    const r=await post('https://firestore.googleapis.com/v1/'+base+':commit',{writes},{Authorization:'Bearer '+await teacherToken()});
+    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error((j.error&&j.error.message)||('Firestore '+r.status))}
+  }
+}
+
+/* ---- the tracker's files ---- */
+function parseCSV(text){
+  text=text.replace(/^﻿/,'');const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===','){row.push(f);f=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);f='';if(row.length>1||row[0]!=='')rows.push(row);row=[]}
+    else f+=c}
+  if(f!==''||row.length){row.push(f);rows.push(row)}
+  if(!rows.length)return[];const head=rows[0].map(h=>h.trim().toLowerCase());
+  return rows.slice(1).map(r=>Object.fromEntries(head.map((h,i)=>[h,(r[i]||'').trim()])));
+}
+async function readCSV(name){try{const h=await dir.getFileHandle(name);return parseCSV(await(await h.getFile()).text())}catch(e){if(e&&e.name==='NotFoundError')return[];throw e}}
+const clean=t=>t.replace(/\$([^$]*)\$/g,'$1').replace(/\\[a-zA-Z]+/g,'').replace(/[{}]/g,'').trim();
+async function buildData(){
+  const M=await(await fetch('../manifest.json',{cache:'no-store'})).json(),courses={};
+  M.years.forEach(y=>y.courses.forEach(c=>{const byCode=new Map(),topics=[];
+    c.topics.forEach(t=>{const ls=[];t.lessons.forEach(l=>{if(!byCode.has(l.code))byCode.set(l.code,{id:l.id,title:clean(l.title)});ls.push(l.code)});topics.push({label:(t.num?t.num+' ':'')+t.name,lessons:[...new Set(ls)]})});
+    courses[(y.id+'/'+c.id).toLowerCase()]={byCode,topics}}));
+  const classes=await readCSV('classes.csv'),students=classes.filter(r=>r.id&&r.class&&!r.left);
+  const book=new Set((await readCSV('bookwork.csv')).filter(r=>r.id&&r.lesson).map(r=>r.id+'|'+r.lesson));
+  const naw=(await readCSV('nawards.csv')).filter(r=>r.id&&r.date&&!/^resolved/i.test(r.status)&&r.kind!=='task');
+  const by={};students.forEach(s=>(by[s.class]=by[s.class]||[]).push(s));const docs=[];
+  Object.entries(by).forEach(([cls,list])=>{
+    const cr=(list.find(s=>s.course)||{}).course,course=cr?courses[cr.toLowerCase()]:null,ids=new Set(list.map(s=>s.id)),active=new Set();
+    book.forEach(k=>{const i=k.indexOf('|');if(ids.has(k.slice(0,i)))active.add(k.slice(i+1))});
+    const lessons=[...active].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+    list.forEach(s=>{const owed=lessons.filter(l=>!book.has(s.id+'|'+l)),ns=new Set();
+      naw.filter(r=>r.id===s.id).forEach(r=>{const t=course&&course.topics.find(t=>t.label===r.topic);if(t)t.lessons.forEach(l=>ns.add(l))});
+      const ord=owed.filter(l=>ns.has(l)).concat(owed.filter(l=>!ns.has(l)));
+      docs.push({id:s.id,last:s.last||'',first:s.first||'',classes:[cls],owed:ord.map(code=>{const m=course&&course.byCode.get(code);return{code,title:m?m.title:'',lesson:m?m.id:'',naw:ns.has(code)}})})});
+  });
+  return{students:docs};
+}
+$('#open').onclick=async()=>{
+  try{dir=await DDFolder.pick({force:false});if(!dir)return;setMsg('#m2','Reading…');data=await buildData();
+    setMsg('#m2','Folder open: '+dir.name+'.','good');ready()}catch(e){if(!e||e.name!=='AbortError')setMsg('#m2','Couldn’t read the folder. '+(e&&e.message||''),'bad')}
+};
+function ready(){
+  if(!data){return}$('#act').hidden=false;
+  const n=data.students.length,ow=data.students.filter(s=>s.owed.length).length;
+  $('#sum').innerHTML=n+' active student'+(n===1?'':'s')+' in '+new Set(data.students.map(s=>s.classes[0])).size+' class(es); '+ow+' owe at least one lesson.';
+  $('#mk').disabled=$('#push').disabled=!tok;
+  if(!tok)setMsg('#m3','Sign in as teacher (step 1) to continue.');else setMsg('#m3','');
+}
+const WORDS='abcdefghjkmnpqrstuvwxyz23456789';
+const newPw=()=>{const b=crypto.getRandomValues(new Uint8Array(8));return Array.from(b,x=>WORDS[x%WORDS.length]).join('').replace(/(.{4})/,'$1-')};
+$('#mk').onclick=async()=>{
+  made=[];let ex=0,stop='';$('#mk').disabled=true;
+  for(const s of data.students){
+    setMsg('#m3','Creating logins… '+made.length+' made, '+ex+' already existed.');
+    const pw=newPw(),r=await makeLogin(s.id,pw);
+    if(r==='made')made.push({...s,pw});else if(r==='exists')ex++;
+    else{stop=r==='wait'?'Firebase asked us to slow down. Wait about an hour and press the button again; the rest will be created then.':r==='closed'?'Firebase has sign-up switched off. In Authentication > Settings > User actions tick “Enable create (sign-up)”, press this button, then untick it again.':'Stopped: '+r;break}
+    await new Promise(r=>setTimeout(r,250));
+  }
+  $('#mk').disabled=!tok;
+  setMsg('#m3',made.length+' login(s) created, '+ex+' already existed.'+(stop?' '+stop:''),stop?'bad':'good');
+  if(made.length)showPw();
+};
+function showPw(){
+  $('#pw').hidden=false;
+  $('#pt').innerHTML='<tr><th>ID</th><th>Name</th><th>Class</th><th>Password</th></tr>'+made.map(s=>'<tr><td>'+esc(s.id)+'</td><td>'+esc(s.last+', '+s.first)+'</td><td>'+esc(s.classes[0])+'</td><td><code>'+esc(s.pw)+'</code></td></tr>').join('');
+  const site=new URL('../student/',location.href).href;
+  $('#slips').innerHTML=made.map(s=>'<div class="slip"><b>Dorey Desk</b><br>'+esc(s.first+' '+s.last)+' · '+esc(s.classes[0])+'<br>Go to: '+esc(site)+'<br>Student ID: <b>'+esc(s.id)+'</b><br>Password: <b>'+esc(s.pw)+'</b></div>').join('');
+}
+$('#print').onclick=()=>window.print();
+$('#csv').onclick=()=>{const q=v=>'"'+String(v).replace(/"/g,'""')+'"',t=['id,last,first,class,password'].concat(made.map(s=>[s.id,s.last,s.first,s.classes[0],s.pw].map(q).join(','))).join('\n')+'\n';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='student-passwords.csv';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+$('#push').onclick=async()=>{
+  $('#push').disabled=true;setMsg('#m3','Sending…');
+  try{await sendDocs(data.students.map(s=>({id:s.id,classes:s.classes,owed:s.owed})));setMsg('#m3','Sent lesson lists for '+data.students.length+' student(s).','good')}
+  catch(e){setMsg('#m3','Couldn’t send: '+(e.message||e)+(/permission|PERMISSION/.test(e.message||'')?' (check the Firestore rules are published and you signed in as the teacher).':''),'bad')}
+  $('#push').disabled=!tok;
+};
+</script>
+<script src="../assets/nav.js?v=dev"></script>
+</body></html>
