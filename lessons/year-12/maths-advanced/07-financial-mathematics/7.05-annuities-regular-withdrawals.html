@@ -1,0 +1,93 @@
+---
+code: 7.05
+title: Annuities: Regular Withdrawals
+---
+
+<div class="c"><div class="h">Year 12 Mathematics Advanced<span>Episode 5</span></div><div class="b">
+<div class="title">7.05 – Annuities: Regular Withdrawals</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 5 · Regular withdrawals</span></div><div class="b">
+<div class="rule">Balance of an investment with regular withdrawals
+<div class="m">$A_{n}=A_{n-1}(1+r)-W,\quad A_{0}=P,\ n\geq 1$</div></div>
+<div class="key">Invest $P$. Each period, add interest, then take out $W$.</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 5 · Regular withdrawals</span></div><div class="b">
+<div class="rule">Number of full withdrawals, when $W>Pr$
+<div class="m">The largest whole number $n$ with $A_{n}\geq 0$</div></div>
+<div class="key">If $W\leq Pr$, the money never runs out.</div>
+</div></div>
+<div class="c"><div class="h">I Do 1<span>Episode 5 · Regular withdrawals</span></div><div class="b" style="min-height:520px">
+An investment of $\$90\,000$ earns $9\%$ per annum, compounded monthly. $\$900$ is withdrawn at the end of each month.
+<div style="margin:18px 0 0 20px">(a) Find the balance after $4$ years, to the nearest cent. (3 marks)
+<div class="ws">$r=\dfrac{0.09}{12}=0.0075$<br/>
+Each month, add interest, then take out the withdrawal.<br/>
+$A_{1}=90\,000(1.0075)-900$<br/>
+$A_{2}=90\,000(1.0075)^{2}-900(1+1.0075)$<br/>
+Continue the pattern to $n$ withdrawals.<br/>
+$A_{n}=90\,000(1.0075)^{n}-900(1+1.0075+\dots+1.0075^{n-1})$<br/>
+Geometric series: $a=1$, ratio $1.0075$, $n$ terms.<br/>
+$A_{n}=90\,000(1.0075)^{n}-900\times\dfrac{1.0075^{n}-1}{0.0075}$<br/>
+$\phantom{A_{n}}=90\,000(1.0075)^{n}-120\,000(1.0075^{n}-1)$<br/>
+$\phantom{A_{n}}=120\,000-30\,000(1.0075)^{n}$<br/>
+$4$ years is $48$ months.<br/>
+$A_{48}=120\,000-30\,000(1.0075)^{48}$<br/>
+The balance is $\$77\,057.84$.</div></div>
+<div style="margin:18px 0 0 20px">(b) Find the number of full withdrawals that can be made. (2 marks)
+<div class="ws">Check the money runs out: compare the withdrawal with $Pr$.<br/>
+$Pr=90\,000\times 0.0075=675$, and $900>675$.<br/>
+Solve $A_{n}=0$.<br/>
+$(1.0075)^{n}=4$<br/>
+$n=\dfrac{\ln 4}{\ln 1.0075}\approx 185.53$<br/>
+Round down, since only whole withdrawals the balance covers count.<br/>
+$185$ full withdrawals can be made.</div></div>
+</div></div>
+<div class="c"><div class="h">We Do 1<span>Episode 5 · Regular withdrawals</span></div><div class="b" style="min-height:460px">
+Find the balance after $5$ years, to the nearest cent, of an investment of $\$200\,000$ at $6\%$ per annum, compounded monthly, from which $\$1500$ is withdrawn at the end of each month.
+<div class="ws">$r=\dfrac{0.06}{12}=0.005$<br/>
+$A_{1}=200\,000(1.005)-1500$<br/>
+$A_{2}=200\,000(1.005)^{2}-1500(1+1.005)$<br/>
+Continue the pattern to $n$ withdrawals.<br/>
+$A_{n}=200\,000(1.005)^{n}-1500(1+1.005+\dots+1.005^{n-1})$<br/>
+Geometric series: $a=1$, ratio $1.005$, $n$ terms.<br/>
+$A_{n}=200\,000(1.005)^{n}-300\,000(1.005^{n}-1)$<br/>
+$\phantom{A_{n}}=300\,000-100\,000(1.005)^{n}$<br/>
+$5$ years is $60$ months.<br/>
+$A_{60}=300\,000-100\,000(1.005)^{60}$<br/>
+The balance is $\$165\,114.98$.</div>
+</div></div>
+<div class="c"><div class="h">We Do 2<span>Episode 5 · Regular withdrawals</span></div><div class="b" style="min-height:460px">
+An investment of $\$120\,000$ earns $8\%$ per annum, compounded quarterly. $\$4000$ is withdrawn at the end of each quarter. Find the number of full withdrawals, and the number of years they cover.
+<div class="ws">$r=\dfrac{0.08}{4}=0.02$<br/>
+$Pr=120\,000\times 0.02=2400$, and $4000>2400$, so the money runs out.<br/>
+$A_{n}=120\,000(1.02)^{n}-4000(1+1.02+\dots+1.02^{n-1})$<br/>
+Geometric series: $a=1$, ratio $1.02$, $n$ terms.<br/>
+$A_{n}=120\,000(1.02)^{n}-200\,000(1.02^{n}-1)$<br/>
+$\phantom{A_{n}}=200\,000-80\,000(1.02)^{n}$<br/>
+Solve $A_{n}=0$.<br/>
+$(1.02)^{n}=\dfrac{5}{2}$<br/>
+$n=\dfrac{\ln\dfrac{5}{2}}{\ln 1.02}\approx 46.27$<br/>
+Round down to $46$ full withdrawals.<br/>
+$\dfrac{46}{4}=11.5$, so they cover $11.5$ years.</div>
+</div></div>
+<div class="c"><div class="h">We Do 3<span>Episode 5 · Regular withdrawals</span></div><div class="b" style="min-height:520px">
+An investment of $\$400\,000$ earns $6\%$ per annum, compounded monthly. An amount of $W$ dollars is withdrawn at the end of each month. Let $A_{n}$ be the balance after $n$ withdrawals.
+<div style="margin:18px 0 0 20px">(a) Show that $A_{n}=200W-(200W-400\,000)(1.005)^{n}$. (3 marks)
+<div class="ws">$r=\dfrac{0.06}{12}=0.005$<br/>
+$A_{1}=400\,000(1.005)-W$<br/>
+$A_{2}=400\,000(1.005)^{2}-W(1+1.005)$<br/>
+$A_{n}=400\,000(1.005)^{n}-W(1+1.005+\dots+1.005^{n-1})$<br/>
+Geometric series: $a=1$, ratio $1.005$, $n$ terms.<br/>
+$A_{n}=400\,000(1.005)^{n}-200W(1.005^{n}-1)$<br/>
+$\phantom{A_{n}}=200W-(200W-400\,000)(1.005)^{n}$</div></div>
+<div style="margin:18px 0 0 20px">(b) Hence find the monthly withdrawal that uses up the investment in exactly $20$ years. (2 marks)
+<div class="ws">$20$ years is $240$ months, and the balance is then zero.<br/>
+From (a), $A_{240}=0$:<br/>
+$200W(1.005^{240}-1)=400\,000(1.005)^{240}$<br/>
+$W=\dfrac{2000(1.005)^{240}}{1.005^{240}-1}$<br/>
+The monthly withdrawal is $\$2865.72$.</div></div>
+<div style="margin:18px 0 0 20px">(c) The withdrawal is $\$2500$ each month. Find the balance after $10$ years, correct to the nearest cent. (2 marks)
+<div class="ws">From (a), with $W=2500$:<br/>
+$A_{n}=500\,000-100\,000(1.005)^{n}$<br/>
+$A_{120}=500\,000-100\,000(1.005)^{120}$<br/>
+The balance is $\$318\,060.33$.</div></div>
+</div></div>
