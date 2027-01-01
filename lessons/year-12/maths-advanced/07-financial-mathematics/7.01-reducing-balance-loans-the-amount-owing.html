@@ -1,0 +1,93 @@
+---
+code: 7.01
+title: Reducing Balance Loans: The Amount Owing
+---
+
+<div class="c"><div class="h">Year 12 Mathematics Advanced<span>Episode 1</span></div><div class="b">
+<div class="title">7.01 – Reducing Balance Loans: The Amount Owing</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 1 · The amount owing</span></div><div class="b">
+<div class="rule">Interest rate per period, as a decimal
+<div class="m">$r=\dfrac{\text{annual interest rate}}{\text{number of periods in a year}}$</div></div>
+<div class="key">6% per annum, compounded monthly, gives $r=0.005$.</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 1 · The amount owing</span></div><div class="b">
+<div class="rule">Amount owing on a reducing balance loan
+<div class="m">$A_{n}=A_{n-1}(1+r)-M,\quad A_{0}=P,\ n\geq 1$</div></div>
+<div class="key">Borrow $P$. Each period, add interest, then take off the repayment $M$.</div>
+</div></div>
+<div class="c"><div class="h">I Do 1<span>Episode 1 · The amount owing</span></div><div class="b" style="min-height:520px">
+Show that the amount owing after $n$ monthly repayments is $A_{n}=100\,000-60\,000(1.0075)^{n}$, for a loan of $\$40\,000$ at $9\%$ per annum, compounded monthly, with repayments of $\$750$ at the end of each month.
+<div class="ws">Compounded monthly, so find the rate per month.<br/>
+$r=\dfrac{0.09}{12}=0.0075$<br/>
+Each month, add interest, then take off the repayment.<br/>
+$A_{1}=40\,000(1.0075)-750$<br/>
+$A_{2}=A_{1}(1.0075)-750$<br/>
+$\phantom{A_{2}}=\left(40\,000(1.0075)-750\right)(1.0075)-750$<br/>
+$\phantom{A_{2}}=40\,000(1.0075)^{2}-750(1.0075)-750$<br/>
+$\phantom{A_{2}}=40\,000(1.0075)^{2}-750(1+1.0075)$<br/>
+$A_{3}=A_{2}(1.0075)-750$<br/>
+$\phantom{A_{3}}=40\,000(1.0075)^{3}-750(1+1.0075+1.0075^{2})$<br/>
+Continue the pattern to $n$ repayments.<br/>
+$A_{n}=40\,000(1.0075)^{n}-750(1+1.0075+\dots+1.0075^{n-1})$<br/>
+The bracket is a geometric series: $a=1$, ratio $1.0075$, $n$ terms.<br/>
+$1+1.0075+\dots+1.0075^{n-1}=\dfrac{1.0075^{n}-1}{0.0075}$<br/>
+$A_{n}=40\,000(1.0075)^{n}-750\times\dfrac{1.0075^{n}-1}{0.0075}$<br/>
+$\phantom{A_{n}}=40\,000(1.0075)^{n}-100\,000(1.0075^{n}-1)$<br/>
+$\phantom{A_{n}}=40\,000(1.0075)^{n}-100\,000(1.0075)^{n}+100\,000$<br/>
+$\phantom{A_{n}}=100\,000-60\,000(1.0075)^{n}$</div>
+</div></div>
+<div class="c"><div class="h">We Do 1<span>Episode 1 · The amount owing</span></div><div class="b" style="min-height:460px">
+Show that the amount owing after $n$ monthly repayments is $A_{n}=120\,000-90\,000(1.005)^{n}$, for a loan of $\$30\,000$ at $6\%$ per annum, compounded monthly, with repayments of $\$600$ at the end of each month.
+<div class="ws">$r=\dfrac{0.06}{12}=0.005$<br/>
+$A_{1}=30\,000(1.005)-600$<br/>
+$A_{2}=A_{1}(1.005)-600$<br/>
+$\phantom{A_{2}}=30\,000(1.005)^{2}-600(1+1.005)$<br/>
+$A_{3}=30\,000(1.005)^{3}-600(1+1.005+1.005^{2})$<br/>
+Continue the pattern to $n$ repayments.<br/>
+$A_{n}=30\,000(1.005)^{n}-600(1+1.005+\dots+1.005^{n-1})$<br/>
+Geometric series: $a=1$, ratio $1.005$, $n$ terms.<br/>
+$A_{n}=30\,000(1.005)^{n}-600\times\dfrac{1.005^{n}-1}{0.005}$<br/>
+$\phantom{A_{n}}=30\,000(1.005)^{n}-120\,000(1.005^{n}-1)$<br/>
+$\phantom{A_{n}}=120\,000-90\,000(1.005)^{n}$</div>
+</div></div>
+<div class="c"><div class="h">We Do 2<span>Episode 1 · The amount owing</span></div><div class="b" style="min-height:520px">
+A loan of $\$50\,000$ is charged $8\%$ per annum, compounded quarterly. Repayments of $\$1500$ are made at the end of each quarter.
+<div style="margin:18px 0 0 20px">(a) Show that the amount owing after $n$ repayments is $A_{n}=75\,000-25\,000(1.02)^{n}$. (3 marks)
+<div class="ws">$r=\dfrac{0.08}{4}=0.02$<br/>
+$A_{1}=50\,000(1.02)-1500$<br/>
+$A_{2}=50\,000(1.02)^{2}-1500(1+1.02)$<br/>
+$A_{3}=50\,000(1.02)^{3}-1500(1+1.02+1.02^{2})$<br/>
+Continue the pattern to $n$ repayments.<br/>
+$A_{n}=50\,000(1.02)^{n}-1500(1+1.02+\dots+1.02^{n-1})$<br/>
+Geometric series: $a=1$, ratio $1.02$, $n$ terms.<br/>
+$A_{n}=50\,000(1.02)^{n}-1500\times\dfrac{1.02^{n}-1}{0.02}$<br/>
+$\phantom{A_{n}}=50\,000(1.02)^{n}-75\,000(1.02^{n}-1)$<br/>
+$\phantom{A_{n}}=75\,000-25\,000(1.02)^{n}$</div></div>
+<div style="margin:18px 0 0 20px">(b) Find the amount owing after $5$ years, correct to the nearest cent. (1 mark)
+<div class="ws">There are $4$ repayments each year, so $n=20$.<br/>
+$A_{20}=75\,000-25\,000(1.02)^{20}$<br/>
+The amount owing is $\$37\,851.32$.</div></div>
+</div></div>
+<div class="c"><div class="h">We Do 3<span>Episode 1 · The amount owing</span></div><div class="b" style="min-height:520px">
+A loan of $\$45\,000$ is charged $12\%$ per annum, compounded monthly. A repayment of $M$ dollars is made at the end of each month. Let $A_{n}$ be the amount owing after $n$ repayments.
+<div style="margin:18px 0 0 20px">(a) Show that $A_{2}=45\,000(1.01)^{2}-M(1+1.01)$. (1 mark)
+<div class="ws">$r=\dfrac{0.12}{12}=0.01$<br/>
+$A_{1}=45\,000(1.01)-M$<br/>
+$A_{2}=A_{1}(1.01)-M$<br/>
+$\phantom{A_{2}}=45\,000(1.01)^{2}-M(1.01)-M$<br/>
+$\phantom{A_{2}}=45\,000(1.01)^{2}-M(1+1.01)$</div></div>
+<div style="margin:18px 0 0 20px">(b) Show that $A_{n}=100M-(100M-45\,000)(1.01)^{n}$. (2 marks)
+<div class="ws">Continue the pattern to $n$ repayments.<br/>
+$A_{n}=45\,000(1.01)^{n}-M(1+1.01+\dots+1.01^{n-1})$<br/>
+Geometric series: $a=1$, ratio $1.01$, $n$ terms.<br/>
+$A_{n}=45\,000(1.01)^{n}-M\times\dfrac{1.01^{n}-1}{0.01}$<br/>
+$\phantom{A_{n}}=45\,000(1.01)^{n}-100M(1.01)^{n}+100M$<br/>
+$\phantom{A_{n}}=100M-(100M-45\,000)(1.01)^{n}$</div></div>
+<div style="margin:18px 0 0 20px">(c) Hence find the amount owing after $2$ years when the repayment is $\$800$, correct to the nearest cent. (2 marks)
+<div class="ws">From (b), with $M=800$:<br/>
+$A_{n}=80\,000-35\,000(1.01)^{n}$<br/>
+Monthly repayments, so $n=24$.<br/>
+$A_{24}=80\,000-35\,000(1.01)^{24}$<br/>
+The amount owing is $\$35\,559.29$.</div></div>
+</div></div>
