@@ -352,6 +352,11 @@ math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",math,serif}
 #pres .ws.wsx .wlh{justify-self:end;text-align:right}
 #pres .ws.wsx .wlr{justify-self:start}
 #pres .ws.wsx .wl.hid{visibility:hidden}
+/* Present: long working in two columns (chosen in presFit) */
+.sheet.one.two{width:1480px}
+.sheet.one.two .row{grid-template-columns:1480px}
+.two .b{column-count:2;column-gap:56px;column-rule:1px solid #e3e3e3;min-height:0!important}
+.two .b .fig,.two .b svg,.two .b .g,.two .b table,.two .b .wl{break-inside:avoid}
 
 /* Cover site: days away, then periods 1 to 6 */
 .year.day{min-height:170px}

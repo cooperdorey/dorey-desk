@@ -996,8 +996,15 @@ function presQLayout(sheet){
 // scale the slide to fill the stage in its current state (answers hidden or shown)
 function presFit(){
   const stage = $('presStage'), sheet = stage.querySelector('.sheet'); if (!sheet) return;
-  sheet.style.zoom = 1;
-  const z = Math.min(stage.clientWidth / sheet.offsetWidth, stage.clientHeight / sheet.offsetHeight, 2.4) * 0.97;
+  const zoomNow = () => { sheet.style.zoom = 1; return Math.min(stage.clientWidth / sheet.offsetWidth, stage.clientHeight / sheet.offsetHeight, 2.4) * 0.97 };
+  sheet.classList.remove('two');
+  let z = zoomNow();
+  // a long worked solution goes into two columns when that makes it clearly larger
+  if (!sheet.classList.contains('wideq') && sheet.querySelector('.ws')){
+    sheet.classList.add('two');
+    const z2 = zoomNow();
+    if (z2 > z * 1.15) z = z2; else sheet.classList.remove('two');
+  }
   sheet.style.zoom = z.toFixed(4);
 }
 function presDraw(full){
