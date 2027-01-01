@@ -1,0 +1,94 @@
+---
+code: 7.02
+title: Repayments and Total Paid
+---
+
+<div class="c"><div class="h">Year 12 Mathematics Advanced<span>Episode 2</span></div><div class="b">
+<div class="title">7.02 – Repayments and Total Paid</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 2 · Repayments</span></div><div class="b">
+<div class="rule">A loan exactly repaid by the $n$th repayment
+<div class="m">$A_{n}=0$</div></div>
+<div class="key">$A_{n}$ is the amount owing after $n$ repayments.</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 2 · Repayments</span></div><div class="b">
+<div class="rule">Total paid and interest paid, for $n$ equal repayments of $M$
+<div class="m">$\text{Total paid}=Mn$</div>
+<div class="m">$\text{Interest paid}=Mn-P$</div></div>
+<div class="key">$P$ is the amount borrowed, repaid in full.</div>
+</div></div>
+<div class="c"><div class="h">I Do 1<span>Episode 2 · Repayments</span></div><div class="b" style="min-height:520px">
+Find the monthly repayment, the total amount paid and the interest paid on a loan of $\$24\,000$ at $12\%$ per annum, compounded monthly, repaid by equal monthly repayments over $3$ years.
+<div class="ws">Monthly repayments, so use the monthly rate and count months.<br/>
+$r=\dfrac{0.12}{12}=0.01,\quad n=3\times 12=36$<br/>
+Let the repayment be $M$ and build the amount owing.<br/>
+$A_{1}=24\,000(1.01)-M$<br/>
+$A_{2}=24\,000(1.01)^{2}-M(1+1.01)$<br/>
+$A_{36}=24\,000(1.01)^{36}-M(1+1.01+\dots+1.01^{35})$<br/>
+Geometric series: $a=1$, ratio $1.01$, $36$ terms.<br/>
+$A_{36}=24\,000(1.01)^{36}-M\times\dfrac{1.01^{36}-1}{0.01}$<br/>
+$\phantom{A_{36}}=24\,000(1.01)^{36}-100M(1.01^{36}-1)$<br/>
+The loan is repaid after $36$ repayments, so $A_{36}=0$.<br/>
+$100M(1.01^{36}-1)=24\,000(1.01)^{36}$<br/>
+$M=\dfrac{240(1.01)^{36}}{1.01^{36}-1}$<br/>
+The repayment is $\$797.14$, to the nearest cent.<br/>
+Total paid is $Mn$, using the repayment actually paid.<br/>
+$Mn=797.14\times 36$<br/>
+The total amount paid is $\$28\,697.04$.<br/>
+Interest paid is total paid minus the amount borrowed.<br/>
+$Mn-P=28\,697.04-24\,000$<br/>
+The interest paid is $\$4697.04$.</div>
+</div></div>
+<div class="c"><div class="h">We Do 1<span>Episode 2 · Repayments</span></div><div class="b" style="min-height:460px">
+Find the monthly repayment, the total amount paid and the interest paid on a loan of $\$40\,000$ at $6\%$ per annum, compounded monthly, repaid by equal monthly repayments over $5$ years.
+<div class="ws">$r=\dfrac{0.06}{12}=0.005,\quad n=5\times 12=60$<br/>
+$A_{1}=40\,000(1.005)-M$<br/>
+$A_{2}=40\,000(1.005)^{2}-M(1+1.005)$<br/>
+$A_{60}=40\,000(1.005)^{60}-M(1+1.005+\dots+1.005^{59})$<br/>
+Geometric series: $a=1$, ratio $1.005$, $60$ terms.<br/>
+$A_{60}=40\,000(1.005)^{60}-200M(1.005^{60}-1)$<br/>
+The loan is repaid, so $A_{60}=0$.<br/>
+$M=\dfrac{200(1.005)^{60}}{1.005^{60}-1}$<br/>
+The repayment is $\$773.31$.<br/>
+$Mn=773.31\times 60$<br/>
+The total amount paid is $\$46\,398.60$.<br/>
+$Mn-P=46\,398.60-40\,000$<br/>
+The interest paid is $\$6398.60$.</div>
+</div></div>
+<div class="c"><div class="h">We Do 2<span>Episode 2 · Repayments</span></div><div class="b" style="min-height:460px">
+Find the quarterly repayment, the total amount paid and the interest paid on a loan of $\$15\,000$ at $8\%$ per annum, compounded quarterly, repaid by equal quarterly repayments over $6$ years.
+<div class="ws">$r=\dfrac{0.08}{4}=0.02,\quad n=6\times 4=24$<br/>
+$A_{1}=15\,000(1.02)-M$<br/>
+$A_{2}=15\,000(1.02)^{2}-M(1+1.02)$<br/>
+$A_{24}=15\,000(1.02)^{24}-M(1+1.02+\dots+1.02^{23})$<br/>
+Geometric series: $a=1$, ratio $1.02$, $24$ terms.<br/>
+$A_{24}=15\,000(1.02)^{24}-50M(1.02^{24}-1)$<br/>
+The loan is repaid, so $A_{24}=0$.<br/>
+$M=\dfrac{300(1.02)^{24}}{1.02^{24}-1}$<br/>
+The repayment is $\$793.07$.<br/>
+$Mn=793.07\times 24$<br/>
+The total amount paid is $\$19\,033.68$.<br/>
+$Mn-P=19\,033.68-15\,000$<br/>
+The interest paid is $\$4033.68$.</div>
+</div></div>
+<div class="c"><div class="h">We Do 3<span>Episode 2 · Repayments</span></div><div class="b" style="min-height:520px">
+A loan of $\$200\,000$ is charged $6\%$ per annum, compounded monthly, and repaid by $n$ equal monthly repayments of $M$ dollars.
+<div style="margin:18px 0 0 20px">(a) Show that $M=\dfrac{1000(1.005)^{n}}{1.005^{n}-1}$. (3 marks)
+<div class="ws">$r=\dfrac{0.06}{12}=0.005$<br/>
+$A_{1}=200\,000(1.005)-M$<br/>
+$A_{2}=200\,000(1.005)^{2}-M(1+1.005)$<br/>
+$A_{n}=200\,000(1.005)^{n}-M(1+1.005+\dots+1.005^{n-1})$<br/>
+Geometric series: $a=1$, ratio $1.005$, $n$ terms.<br/>
+$A_{n}=200\,000(1.005)^{n}-200M(1.005^{n}-1)$<br/>
+The loan is repaid after $n$ repayments, so $A_{n}=0$.<br/>
+$200M(1.005^{n}-1)=200\,000(1.005)^{n}$<br/>
+$M=\dfrac{1000(1.005)^{n}}{1.005^{n}-1}$</div></div>
+<div style="margin:18px 0 0 20px">(b) Hence find how much less interest is paid over $20$ years than over $25$ years. (3 marks)
+<div class="ws">From (a), with $n=300$ for $25$ years:<br/>
+$M=\dfrac{1000(1.005)^{300}}{1.005^{300}-1}\approx 1288.60$<br/>
+With $n=240$ for $20$ years:<br/>
+$M=\dfrac{1000(1.005)^{240}}{1.005^{240}-1}\approx 1432.86$<br/>
+The amount borrowed is the same, so compare the totals paid.<br/>
+$1288.60\times 300-1432.86\times 240=386\,580-343\,886.40$<br/>
+The interest is $\$42\,693.60$ less over $20$ years.</div></div>
+</div></div>
