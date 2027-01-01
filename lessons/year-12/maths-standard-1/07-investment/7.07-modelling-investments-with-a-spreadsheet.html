@@ -1,0 +1,108 @@
+---
+code: 7.07
+title: Modelling investments with a spreadsheet
+---
+
+<div class="c"><div class="h">Year 12 Mathematics Standard 1<span>Episode 7</span></div><div class="b">
+<div class="title">7.07 – Modelling investments with a spreadsheet</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 7 · Investment spreadsheets</span></div><div class="b">
+<div class="rule">Rows of an investment spreadsheet
+<div class="m">Closing value $=$ opening value $+$ interest</div>
+<div class="m">Next opening value $=$ previous closing value</div></div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 7 · Investment spreadsheets</span></div><div class="b">
+<div class="rule">Spreadsheet formulas
+<div class="m">Start with <code>=</code>, use cell names, and use <code>*</code> to multiply.</div></div>
+<div class="key"><code>$B$2</code> stays fixed when the formula is copied.</div>
+</div></div>
+<div class="c"><div class="h">I Do 1<span>Episode 7 · Investment spreadsheets</span></div><div class="b" style="min-height:460px">
+The spreadsheet models an investment earning simple interest; complete rows $6$ and $7$, and write a formula for cell C6.
+<table border="1" cellpadding="8" style="border-collapse:collapse;margin:14px 0;text-align:center">
+<tr><td></td><td>A</td><td>B</td><td>C</td><td>D</td></tr>
+<tr><td>1</td><td>Principal</td><td>2500</td><td></td><td></td></tr>
+<tr><td>2</td><td>Annual rate</td><td>0.06</td><td></td><td></td></tr>
+<tr><td>3</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>4</td><td>Year</td><td>Opening value</td><td>Interest</td><td>Closing value</td></tr>
+<tr><td>5</td><td>1</td><td>2500.00</td><td>150.00</td><td>2650.00</td></tr>
+<tr><td>6</td><td>2</td><td></td><td></td><td></td></tr>
+<tr><td>7</td><td>3</td><td></td><td></td><td></td></tr>
+</table>
+<div class="ws">The opening value is the previous closing value.<br/>
+Simple interest is always on the principal: $2500\times 0.06=150$<br/>
+Closing value is opening value plus interest.<br/>
+Row 6: $2650.00$, $150.00$, $2800.00$<br/>
+Row 7: $2800.00$, $150.00$, $2950.00$<br/>
+The principal and rate cells stay fixed when copied.<br/>
+Cell C6: <code>=$B$1*$B$2</code></div>
+</div></div>
+<div class="c"><div class="h">We Do 1<span>Episode 7 · Investment spreadsheets</span></div><div class="b" style="min-height:460px">
+The spreadsheet models an investment with interest compounded annually; complete rows $6$ and $7$, and write a formula for cell C6.
+<table border="1" cellpadding="8" style="border-collapse:collapse;margin:14px 0;text-align:center">
+<tr><td></td><td>A</td><td>B</td><td>C</td><td>D</td></tr>
+<tr><td>1</td><td>Principal</td><td>4000</td><td></td><td></td></tr>
+<tr><td>2</td><td>Annual rate</td><td>0.05</td><td></td><td></td></tr>
+<tr><td>3</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>4</td><td>Year</td><td>Opening value</td><td>Interest</td><td>Closing value</td></tr>
+<tr><td>5</td><td>1</td><td>4000.00</td><td>200.00</td><td>4200.00</td></tr>
+<tr><td>6</td><td>2</td><td></td><td></td><td></td></tr>
+<tr><td>7</td><td>3</td><td></td><td></td><td></td></tr>
+</table>
+<div class="ws">Compound interest is on each row's opening value.<br/>
+Row 6: $4200.00$, $210.00$, $4410.00$<br/>
+Row 7: $4410.00$, $220.50$, $4630.50$<br/>
+The opening value changes by row, and the rate stays fixed.<br/>
+Cell C6: <code>=B6*$B$2</code></div>
+</div></div>
+<div class="c"><div class="h">We Do 2<span>Episode 7 · Investment spreadsheets</span></div><div class="b" style="min-height:460px">
+The spreadsheet models an investment with interest compounded annually; complete rows $6$ and $7$, and write formulas for cells B6 and D6.
+<table border="1" cellpadding="8" style="border-collapse:collapse;margin:14px 0;text-align:center">
+<tr><td></td><td>A</td><td>B</td><td>C</td><td>D</td></tr>
+<tr><td>1</td><td>Principal</td><td>6000</td><td></td><td></td></tr>
+<tr><td>2</td><td>Annual rate</td><td>0.08</td><td></td><td></td></tr>
+<tr><td>3</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>4</td><td>Year</td><td>Opening value</td><td>Interest</td><td>Closing value</td></tr>
+<tr><td>5</td><td>1</td><td>6000.00</td><td>480.00</td><td>6480.00</td></tr>
+<tr><td>6</td><td>2</td><td></td><td></td><td></td></tr>
+<tr><td>7</td><td>3</td><td></td><td></td><td></td></tr>
+</table>
+<div class="ws">Row 6: $6480.00$, $518.40$, $6998.40$<br/>
+Row 7: $6998.40$, $559.87$, $7558.27$<br/>
+B6 copies the previous closing value: <code>=D5</code><br/>
+D6 adds opening value and interest: <code>=B6+C6</code></div>
+</div></div>
+<div class="c"><div class="h">We Do 3<span>Episode 7 · Investment spreadsheets</span></div><div class="b" style="min-height:460px">
+The spreadsheet models an investment with interest compounded monthly. Write a formula for cell C5, then complete rows $6$ and $7$.
+<table border="1" cellpadding="8" style="border-collapse:collapse;margin:14px 0;text-align:center">
+<tr><td></td><td>A</td><td>B</td><td>C</td><td>D</td></tr>
+<tr><td>1</td><td>Principal</td><td>9000</td><td></td><td></td></tr>
+<tr><td>2</td><td>Annual rate</td><td>0.06</td><td></td><td></td></tr>
+<tr><td>3</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>4</td><td>Month</td><td>Opening value</td><td>Interest</td><td>Closing value</td></tr>
+<tr><td>5</td><td>1</td><td>9000.00</td><td>45.00</td><td>9045.00</td></tr>
+<tr><td>6</td><td>2</td><td></td><td></td><td></td></tr>
+<tr><td>7</td><td>3</td><td></td><td></td><td></td></tr>
+</table>
+<div class="ws">The rate is annual and the rows are months, so divide by $12$.<br/>
+Cell C5: <code>=B5*$B$2/12</code><br/>
+Row 6: $9045.00$, $45.23$, $9090.23$<br/>
+Row 7: $9090.23$, $45.45$, $9135.68$</div>
+</div></div>
+<div class="c"><div class="h">We Do 4<span>Episode 7 · Investment spreadsheets</span></div><div class="b" style="min-height:460px">
+Jordan invested $\$8000$. The table shows the progress of the investment over the first $3$ months.
+<table border="1" cellpadding="8" style="border-collapse:collapse;margin:14px 0;text-align:center">
+<tr><td>Month</td><td>Opening value</td><td>Interest</td><td>Closing value</td></tr>
+<tr><td>1</td><td>8000.00</td><td>56.00</td><td>8056.00</td></tr>
+<tr><td>2</td><td>8056.00</td><td>56.39</td><td>8112.39</td></tr>
+<tr><td>3</td><td>8112.39</td><td>A</td><td>B</td></tr>
+</table>
+<div style="margin:18px 0 0 20px">(a) What are the values of $A$ and $B$? <em class="mk">(2 marks)</em>
+<div class="ws">Find the monthly rate from month $1$: $56\div 8000=0.007$<br/>
+$A=0.007\times 8112.39=56.79$<br/>
+$B=8112.39+56.79=8169.18$</div></div>
+<div style="margin:18px 0 0 20px">(b) With simple interest at $0.72\%$ per month, would Jordan earn more over the $3$ months? <em class="mk">(2 marks)</em>
+<div class="ws">Simple: $I=8000\times 0.0072\times 3=172.80$<br/>
+Compound: $8169.18-8000=169.18$<br/>
+Yes, simple interest earns $\$3.62$ more.</div></div>
+<div style="font-size:16px;color:#777;margin-top:8px">Modelled on HSC 2023 Q24.</div>
+</div></div>
