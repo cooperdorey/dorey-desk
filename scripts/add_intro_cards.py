@@ -20,7 +20,7 @@ POINTS = json.load(open(os.path.join(ROOT, 'scripts', 'intro', 'points.json'), e
 OLD = re.compile(r'<!-- (intro|syllabus):start -->[\s\S]*?<!-- \1:end -->\n')
 # Questions may come from earlier lessons of these courses (the last one is the course itself)
 FEEDS = {A11: [A11], A12: [A11, A12], S11: [S11], S12: [S11, S12]}
-SKIP_SYLLABUS = {(S12, '4.20')}          # Algebra skills: a filler topic, not in the syllabus
+SKIP_SYLLABUS = {(S12, f'4.{n}') for n in ('01', '02', '03', '04', '05', '20')}  # Algebra skills: a filler topic, not in the syllabus
 NO_PAPER_YET = {'year-07/maths'}
 
 
