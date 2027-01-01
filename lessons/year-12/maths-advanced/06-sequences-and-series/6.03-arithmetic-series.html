@@ -1,0 +1,80 @@
+---
+code: 6.03
+title: Arithmetic Series
+---
+
+<div class="c"><div class="h">Year 12 Mathematics Advanced<span>Episode 3</span></div><div class="b">
+<div class="title">6.03 – Arithmetic Series</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 3 · Arithmetic series</span></div><div class="b">
+<div class="rule">Sum of the first $n$ terms of an arithmetic sequence
+<div class="m">$S_{n}=\dfrac{n}{2}(a+a_{n}),\quad n\geq 1$</div></div>
+<div class="key">Use when the first and last terms are known.</div>
+</div></div>
+<div class="c"><div class="h">Proof<span>Episode 3 · Arithmetic series</span></div><div class="b">
+<div class="rule"><div style="margin:16px 0">$S_{n}=a+(a+d)+\dots+(a_{n}-d)+a_{n}$</div><div style="margin:16px 0">$S_{n}=a_{n}+(a_{n}-d)+\dots+(a+d)+a$ (same sum, reversed)</div><div style="margin:16px 0">$2S_{n}=(a+a_{n})+(a+a_{n})+\dots+(a+a_{n})$ (add in pairs)</div><div style="margin:16px 0">$2S_{n}=n(a+a_{n})$ ($n$ equal pairs)</div><div style="margin:16px 0">$S_{n}=\dfrac{n}{2}(a+a_{n})$</div></div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 3 · Arithmetic series</span></div><div class="b">
+<div class="rule">Sum of the first $n$ terms using the common difference
+<div class="m">$S_{n}=\dfrac{n}{2}\left[2a+(n-1)d\right],\quad n\geq 1$</div></div>
+<div class="key">Use when $d$ is known and the last term is not.</div>
+</div></div>
+<div class="c"><div class="h">Proof<span>Episode 3 · Arithmetic series</span></div><div class="b">
+<div class="rule"><div style="margin:16px 0">$S_{n}=\dfrac{n}{2}(a+a_{n})$ (sum formula)</div><div style="margin:16px 0">$a_{n}=a+(n-1)d$ ($n$th term)</div><div style="margin:16px 0">$S_{n}=\dfrac{n}{2}\left[a+a+(n-1)d\right]$ (substitute)</div><div style="margin:16px 0">$S_{n}=\dfrac{n}{2}\left[2a+(n-1)d\right]$</div></div>
+</div></div>
+<div class="c"><div class="h">I Do 1<span>Episode 3 · Arithmetic series</span></div><div class="b" style="min-height:460px">
+Find the number of terms of the series $5+11+17+\dots$ needed to give a sum of $800$.
+<div class="ws">Arithmetic: $a=5$ and $d=6$.<br/>
+The last term is unknown, so use the formula with $d$.<br/>
+$S_{n}=\dfrac{n}{2}\left[2a+(n-1)d\right]$<br/>
+$800=\dfrac{n}{2}\left[10+6(n-1)\right]$<br/>
+$800=n(3n+2)$<br/>
+$3n^{2}+2n-800=0$<br/>
+$(3n+50)(n-16)=0$<br/>
+$n$ is a positive integer, so reject $n=-\dfrac{50}{3}$.<br/>
+$n=16$<br/>
+Check with the other formula: $a_{16}=95$ and $S_{16}=\dfrac{16}{2}(5+95)=800$.</div>
+</div></div>
+<div class="c"><div class="h">We Do 1<span>Episode 3 · Arithmetic series</span></div><div class="b" style="min-height:420px">
+Find the number of terms of the series $7+11+15+\dots$ needed to give a sum of $738$.
+<div class="ws">Arithmetic: $a=7$, $d=4$. The last term is unknown, so use the formula with $d$.<br/>
+$738=\dfrac{n}{2}\left[14+4(n-1)\right]$<br/>
+$2n^{2}+5n-738=0$<br/>
+$(2n+41)(n-18)=0$<br/>
+$n$ is a positive integer, so reject $n=-\dfrac{41}{2}$.<br/>
+$n=18$</div>
+</div></div>
+<div class="c"><div class="h">We Do 2<span>Episode 3 · Arithmetic series</span></div><div class="b" style="min-height:360px">
+Find the sum of the series $5+8+11+\dots+122$.
+<div class="ws">Find the number of terms first.<br/>
+$5+3(n-1)=122$, so $n=40$.<br/>
+The last term is known, so use $S_{n}=\dfrac{n}{2}(a+a_{n})$.<br/>
+$S_{40}=\dfrac{40}{2}(5+122)$<br/>
+$\phantom{S_{40}}=2540$</div>
+</div></div>
+<div class="c"><div class="h">We Do 3<span>Episode 3 · Arithmetic series</span></div><div class="b" style="min-height:520px">
+<div>(a) Find the number of terms of the series $48+44+40+\dots$ needed to give a sum of $300$.
+<div class="ws">Arithmetic: $a=48$, $d=-4$. Use the formula with $d$.<br/>
+$300=\dfrac{n}{2}\left[96-4(n-1)\right]$<br/>
+$n^{2}-25n+150=0$<br/>
+$(n-10)(n-15)=0$<br/>
+Both are positive integers, so $n=10$ or $n=15$.</div></div>
+<div style="margin-top:18px">(b) Explain why there are two answers.
+<div class="ws">The terms $a_{11}$ to $a_{15}$ are $8,\ 4,\ 0,\ -4,\ -8$.<br/>
+Their sum is $0$, so $S_{10}=S_{15}$.</div></div>
+</div></div>
+<div class="c"><div class="h">We Do 4<span>Episode 3 · Arithmetic series</span></div><div class="b" style="min-height:520px">
+An arithmetic series has third term $11$. The sum of its first $10$ terms is $185$.
+<div style="margin:18px 0 0 20px">(a) Show that the common difference is $3$.
+<div class="ws">Third term: $a+2d=11\quad (1)$<br/>
+Sum: $185=\dfrac{10}{2}(2a+9d)$, so $2a+9d=37\quad (2)$<br/>
+$(2)-2\times(1)$: $5d=15$<br/>
+$d=3$</div></div>
+<div style="margin:18px 0 0 20px">(b) Hence find the least number of terms with a sum greater than $1000$.
+<div class="ws">From (a), $a=5$.<br/>
+$\dfrac{n}{2}\left[10+3(n-1)\right]>1000$<br/>
+$3n^{2}+7n-2000>0$<br/>
+The positive root is $n=\dfrac{-7+\sqrt{24\,049}}{6}\approx 24.7$.<br/>
+$n$ is a positive integer, so $n=25$.<br/>
+Check: $S_{24}=948$ and $S_{25}=1025$.</div></div>
+</div></div>
