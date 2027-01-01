@@ -1,0 +1,94 @@
+---
+code: 7.03
+title: Time to Repay a Loan
+---
+
+<div class="c"><div class="h">Year 12 Mathematics Advanced<span>Episode 3</span></div><div class="b">
+<div class="title">7.03 – Time to Repay a Loan</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 3 · Time to repay</span></div><div class="b">
+<div class="rule">Number of repayments needed to repay a loan
+<div class="m">The smallest whole number $n$ with $A_{n}\leq 0$</div></div>
+<div class="key">The final repayment may be smaller than the others.</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 3 · Time to repay</span></div><div class="b">
+<div class="rule">A loan of $P$ is eventually repaid only when
+<div class="m">$M>Pr,\quad r>0$</div></div>
+<div class="key">Each repayment must be more than the first interest charge.</div>
+</div></div>
+<div class="c"><div class="h">I Do 1<span>Episode 3 · Time to repay</span></div><div class="b" style="min-height:520px">
+Find the number of monthly repayments needed to repay a loan of $\$36\,000$ at $9\%$ per annum, compounded monthly, with repayments of $\$750$ at the end of each month.
+<div class="ws">$r=\dfrac{0.09}{12}=0.0075$<br/>
+Check the loan can be repaid: compare the repayment with $Pr$.<br/>
+$Pr=36\,000\times 0.0075=270$<br/>
+$750>270$, so the loan is eventually repaid.<br/>
+Build the amount owing after $n$ repayments.<br/>
+$A_{n}=36\,000(1.0075)^{n}-750(1+1.0075+\dots+1.0075^{n-1})$<br/>
+Geometric series: $a=1$, ratio $1.0075$, $n$ terms.<br/>
+$A_{n}=36\,000(1.0075)^{n}-750\times\dfrac{1.0075^{n}-1}{0.0075}$<br/>
+$\phantom{A_{n}}=36\,000(1.0075)^{n}-100\,000(1.0075^{n}-1)$<br/>
+$\phantom{A_{n}}=100\,000-64\,000(1.0075)^{n}$<br/>
+The loan is repaid when nothing is owing, so solve $A_{n}=0$.<br/>
+$64\,000(1.0075)^{n}=100\,000$<br/>
+$(1.0075)^{n}=\dfrac{25}{16}$<br/>
+$n$ is a power, so take logs of both sides.<br/>
+$n\ln 1.0075=\ln\dfrac{25}{16}$<br/>
+$n=\dfrac{\ln\dfrac{25}{16}}{\ln 1.0075}$<br/>
+$\phantom{n}\approx 59.73$<br/>
+Round up, since part of a repayment still needs one more.<br/>
+$60$ monthly repayments are needed.</div>
+</div></div>
+<div class="c"><div class="h">We Do 1<span>Episode 3 · Time to repay</span></div><div class="b" style="min-height:460px">
+Find the number of monthly repayments needed to repay a loan of $\$50\,000$ at $6\%$ per annum, compounded monthly, with repayments of $\$800$ at the end of each month.
+<div class="ws">$r=\dfrac{0.06}{12}=0.005$<br/>
+$Pr=50\,000\times 0.005=250$, and $800>250$, so the loan is eventually repaid.<br/>
+$A_{n}=50\,000(1.005)^{n}-800(1+1.005+\dots+1.005^{n-1})$<br/>
+Geometric series: $a=1$, ratio $1.005$, $n$ terms.<br/>
+$A_{n}=50\,000(1.005)^{n}-160\,000(1.005^{n}-1)$<br/>
+$\phantom{A_{n}}=160\,000-110\,000(1.005)^{n}$<br/>
+Solve $A_{n}=0$.<br/>
+$(1.005)^{n}=\dfrac{16}{11}$<br/>
+Take logs of both sides.<br/>
+$n=\dfrac{\ln\dfrac{16}{11}}{\ln 1.005}\approx 75.13$<br/>
+Round up.<br/>
+$76$ monthly repayments are needed.</div>
+</div></div>
+<div class="c"><div class="h">We Do 2<span>Episode 3 · Time to repay</span></div><div class="b" style="min-height:460px">
+A loan of $\$24\,000$ is charged $8\%$ per annum, compounded quarterly. Repayments of $\$1200$ are made at the end of each quarter. Find the number of years needed to repay the loan.
+<div class="ws">$r=\dfrac{0.08}{4}=0.02$<br/>
+$Pr=24\,000\times 0.02=480$, and $1200>480$, so the loan is eventually repaid.<br/>
+$A_{n}=24\,000(1.02)^{n}-1200(1+1.02+\dots+1.02^{n-1})$<br/>
+Geometric series: $a=1$, ratio $1.02$, $n$ terms.<br/>
+$A_{n}=24\,000(1.02)^{n}-60\,000(1.02^{n}-1)$<br/>
+$\phantom{A_{n}}=60\,000-36\,000(1.02)^{n}$<br/>
+Solve $A_{n}=0$.<br/>
+$(1.02)^{n}=\dfrac{5}{3}$<br/>
+Take logs of both sides.<br/>
+$n=\dfrac{\ln\dfrac{5}{3}}{\ln 1.02}\approx 25.80$<br/>
+Round up to $26$ quarterly repayments.<br/>
+There are $4$ quarters in a year.<br/>
+$\dfrac{26}{4}=6.5$, so the loan is repaid in $6.5$ years.</div>
+</div></div>
+<div class="c"><div class="h">We Do 3<span>Episode 3 · Time to repay</span></div><div class="b" style="min-height:520px">
+A loan of $\$80\,000$ is charged $12\%$ per annum, compounded monthly. Repayments of $\$1000$ are made at the end of each month.
+<div style="margin:18px 0 0 20px">(a) Show that the amount owing after $n$ repayments is $A_{n}=100\,000-20\,000(1.01)^{n}$. (2 marks)
+<div class="ws">$r=\dfrac{0.12}{12}=0.01$<br/>
+$A_{n}=80\,000(1.01)^{n}-1000(1+1.01+\dots+1.01^{n-1})$<br/>
+Geometric series: $a=1$, ratio $1.01$, $n$ terms.<br/>
+$A_{n}=80\,000(1.01)^{n}-100\,000(1.01^{n}-1)$<br/>
+$\phantom{A_{n}}=100\,000-20\,000(1.01)^{n}$</div></div>
+<div style="margin:18px 0 0 20px">(b) Find the number of repayments needed to repay the loan. (2 marks)
+<div class="ws">Solve $A_{n}=0$.<br/>
+$(1.01)^{n}=5$<br/>
+$n=\dfrac{\ln 5}{\ln 1.01}\approx 161.75$<br/>
+Round up: $162$ repayments.</div></div>
+<div style="margin:18px 0 0 20px">(c) The repayment is increased from $\$1000$ to $\$1200$. Find how many fewer repayments are needed. (2 marks)
+<div class="ws">A new repayment gives a new formula for $A_{n}$.<br/>
+$A_{n}=80\,000(1.01)^{n}-120\,000(1.01^{n}-1)$<br/>
+$\phantom{A_{n}}=120\,000-40\,000(1.01)^{n}$<br/>
+Solve $A_{n}=0$.<br/>
+$(1.01)^{n}=3$<br/>
+$n=\dfrac{\ln 3}{\ln 1.01}\approx 110.41$<br/>
+Round up: $111$ repayments.<br/>
+$162-111=51$, so $51$ fewer repayments are needed.</div></div>
+</div></div>
