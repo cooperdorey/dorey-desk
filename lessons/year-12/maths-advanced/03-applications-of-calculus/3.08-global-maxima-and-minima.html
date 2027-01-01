@@ -3,25 +3,9 @@ code: 3.08
 title: Global Maxima and Minima
 ---
 
-<!-- intro:start -->
-<div class="c"><div class="h">HSC Do Now 1<span>HSC 2024 Q5 · 1 mark</span></div><div class="b">
-What is $\displaystyle\int(6x+1)^3\,dx$?<br>A. $\dfrac{1}{24}(6x+1)^4+C$<br>B. $\dfrac14(6x+1)^4+C$<br>C. $\dfrac23(6x+1)^4+C$<br>D. $\dfrac32(6x+1)^4+C$
-<div class="ws">$\dfrac{(6x+1)^4}{4\times6}+C=\dfrac{1}{24}(6x+1)^4+C$<br>A</div>
-</div></div>
-<div class="c"><div class="h">HSC Do Now 2<span>HSC 2025 Q26 · 5 marks</span></div><div class="b">
-A piece of wire is 100 cm long. Some of the wire is to be used to make a circle of radius $r$ cm. The remainder of the wire is used to make an equilateral triangle of side length $x$ cm.<div class="pt">(a) Show that the combined area of the circle and equilateral triangle is given by $A(x)=\dfrac14\left(\sqrt3x^2+\dfrac{(100-3x)^2}{\pi}\right)$. <em class="mk">(2 marks)</em></div><div class="pt">(b) By considering the quadratic function in part (a), show that the maximum value of $A(x)$ occurs when all the wire is used for the circle. <em class="mk">(3 marks)</em></div>
-<div class="ws">(a) $2\pi r=100-3x$, so $r=\dfrac{100-3x}{2\pi}$<br>Circle: $\pi r^2=\dfrac{(100-3x)^2}{4\pi}$<br>Triangle: $\dfrac12x^2\sin\dfrac{\pi}{3}=\dfrac{\sqrt3}{4}x^2$<br>Adding gives $A(x)$<br>(b) The $x^2$ coefficient is positive, so the parabola is concave up<br>The maximum on $0\leq x\leq\dfrac{100}{3}$ is at an endpoint<br>$A(0)=\dfrac{2500}{\pi}\approx796$<br>$A\left(\dfrac{100}{3}\right)=\dfrac{2500\sqrt3}{9}\approx481$<br>The maximum is at $x=0$: all the wire makes the circle</div>
-</div></div>
-<!-- intro:end -->
 <div class="c"><div class="h">Year 12 Mathematics Advanced<span>Episode 8</span></div><div class="b">
 <div class="title">3.08 – Global Maxima and Minima</div>
 </div></div>
-<!-- syllabus:start -->
-<div class="c"><div class="h">Syllabus<span>MAV-12-06</span></div><div class="b">
-<p><b>Applications of calculus: Optimisation</b></p>
-<ul><li>Define a global maximum of a function $f(x)$ to be a point $P(a,f(a))$ on the graph where $f(x)\le f(a)$, for all $x$ in the domain, and define a global minimum similarly</li><li>Examine whether any discontinuities or endpoints of the domain on which $f(x)$ is being considered are points of maxima or minima</li></ul>
-</div></div>
-<!-- syllabus:end -->
 <div class="c"><div class="h">Fact<span>Episode 8 · Global maxima and minima</span></div><div class="b">
 <div class="rule">Global maximum and global minimum
 <div class="m">Global maximum at $x=a$: $f(x)\leq f(a)$, for all $x$ in the domain.</div>
@@ -58,8 +42,8 @@ $f(3)=-20$<br/>
 $f(6)=61$<br/>
 The global maximum value is $61$ and the global minimum value is $-20$.</div>
 </div></div>
-<div class="c"><div class="h">We Do 2<span>Episode 8 · Global maxima and minima</span></div><div class="b" style="min-height:420px">
-Find the global maximum and global minimum values of $f(x)=\left|x^{2}-4x\right|$ for $-1\leq x\leq 6$.
+<div class="c"><div class="h">We Do 2<span>Episode 8 · Global maxima and minima</span></div><div class="b" style="min-height:520px">
+<div style="margin:18px 0 0 20px">a) Find the global maximum and global minimum values of $f(x)=\left|x^{2}-4x\right|$ for $-1\leq x\leq 6$.
 <div class="ws">$f$ has corners where $x^{2}-4x=0$, at $x=0$ and $x=4$.<br/>
 $f'(x)$ does not exist there.<br/>
 Elsewhere, $f'(x)=0$ where $2x-4=0$, at $x=2$.<br/>
@@ -67,7 +51,11 @@ Compare the corners, the stationary point and the endpoints.<br/>
 $f(-1)=5,\quad f(0)=0$<br/>
 $f(2)=4,\quad f(4)=0$<br/>
 $f(6)=12$<br/>
-The global maximum value is $12$ and the global minimum value is $0$.</div>
+The global maximum value is $12$ and the global minimum value is $0$.</div></div>
+<div style="margin:18px 0 0 20px">b) Let $g(x)=f(x)$ for $x\neq 2$, and $g(2)=-3$. Find the global maximum and global minimum values of $g(x)$ for $-1\leq x\leq 6$.
+<div class="ws">$g$ is discontinuous at $x=2$, so check the value there.<br/>
+$g(2)=-3$, and $g(x)\geq 0$ everywhere else.<br/>
+The global maximum value is $12$ and the global minimum value is $-3$.</div></div>
 </div></div>
 <div class="c"><div class="h">We Do 3<span>Episode 8 · Global maxima and minima</span></div><div class="b" style="min-height:460px">
 Find the global maximum and global minimum values of $f(x)=x^{2}e^{-x}$ for $-1\leq x\leq 4$.
@@ -89,6 +77,7 @@ $\phantom{f'(x)}=\dfrac{1-\ln x}{x^{2}}$</div></div>
 <div class="ws">$f'(x)=0$ when $\ln x=1$, at $x=e$.<br/>
 $f(1)=0,\quad f(e)=\dfrac{1}{e},\quad f(e^{2})=\dfrac{2}{e^{2}}$<br/>
 $e>2$, so $\dfrac{2}{e^{2}}\lt\dfrac{1}{e}$.<br/>
+$\ln x\geq 0$ for $x\geq 1$, so the least value is $f(1)=0$.<br/>
 The global maximum value is $\dfrac{1}{e}$ and the global minimum value is $0$.</div></div>
 <div style="margin:18px 0 0 20px">c) Show that $\ln x\leq\dfrac{x}{e}$ for all $x>0$.
 <div class="ws">Now the domain is all $x>0$.<br/>
