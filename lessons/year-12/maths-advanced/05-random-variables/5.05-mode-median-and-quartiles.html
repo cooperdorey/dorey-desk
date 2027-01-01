@@ -1,0 +1,95 @@
+---
+code: 5.05
+title: Mode, Median and Quartiles
+---
+
+<div class="c"><div class="h">Year 12 Mathematics Advanced<span>Episode 5</span></div><div class="b">
+<div class="title">5.05 – Mode, Median and Quartiles</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 5 · Mode, median, quartiles</span></div><div class="b">
+<div class="rule">Mode
+<div class="m">The value of $x$ where $f(x)$ is greatest on its domain</div></div>
+<div class="key">Check where $f'(x)=0$ and the ends of the domain.</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 5 · Mode, median, quartiles</span></div><div class="b">
+<div class="rule">Median $m$
+<div class="m">$F(m)=\dfrac{1}{2}$</div></div>
+<div class="key">The lower quartile has $F(x)=\tfrac14$. The upper quartile has $F(x)=\tfrac34$.</div>
+</div></div>
+<div class="c"><div class="h">I Do 1<span>Episode 5 · Mode, median, quartiles</span></div><div class="b" style="min-height:520px">
+Find the mode and the median of $X$, given that $X$ has probability density function $f(x)=\dfrac{4x(9-x^{2})}{81}$ for $0\leq x\leq 3$.
+<div class="ws">The mode is where $f(x)$ is greatest, so differentiate $f$.<br/>
+$f(x)=\dfrac{4}{81}(9x-x^{3})$<br/>
+$f'(x)=\dfrac{4}{81}(9-3x^{2})$<br/>
+$f'(x)=0$ when $x^{2}=3$, and $x=\sqrt{3}$ is the value in the domain.<br/>
+Check the ends: $f(0)=0$ and $f(3)=0$, while $f(\sqrt{3})\gt 0$.<br/>
+The mode is $\sqrt{3}$.<br/>
+For the median, $F(m)=\dfrac{1}{2}$, so find $F(x)$ first.<br/>
+$F(x)=\dfrac{4}{81}\int_{0}^{x}(9t-t^{3})\,dt$<br/>
+$\phantom{F(x)}=\dfrac{4}{81}\left(\dfrac{9x^{2}}{2}-\dfrac{x^{4}}{4}\right)$<br/>
+$\phantom{F(x)}=\dfrac{18x^{2}-x^{4}}{81}$<br/>
+$\dfrac{18m^{2}-m^{4}}{81}=\dfrac{1}{2}$<br/>
+$2m^{4}-36m^{2}+81=0$<br/>
+This is a quadratic in $m^{2}$, so use the quadratic formula.<br/>
+$m^{2}=\dfrac{18\pm 9\sqrt{2}}{2}$<br/>
+The median is in the domain, so $m^{2}\leq 9$ and $m\geq 0$.<br/>
+$m=\sqrt{\dfrac{18-9\sqrt{2}}{2}}$<br/>
+The median is $\sqrt{\dfrac{18-9\sqrt{2}}{2}}$.</div>
+</div></div>
+<div class="c"><div class="h">We Do 1<span>Episode 5 · Mode, median, quartiles</span></div><div class="b" style="min-height:520px">
+Find the mode and the median of $X$, given that $X$ has probability density function $f(x)=\dfrac{x(4-x^{2})}{4}$ for $0\leq x\leq 2$.
+<div class="ws">For the mode, differentiate $f(x)=x-\dfrac{x^{3}}{4}$.<br/>
+$f'(x)=1-\dfrac{3x^{2}}{4}=0$, so $x=\dfrac{2\sqrt{3}}{3}$ in the domain<br/>
+$f(0)=0$ and $f(2)=0$, so this is the greatest value.<br/>
+The mode is $\dfrac{2\sqrt{3}}{3}$.<br/>
+For the median, find $F(x)$ and solve $F(m)=\dfrac{1}{2}$.<br/>
+$F(x)=\dfrac{x^{2}}{2}-\dfrac{x^{4}}{16}$<br/>
+$\dfrac{m^{2}}{2}-\dfrac{m^{4}}{16}=\dfrac{1}{2}$<br/>
+$m^{4}-8m^{2}+8=0$, a quadratic in $m^{2}$<br/>
+$m^{2}=4\pm 2\sqrt{2}$<br/>
+$0\leq m\leq 2$, so $m^{2}\leq 4$. Reject $4+2\sqrt{2}$.<br/>
+The median is $\sqrt{4-2\sqrt{2}}$.</div>
+</div></div>
+<div class="c"><div class="h">We Do 2<span>Episode 5 · Mode, median, quartiles</span></div><div class="b" style="min-height:460px">
+Find the mode, the median and the lower quartile of $X$, given that $X$ has probability density function $f(x)=\dfrac{3x^{2}}{26}$ for $1\leq x\leq 3$.
+<div class="ws">$f'(x)=\dfrac{3x}{13}\gt 0$ on the domain, so $f$ is greatest at the right end.<br/>
+The mode is $3$.<br/>
+Integrate from the start of the domain, $1$.<br/>
+$F(x)=\dfrac{x^{3}-1}{26}$<br/>
+Median: $\dfrac{m^{3}-1}{26}=\dfrac{1}{2}$, so $m^{3}=14$<br/>
+The median is $\sqrt[3]{14}$.<br/>
+Lower quartile: $\dfrac{x^{3}-1}{26}=\dfrac{1}{4}$, so $x^{3}=\dfrac{15}{2}$<br/>
+The lower quartile is $\sqrt[3]{\dfrac{15}{2}}$.</div>
+</div></div>
+<div class="c"><div class="h">We Do 3<span>Episode 5 · Mode, median, quartiles</span></div><div class="b" style="min-height:520px">
+The random variable $X$ has probability density function $f(x)=\dfrac{k}{x}$ for $2\leq x\leq 18$. Find the value of $k$, and hence find the mode, the median and the upper quartile.
+<div class="ws">The total area over the domain is $1$.<br/>
+$k\left[\ln x\right]_{2}^{18}=1$<br/>
+$k\ln 9=1$, so $k=\dfrac{1}{\ln 9}$<br/>
+$f(x)=\dfrac{k}{x}$ decreases, so it is greatest at the left end.<br/>
+The mode is $2$.<br/>
+$F(x)=\dfrac{\ln x-\ln 2}{\ln 9}=\dfrac{\ln\left(\dfrac{x}{2}\right)}{\ln 9}$<br/>
+Median: $\ln\left(\dfrac{x}{2}\right)=\dfrac{1}{2}\ln 9=\ln 3$, so $x=6$<br/>
+The median is $6$.<br/>
+Upper quartile: $\ln\left(\dfrac{x}{2}\right)=\dfrac{3}{4}\ln 9=\ln\left(3\sqrt{3}\right)$, so $x=6\sqrt{3}$<br/>
+The upper quartile is $6\sqrt{3}$.</div>
+</div></div>
+<div class="c"><div class="h">We Do 4<span>Episode 5 · Mode, median, quartiles</span></div><div class="b" style="min-height:520px">
+The random variable $X$ has probability density function $f(x)=12x^{2}(1-x)$ for $0\leq x\leq 1$.
+<div style="margin:18px 0 0 20px">(a) Show that the mode is $\dfrac{2}{3}$.
+<div class="ws">$f(x)=12x^{2}-12x^{3}$<br/>
+$f'(x)=24x-36x^{2}$<br/>
+$\phantom{f'(x)}=12x(2-3x)$<br/>
+$f'(x)=0$ when $x=0$ or $x=\dfrac{2}{3}$.<br/>
+Check the ends: $f(0)=0$ and $f(1)=0$, while $f\left(\dfrac{2}{3}\right)\gt 0$.<br/>
+The mode is $\dfrac{2}{3}$.</div></div>
+<div style="margin:18px 0 0 20px">(b) Find the cumulative distribution function $F(x)$ for $0\leq x\leq 1$.
+<div class="ws">$F(x)=\int_{0}^{x}(12t^{2}-12t^{3})\,dt$<br/>
+$\phantom{F(x)}=4x^{3}-3x^{4}$</div></div>
+<div style="margin:18px 0 0 20px">(c) Hence show that the median is less than the mode.
+<div class="ws">The median cannot be found by factorising, so compare values of $F$.<br/>
+From (b), $F\left(\dfrac{2}{3}\right)=4\left(\dfrac{2}{3}\right)^{3}-3\left(\dfrac{2}{3}\right)^{4}$<br/>
+$\phantom{F\left(\dfrac{2}{3}\right)}=\dfrac{16}{27}$<br/>
+$\dfrac{16}{27}\gt \dfrac{1}{2}$, and $F(m)=\dfrac{1}{2}$.<br/>
+$F$ never decreases, so $m\lt \dfrac{2}{3}$.</div></div>
+</div></div>
