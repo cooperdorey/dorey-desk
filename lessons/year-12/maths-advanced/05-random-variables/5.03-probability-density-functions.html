@@ -1,0 +1,84 @@
+---
+code: 5.03
+title: Probability Density Functions
+---
+
+<div class="c"><div class="h">Year 12 Mathematics Advanced<span>Episode 3</span></div><div class="b">
+<div class="title">5.03 – Probability Density Functions</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 3 · Density functions</span></div><div class="b">
+<div class="rule">Probability density function on $[a,b]$
+<div class="m">$f(x)\geq 0,\quad a\leq x\leq b$</div>
+<div class="m">$\displaystyle\int_{a}^{b}f(x)\,dx=1$</div></div>
+<div class="key">The total area under the curve over the domain is $1$.</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 3 · Density functions</span></div><div class="b">
+<div class="rule">Probability as area
+<div class="m">$\displaystyle P(c\leq X\leq d)=\int_{c}^{d}f(x)\,dx,\quad a\leq c\leq d\leq b$</div></div>
+<div class="key">$P(X=c)=0$, so $\lt$ and $\leq$ give the same probability.</div>
+</div></div>
+<div class="c"><div class="h">I Do 1<span>Episode 3 · Density functions</span></div><div class="b" style="min-height:420px">
+Find the value of $k$ and hence find $P(X\lt 2)$, given that $X$ has probability density function $f(x)=kx^{2}(4-x)$ for $0\leq x\leq 4$.
+<div class="ws">The total area under a density function over its domain is $1$.<br/>
+$\displaystyle\int_{0}^{4}k(4x^{2}-x^{3})\,dx=1$<br/>
+$k\left[\dfrac{4x^{3}}{3}-\dfrac{x^{4}}{4}\right]_{0}^{4}=1$<br/>
+$k\left(\dfrac{256}{3}-64\right)=1$<br/>
+$\dfrac{64k}{3}=1$<br/>
+$k=\dfrac{3}{64}$<br/>
+$f(x)\geq 0$ on the domain, since $k\gt 0$ and $x^{2}(4-x)\geq 0$.<br/>
+A probability is the area under $f(x)$ between its limits. The domain starts at $0$.<br/>
+$P(X\lt 2)=\dfrac{3}{64}\int_{0}^{2}(4x^{2}-x^{3})\,dx$<br/>
+$\phantom{P(X\lt 2)}=\dfrac{3}{64}\left[\dfrac{4x^{3}}{3}-\dfrac{x^{4}}{4}\right]_{0}^{2}$<br/>
+$\phantom{P(X\lt 2)}=\dfrac{3}{64}\times\dfrac{20}{3}$<br/>
+$\phantom{P(X\lt 2)}=\dfrac{5}{16}$</div>
+</div></div>
+<div class="c"><div class="h">We Do 1<span>Episode 3 · Density functions</span></div><div class="b" style="min-height:420px">
+Find the value of $k$ and hence find $P(X\gt 2)$, given that $X$ has probability density function $f(x)=kx^{2}(3-x)$ for $0\leq x\leq 3$.
+<div class="ws">The total area over the domain is $1$.<br/>
+$\displaystyle\int_{0}^{3}k(3x^{2}-x^{3})\,dx=1$<br/>
+$k\left[x^{3}-\dfrac{x^{4}}{4}\right]_{0}^{3}=1$<br/>
+$\dfrac{27k}{4}=1$, so $k=\dfrac{4}{27}$<br/>
+The domain ends at $3$, so integrate from $2$ to $3$.<br/>
+$P(X\gt 2)=\dfrac{4}{27}\left[x^{3}-\dfrac{x^{4}}{4}\right]_{2}^{3}$<br/>
+$\phantom{P(X\gt 2)}=\dfrac{4}{27}\left(\dfrac{27}{4}-4\right)$<br/>
+$\phantom{P(X\gt 2)}=\dfrac{11}{27}$</div>
+</div></div>
+<div class="c"><div class="h">We Do 2<span>Episode 3 · Density functions</span></div><div class="b" style="min-height:420px">
+Find the value of $k$ and hence find the exact value of $P(X\geq 3)$, given that $X$ has probability density function $f(x)=\dfrac{k}{x}$ for $1\leq x\leq 5$.
+<div class="ws">The total area over the domain is $1$.<br/>
+$\displaystyle\int_{1}^{5}\dfrac{k}{x}\,dx=1$<br/>
+$k\left[\ln x\right]_{1}^{5}=1$<br/>
+$\ln 1=0$, so $k=\dfrac{1}{\ln 5}$.<br/>
+$P(X\geq 3)=\dfrac{1}{\ln 5}\left[\ln x\right]_{3}^{5}$<br/>
+$\phantom{P(X\geq 3)}=\dfrac{\ln 5-\ln 3}{\ln 5}$<br/>
+$\phantom{P(X\geq 3)}=1-\dfrac{\ln 3}{\ln 5}$</div>
+</div></div>
+<div class="c"><div class="h">We Do 3<span>Episode 3 · Density functions</span></div><div class="b" style="min-height:420px">
+The random variable $X$ has probability density function $f(x)=\dfrac{x-1}{8}$ for $1\leq x\leq b$. Find the value of $b$ and hence find $P(X\gt 2)$.
+<div class="ws">The total area over the domain is $1$, and $b$ is the upper limit.<br/>
+$\displaystyle\int_{1}^{b}\dfrac{x-1}{8}\,dx=1$<br/>
+$\left[\dfrac{(x-1)^{2}}{16}\right]_{1}^{b}=1$<br/>
+$(b-1)^{2}=16$, so $b=5$ or $b=-3$<br/>
+The upper limit must be greater than $1$, so $b=5$.<br/>
+$P(X\gt 2)=\left[\dfrac{(x-1)^{2}}{16}\right]_{2}^{5}$<br/>
+$\phantom{P(X\gt 2)}=1-\dfrac{1}{16}$<br/>
+$\phantom{P(X\gt 2)}=\dfrac{15}{16}$</div>
+</div></div>
+<div class="c"><div class="h">We Do 4<span>Episode 3 · Density functions</span></div><div class="b" style="min-height:520px">
+The random variable $X$ has probability density function $f(x)=k\sin x$ for $0\leq x\leq \pi$.
+<div style="margin:18px 0 0 20px">(a) Show that $k=\dfrac{1}{2}$.
+<div class="ws">The total area over the domain is $1$.<br/>
+$\displaystyle\int_{0}^{\pi}k\sin x\,dx=1$<br/>
+$k\left[-\cos x\right]_{0}^{\pi}=1$<br/>
+$k(1+1)=1$<br/>
+$k=\dfrac{1}{2}$</div></div>
+<div style="margin:18px 0 0 20px">(b) Find $P\left(X\gt \dfrac{\pi}{3}\right)$.
+<div class="ws">$P\left(X\gt \dfrac{\pi}{3}\right)=\dfrac{1}{2}\left[-\cos x\right]_{\frac{\pi}{3}}^{\pi}$<br/>
+$\phantom{P\left(X\gt \dfrac{\pi}{3}\right)}=\dfrac{1}{2}\left(1+\dfrac{1}{2}\right)$<br/>
+$\phantom{P\left(X\gt \dfrac{\pi}{3}\right)}=\dfrac{3}{4}$</div></div>
+<div style="margin:18px 0 0 20px">(c) Two independent observations of $X$ are made. Find the probability that exactly one is greater than $\dfrac{\pi}{3}$.
+<div class="ws">Either the first or the second is the one greater than $\dfrac{\pi}{3}$.<br/>
+From (b), the probability of not being greater is $\dfrac{1}{4}$.<br/>
+$P(\text{exactly one})=2\times\dfrac{3}{4}\times\dfrac{1}{4}$<br/>
+$\phantom{P(\text{exactly one})}=\dfrac{3}{8}$</div></div>
+</div></div>
