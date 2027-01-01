@@ -1,0 +1,97 @@
+---
+code: 3.12
+title: Exponential Growth and Decay
+---
+
+<div class="c"><div class="h">Year 12 Mathematics Advanced<span>Episode 12</span></div><div class="b">
+<div class="title">3.12 – Exponential Growth and Decay</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 12 · Growth and decay</span></div><div class="b">
+<div class="rule">Exponential growth and decay
+<div class="m">$\dfrac{dQ}{dt}=kQ$ has solution $Q=Ae^{kt},\quad Q>0$</div>
+<div class="m">$k>0$: growth. $\quad k\lt 0$: decay.</div></div>
+<div class="key">$A$ is the initial value of $Q$.</div>
+</div></div>
+<div class="c"><div class="h">Proof<span>Episode 12 · Growth and decay</span></div><div class="b">
+<div class="rule"><div style="margin:16px 0">$Q=Ae^{kt}$</div>
+<div style="margin:16px 0">$\dfrac{dQ}{dt}=kAe^{kt}$, since $\dfrac{d}{dt}(e^{kt})=ke^{kt}$</div>
+<div style="margin:16px 0">$\phantom{\dfrac{dQ}{dt}}=kQ$, since $Q=Ae^{kt}$</div>
+<div style="margin:16px 0">At $t=0$: $Q=Ae^{0}=A$, so $A$ is the initial value.</div></div>
+</div></div>
+<div class="c"><div class="h">I Do 1<span>Episode 12 · Growth and decay</span></div><div class="b" style="min-height:420px">
+Find the time taken for the mass of a sample to fall to $15$ grams, correct to $1$ decimal place, given that $M=Ae^{kt}$, where $t$ is in years, the initial mass is $90$ grams and the mass is $40$ grams when $t=3$.
+<div class="ws">$A$ is the initial value, so $A=90$.<br/>
+$M=90e^{kt}$<br/>
+Use the second condition to find $k$.<br/>
+$40=90e^{3k}$<br/>
+$e^{3k}=\dfrac{4}{9}$<br/>
+Take logs of both sides: $3k=\ln\left(\dfrac{4}{9}\right)$<br/>
+$k=\dfrac{1}{3}\ln\left(\dfrac{4}{9}\right)$<br/>
+$k\lt 0$, so this is decay.<br/>
+Now set $M=15$ and solve for $t$.<br/>
+$15=90e^{kt}$<br/>
+$e^{kt}=\dfrac{1}{6}$<br/>
+$t=\dfrac{1}{k}\ln\left(\dfrac{1}{6}\right)$<br/>
+$\phantom{t}\approx 6.6$ years</div>
+</div></div>
+<div class="c"><div class="h">We Do 1<span>Episode 12 · Growth and decay</span></div><div class="b" style="min-height:400px">
+Find the time taken for a population of bacteria to reach $3000$, correct to $1$ decimal place, given that $P=Ae^{kt}$, where $t$ is in hours, the initial population is $400$ and the population is $900$ when $t=5$.
+<div class="ws">$A$ is the initial value, so $P=400e^{kt}$.<br/>
+Use the second condition to find $k$.<br/>
+$900=400e^{5k}$, so $e^{5k}=\dfrac{9}{4}$.<br/>
+$k=\dfrac{1}{5}\ln\left(\dfrac{9}{4}\right)$<br/>
+Now set $P=3000$ and solve for $t$.<br/>
+$3000=400e^{kt}$, so $e^{kt}=\dfrac{15}{2}$.<br/>
+$t=\dfrac{1}{k}\ln\left(\dfrac{15}{2}\right)$<br/>
+$\phantom{t}\approx 12.4$ hours</div>
+</div></div>
+<div class="c"><div class="h">We Do 2<span>Episode 12 · Growth and decay</span></div><div class="b" style="min-height:420px">
+Find the rate at which the mass of a substance is decreasing when $t=10$, correct to $2$ decimal places, given that $M=Ae^{kt}$, where $t$ is in days, the initial mass is $80$ grams and the mass is $60$ grams when $t=4$.
+<div class="ws">$A$ is the initial value, so $M=80e^{kt}$.<br/>
+$60=80e^{4k}$, so $e^{4k}=\dfrac{3}{4}$.<br/>
+$k=\dfrac{1}{4}\ln\left(\dfrac{3}{4}\right)$<br/>
+A rate is needed, so use $\dfrac{dM}{dt}=kM$.<br/>
+When $t=10$: $M=80e^{10k}$<br/>
+$\dfrac{dM}{dt}=k\times 80e^{10k}$<br/>
+$\phantom{\dfrac{dM}{dt}}\approx -2.80$<br/>
+The mass is decreasing at $2.80$ grams per day.</div>
+</div></div>
+<div class="c"><div class="h">We Do 3<span>Episode 12 · Growth and decay</span></div><div class="b" style="min-height:520px">
+The number of insects in a colony is $N=Ae^{kt}$, where $t$ is in weeks. There are $200$ insects when $t=2$ and $1600$ insects when $t=8$.
+<div style="margin:18px 0 0 20px">(a) Show that $k=\dfrac{\ln 2}{2}$. (2 marks)
+<div class="ws">Two unknowns, so write two equations.<br/>
+$200=Ae^{2k}$ and $1600=Ae^{8k}$<br/>
+Divide to remove $A$: $e^{6k}=8$<br/>
+$6k=\ln 8$<br/>
+$\phantom{6k}=3\ln 2$<br/>
+$k=\dfrac{\ln 2}{2}$</div></div>
+<div style="margin:18px 0 0 20px">(b) Find the initial number of insects. (1 mark)
+<div class="ws">From (a), $e^{2k}=e^{\ln 2}=2$.<br/>
+$200=2A$, so $A=100$.<br/>
+There were $100$ insects initially.</div></div>
+<div style="margin:18px 0 0 20px">(c) Find the exact rate of increase when $t=8$. (2 marks)
+<div class="ws">Use $\dfrac{dN}{dt}=kN$ with $N=1600$.<br/>
+$\dfrac{dN}{dt}=\dfrac{\ln 2}{2}\times 1600$<br/>
+$\phantom{\dfrac{dN}{dt}}=800\ln 2$ insects per week</div></div>
+</div></div>
+<div class="c"><div class="h">We Do 4<span>Episode 12 · Growth and decay</span></div><div class="b" style="min-height:520px">
+Two fish populations in a lake are $P=6400e^{-kt}$ and $Q=100e^{\frac{kt}{2}}$, where $k=\dfrac{\ln 2}{3}$ and $t$ is in years.
+<div style="margin:18px 0 0 20px">(a) Find when the two populations are equal. (2 marks)
+<div class="ws">Set $P=Q$.<br/>
+$6400e^{-kt}=100e^{\frac{kt}{2}}$<br/>
+$e^{\frac{3kt}{2}}=64$<br/>
+$\dfrac{3kt}{2}=6\ln 2$<br/>
+$\dfrac{t\ln 2}{2}=6\ln 2$<br/>
+$t=12$ years</div></div>
+<div style="margin:18px 0 0 20px">(b) Show that the total population is least when $t=14$. (3 marks)
+<div class="ws">Let $T=P+Q$ and differentiate.<br/>
+$\dfrac{dT}{dt}=-kP+\dfrac{k}{2}Q$<br/>
+$\phantom{\dfrac{dT}{dt}}=\dfrac{k}{2}(Q-2P)$<br/>
+The derivative is zero when $Q=2P$.<br/>
+$100e^{\frac{kt}{2}}=12\,800e^{-kt}$<br/>
+$e^{\frac{3kt}{2}}=128$<br/>
+$\dfrac{t\ln 2}{2}=7\ln 2$<br/>
+$t=14$<br/>
+$Q$ increases and $P$ decreases, so $Q-2P$ changes from negative to positive.<br/>
+So the total population is least when $t=14$.</div></div>
+</div></div>
