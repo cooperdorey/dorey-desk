@@ -1,0 +1,99 @@
+---
+code: 3.14
+title: Motion in a Line: Displacement and Distance
+---
+
+<div class="c"><div class="h">Year 12 Mathematics Advanced<span>Episode 14</span></div><div class="b">
+<div class="title">3.14 – Motion in a Line: Displacement and Distance</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 14 · Displacement and distance</span></div><div class="b">
+<div class="rule">From acceleration back to displacement
+<div class="m">$v=\displaystyle\int\ddot{x}\,dt$</div>
+<div class="m">$x=\displaystyle\int v\,dt$</div></div>
+<div class="key">Each integration needs its own initial condition to find $c$.</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 14 · Displacement and distance</span></div><div class="b">
+<div class="rule">Distance travelled
+<div class="m">Add the size of each change in $x$ between changes of direction.</div></div>
+<div class="key">The direction changes where $v$ changes sign.</div>
+</div></div>
+<div class="c"><div class="h">I Do 1<span>Episode 14 · Displacement and distance</span></div><div class="b" style="min-height:520px">
+Find the distance travelled by a particle in the first $5$ seconds, given that its acceleration is $\ddot{x}=6t-12$ metres per second squared, its initial velocity is $9$ metres per second and its initial displacement is $2$ metres.
+<div class="ws">Velocity from acceleration: integrate.<br/>
+$v=\int(6t-12)\,dt=3t^{2}-12t+c$<br/>
+When $t=0$, $v=9$, so $c=9$.<br/>
+$v=3t^{2}-12t+9$<br/>
+Displacement from velocity: integrate again.<br/>
+$x=t^{3}-6t^{2}+9t+k$<br/>
+When $t=0$, $x=2$, so $k=2$.<br/>
+$x=t^{3}-6t^{2}+9t+2$<br/>
+Find where the direction changes: solve $v=0$.<br/>
+$3(t-1)(t-3)=0$, so $t=1$ or $t=3$.<br/>
+$v$ changes sign at both times.<br/>
+Find $x$ at the start, at each turn and at the end.<br/>
+$t=0$: $x=2$<br/>
+$t=1$: $x=6$<br/>
+$t=3$: $x=2$<br/>
+$t=5$: $x=22$<br/>
+Add the size of each change.<br/>
+Distance $=4+4+20$<br/>
+$\phantom{\text{Distance}}=28$ metres</div>
+</div></div>
+<div class="c"><div class="h">We Do 1<span>Episode 14 · Displacement and distance</span></div><div class="b" style="min-height:420px">
+Find the distance travelled by a particle in the first $4$ seconds, given that its velocity is $v=6t^{2}-18t+12$ metres per second.
+<div class="ws">Find where the direction changes: solve $v=0$.<br/>
+$6(t-1)(t-2)=0$, so $t=1$ or $t=2$.<br/>
+$v$ changes sign at both times.<br/>
+Integrate for displacement.<br/>
+$x=2t^{3}-9t^{2}+12t+c$<br/>
+At $t=0,\,1,\,2,\,4$: $x=c,\ c+5,\ c+4,\ c+32$<br/>
+Add the size of each change.<br/>
+Distance $=5+1+28=34$ metres</div>
+</div></div>
+<div class="c"><div class="h">We Do 2<span>Episode 14 · Displacement and distance</span></div><div class="b" style="min-height:420px">
+Find the distance travelled by a particle in the first $3$ seconds, given that its acceleration is $\ddot{x}=6t-18$ metres per second squared and its initial velocity is $15$ metres per second.
+<div class="ws">Integrate, using the initial velocity.<br/>
+$v=3t^{2}-18t+15$<br/>
+Solve $v=0$.<br/>
+$3(t-1)(t-5)=0$<br/>
+Only $t=1$ is in the first $3$ seconds, and $v$ changes sign there.<br/>
+$x=t^{3}-9t^{2}+15t+k$<br/>
+At $t=0,\,1,\,3$: $x=k,\ k+7,\ k-9$<br/>
+Add the size of each change.<br/>
+Distance $=7+16=23$ metres</div>
+</div></div>
+<div class="c"><div class="h">We Do 3<span>Episode 14 · Displacement and distance</span></div><div class="b" style="min-height:520px">
+A particle starts at the origin. Its velocity is $v=2\cos t-1$ metres per second after $t$ seconds.
+<div style="margin:18px 0 0 20px">(a) Find the displacement of the particle when $t=\pi$. (2 marks)
+<div class="ws">Integrate velocity.<br/>
+$x=2\sin t-t+c$<br/>
+When $t=0$, $x=0$, so $c=0$.<br/>
+When $t=\pi$: $x=-\pi$ metres</div></div>
+<div style="margin:18px 0 0 20px">(b) Find the exact distance travelled in the first $\pi$ seconds. (3 marks)
+<div class="ws">Solve $v=0$ for $0\leq t\leq\pi$.<br/>
+$\cos t=\dfrac{1}{2}$, so $t=\dfrac{\pi}{3}$.<br/>
+$v$ changes from positive to negative there.<br/>
+When $t=\dfrac{\pi}{3}$: $x=\sqrt{3}-\dfrac{\pi}{3}$<br/>
+Distance $=\left(\sqrt{3}-\dfrac{\pi}{3}\right)+\left(\sqrt{3}-\dfrac{\pi}{3}+\pi\right)$<br/>
+$\phantom{\text{Distance}}=2\sqrt{3}+\dfrac{\pi}{3}$ metres</div></div>
+</div></div>
+<div class="c"><div class="h">We Do 4<span>Episode 14 · Displacement and distance</span></div><div class="b" style="min-height:520px">
+A particle starts at the origin with velocity $4$ metres per second. Its acceleration is $\ddot{x}=-6e^{-t}$ metres per second squared.
+<div style="margin:18px 0 0 20px">(a) Show that $v=6e^{-t}-2$. (2 marks)
+<div class="ws">$v=\int -6e^{-t}\,dt$<br/>
+$\phantom{v}=6e^{-t}+c$<br/>
+When $t=0$, $v=4$, so $4=6+c$ and $c=-2$.<br/>
+$v=6e^{-t}-2$</div></div>
+<div style="margin:18px 0 0 20px">(b) Find when the particle is at rest. (1 mark)
+<div class="ws">From (a), $6e^{-t}-2=0$.<br/>
+$e^{-t}=\dfrac{1}{3}$, so $t=\ln 3$ seconds.</div></div>
+<div style="margin:18px 0 0 20px">(c) Show that the distance travelled in the first $2\ln 3$ seconds is $\dfrac{8}{3}$ metres. (3 marks)
+<div class="ws">The direction changes at $t=\ln 3$, so split there.<br/>
+$x=-6e^{-t}-2t+k$<br/>
+When $t=0$, $x=0$, so $k=6$.<br/>
+When $t=\ln 3$: $x=4-2\ln 3$<br/>
+When $t=2\ln 3$: $x=\dfrac{16}{3}-4\ln 3$<br/>
+Distance $=(4-2\ln 3)+\left((4-2\ln 3)-\left(\dfrac{16}{3}-4\ln 3\right)\right)$<br/>
+$\phantom{\text{Distance}}=8-\dfrac{16}{3}$<br/>
+$\phantom{\text{Distance}}=\dfrac{8}{3}$ metres</div></div>
+</div></div>
