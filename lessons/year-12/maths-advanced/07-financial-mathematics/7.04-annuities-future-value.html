@@ -1,0 +1,77 @@
+---
+code: 7.04
+title: Annuities: Future Value
+---
+
+<div class="c"><div class="h">Year 12 Mathematics Advanced<span>Episode 4</span></div><div class="b">
+<div class="title">7.04 – Annuities: Future Value</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 4 · Future value</span></div><div class="b">
+<div class="rule">Value after $n$ periods of a payment $M$ made at the end of period $k$
+<div class="m">$M(1+r)^{n-k},\quad 1\leq k\leq n$</div></div>
+<div class="key">The last payment earns no interest.</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 4 · Future value</span></div><div class="b">
+<div class="rule">Future value of an annuity with payments $M$ at the end of each period
+<div class="m">$FV=M+M(1+r)+\dots+M(1+r)^{n-1}$</div></div>
+<div class="key">A geometric series with $n$ terms and common ratio $1+r$.</div>
+</div></div>
+<div class="c"><div class="h">I Do 1<span>Episode 4 · Future value</span></div><div class="b" style="min-height:520px">
+Find the future value, to the nearest cent, of an annuity of $\$300$ paid at the end of each quarter for $7$ years at $8\%$ per annum, compounded quarterly.
+<div class="ws">Quarterly payments, so use the quarterly rate and count quarters.<br/>
+$r=\dfrac{0.08}{4}=0.02,\quad n=7\times 4=28$<br/>
+Each payment earns interest from when it is made.<br/>
+The first payment earns interest for $27$ quarters: $300(1.02)^{27}$<br/>
+The second payment earns interest for $26$ quarters: $300(1.02)^{26}$<br/>
+The last payment earns no interest: $300$<br/>
+The future value is the sum, written from the last payment.<br/>
+$FV=300+300(1.02)+\dots+300(1.02)^{27}$<br/>
+Geometric series: $a=300$, ratio $1.02$, $28$ terms.<br/>
+$FV=\dfrac{300(1.02^{28}-1)}{1.02-1}$<br/>
+$\phantom{FV}=15\,000(1.02^{28}-1)$<br/>
+The future value is $\$11\,115.36$.</div>
+</div></div>
+<div class="c"><div class="h">We Do 1<span>Episode 4 · Future value</span></div><div class="b" style="min-height:420px">
+Find the future value, to the nearest cent, of an annuity of $\$500$ paid at the end of each month for $10$ years at $6\%$ per annum, compounded monthly.
+<div class="ws">$r=\dfrac{0.06}{12}=0.005,\quad n=10\times 12=120$<br/>
+The first payment is worth $500(1.005)^{119}$ and the last is worth $500$.<br/>
+$FV=500+500(1.005)+\dots+500(1.005)^{119}$<br/>
+Geometric series: $a=500$, ratio $1.005$, $120$ terms.<br/>
+$FV=\dfrac{500(1.005^{120}-1)}{0.005}$<br/>
+$\phantom{FV}=100\,000(1.005^{120}-1)$<br/>
+The future value is $\$81\,939.67$.</div>
+</div></div>
+<div class="c"><div class="h">We Do 2<span>Episode 4 · Future value</span></div><div class="b" style="min-height:420px">
+Find the equal contribution, to the nearest cent, needed at the end of each quarter for an investment to reach $\$50\,000$ after $8$ years at $8\%$ per annum, compounded quarterly.
+<div class="ws">$r=\dfrac{0.08}{4}=0.02,\quad n=8\times 4=32$<br/>
+Let each contribution be $M$.<br/>
+$FV=M+M(1.02)+\dots+M(1.02)^{31}$<br/>
+Geometric series: $a=M$, ratio $1.02$, $32$ terms.<br/>
+$FV=50M(1.02^{32}-1)$<br/>
+The investment reaches the target, so set $FV=50\,000$.<br/>
+$50M(1.02^{32}-1)=50\,000$<br/>
+$M=\dfrac{1000}{1.02^{32}-1}$<br/>
+Each contribution is $\$1130.53$.</div>
+</div></div>
+<div class="c"><div class="h">We Do 3<span>Episode 4 · Future value</span></div><div class="b" style="min-height:520px">
+An account is opened with $\$10\,000$. Then $\$400$ is paid into it at the end of each month. Interest is $6\%$ per annum, compounded monthly. Let $V_{n}$ be the value after $n$ months.
+<div style="margin:18px 0 0 20px">(a) Show that $V_{n}=90\,000(1.005)^{n}-80\,000$. (3 marks)
+<div class="ws">$r=\dfrac{0.06}{12}=0.005$<br/>
+The opening amount earns compound interest for all $n$ months.<br/>
+Its value is $10\,000(1.005)^{n}$.<br/>
+The payments form an annuity.<br/>
+$V_{n}=10\,000(1.005)^{n}+400+400(1.005)+\dots+400(1.005)^{n-1}$<br/>
+Geometric series: $a=400$, ratio $1.005$, $n$ terms.<br/>
+$V_{n}=10\,000(1.005)^{n}+80\,000(1.005^{n}-1)$<br/>
+$\phantom{V_{n}}=90\,000(1.005)^{n}-80\,000$</div></div>
+<div style="margin:18px 0 0 20px">(b) Find the value after $5$ years, correct to the nearest cent. (1 mark)
+<div class="ws">$5$ years is $60$ months.<br/>
+$V_{60}=90\,000(1.005)^{60}-80\,000$<br/>
+The value is $\$41\,396.51$.</div></div>
+<div style="margin:18px 0 0 20px">(c) Find the number of months needed for the value to first exceed $\$60\,000$. (2 marks)
+<div class="ws">$90\,000(1.005)^{n}-80\,000>60\,000$<br/>
+$(1.005)^{n}>\dfrac{14}{9}$<br/>
+$\ln 1.005$ is positive, so the inequality keeps its direction.<br/>
+$n>\dfrac{\ln\dfrac{14}{9}}{\ln 1.005}\approx 88.59$<br/>
+The value first exceeds the target after $89$ months.</div></div>
+</div></div>
