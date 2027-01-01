@@ -1,0 +1,78 @@
+---
+code: 5.09
+title: Normal Probabilities from Tables
+---
+
+<div class="c"><div class="h">Year 12 Mathematics Advanced<span>Episode 9</span></div><div class="b">
+<div class="title">5.09 – Normal Probabilities from Tables</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 9 · Normal tables</span></div><div class="b">
+<div class="rule">Symmetry of the standard normal curve
+<div class="m">$P(Z\leq -z)=1-P(Z\leq z)$</div></div>
+<div class="key">The area to the left of $-z$ equals the area to the right of $z$.</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 9 · Normal tables</span></div><div class="b">
+<div class="rule">Probability between two $z$-scores
+<div class="m">$P(a\leq Z\leq b)=P(Z\leq b)-P(Z\leq a),\quad a\leq b$</div></div>
+</div></div>
+<div class="c"><div class="h">I Do 1<span>Episode 9 · Normal tables</span></div><div class="b" style="min-height:460px">
+Find the expected number of $5000$ batteries with life between $34$ hours and $44$ hours, given that the lives are normally distributed with mean $40$ hours and standard deviation $5$ hours, $P(Z\leq 0.8)=0.7881$ and $P(Z\leq 1.2)=0.8849$.
+<div class="ws">Convert each end to a $z$-score.<br/>
+$z=\dfrac{34-40}{5}=-1.2$<br/>
+$z=\dfrac{44-40}{5}=0.8$<br/>
+Subtract the area left of the lower end.<br/>
+$P(-1.2\leq Z\leq 0.8)=P(Z\leq 0.8)-P(Z\leq -1.2)$<br/>
+The table has no negative $z$, so use symmetry.<br/>
+$P(Z\leq -1.2)=1-0.8849=0.1151$<br/>
+$P(-1.2\leq Z\leq 0.8)=0.7881-0.1151$<br/>
+$\phantom{P(-1.2\leq Z\leq 0.8)}=0.673$<br/>
+Expected number $=5000\times 0.673=3365$<br/>
+About $3365$ batteries.</div>
+</div></div>
+<div class="c"><div class="h">We Do 1<span>Episode 9 · Normal tables</span></div><div class="b" style="min-height:420px">
+Find the expected number of $2000$ packets with mass between $244$ grams and $252$ grams, given that the masses are normally distributed with mean $250$ grams and standard deviation $4$ grams, $P(Z\leq 0.5)=0.6915$ and $P(Z\leq 1.5)=0.9332$.
+<div class="ws">$z=\dfrac{244-250}{4}=-1.5$ and $z=\dfrac{252-250}{4}=0.5$<br/>
+Use symmetry for the negative $z$-score.<br/>
+$P(Z\leq -1.5)=1-0.9332=0.0668$<br/>
+$P(-1.5\leq Z\leq 0.5)=0.6915-0.0668=0.6247$<br/>
+Expected number $=2000\times 0.6247=1249.4$<br/>
+About $1249$ packets.</div>
+</div></div>
+<div class="c"><div class="h">We Do 2<span>Episode 9 · Normal tables</span></div><div class="b" style="min-height:460px">
+$X\sim N(180,\,12^{2})$, $P(Z\leq 0.5)=0.6915$, $P(Z\leq 1.5)=0.9332$ and $P(Z\leq 2)=0.9772$.
+<div style="margin:18px 0 0 20px">(a) Find $P(186\leq X\leq 204)$.
+<div class="ws">$z=\dfrac{186-180}{12}=0.5$ and $z=\dfrac{204-180}{12}=2$<br/>
+Both are positive, so read both from the table and subtract.<br/>
+$P(0.5\leq Z\leq 2)=0.9772-0.6915=0.2857$</div></div>
+<div style="margin:18px 0 0 20px">(b) Find $P(X\lt 162)$.
+<div class="ws">$z=\dfrac{162-180}{12}=-1.5$<br/>
+Use symmetry for the negative $z$-score.<br/>
+$P(Z\lt -1.5)=1-0.9332=0.0668$</div></div>
+</div></div>
+<div class="c"><div class="h">We Do 3<span>Episode 9 · Normal tables</span></div><div class="b" style="min-height:460px">
+The masses of bags are normally distributed with mean $1005$ grams and standard deviation $4$ grams. A bag is rejected if its mass is less than $999$ grams or more than $1013$ grams.<br/>
+Find the expected number of rejected bags in $3000$, given that $P(Z\leq 1.5)=0.9332$ and $P(Z\leq 2)=0.9772$.
+<div class="ws">$z=\dfrac{999-1005}{4}=-1.5$ and $z=\dfrac{1013-1005}{4}=2$<br/>
+The two tails do not overlap, so add them.<br/>
+$P(Z\lt -1.5)=1-0.9332=0.0668$<br/>
+$P(Z\gt 2)=1-0.9772=0.0228$<br/>
+$P(\text{rejected})=0.0668+0.0228=0.0896$<br/>
+Expected number $=3000\times 0.0896=268.8$<br/>
+About $269$ bags.</div>
+</div></div>
+<div class="c"><div class="h">We Do 4<span>Episode 9 · Normal tables</span></div><div class="b" style="min-height:520px">
+The masses of jars are normally distributed with mean $455$ grams and standard deviation $6$ grams. $P(Z\leq 1.5)=0.9332$.
+<div style="margin:18px 0 0 20px">(a) Show that the probability a jar has mass less than $446$ grams is $0.0668$.
+<div class="ws">$z=\dfrac{446-455}{6}=-1.5$<br/>
+Use symmetry for the negative $z$-score.<br/>
+$P(X\lt 446)=P(Z\lt -1.5)$<br/>
+$\phantom{P(X\lt 446)}=1-0.9332$<br/>
+$\phantom{P(X\lt 446)}=0.0668$</div></div>
+<div style="margin:18px 0 0 20px">(b) The factory claims fewer than $5\%$ of jars are under $446$ grams. Explain why the claim is not supported.
+<div class="ws">From (a), $6.68\%$ of jars are expected to be under $446$ grams.<br/>
+This is more than $5\%$, so the claim is not supported.</div></div>
+<div style="margin:18px 0 0 20px">(c) Two jars are chosen at random. Find the probability that at least one is under $446$ grams, correct to $3$ decimal places.
+<div class="ws">At least one is the complement of neither.<br/>
+$P(\text{at least one})=1-0.9332^{2}$, using (a)<br/>
+$\phantom{P(\text{at least one})}\approx 0.129$</div></div>
+</div></div>
