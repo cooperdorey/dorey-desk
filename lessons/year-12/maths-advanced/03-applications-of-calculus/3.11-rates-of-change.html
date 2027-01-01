@@ -1,0 +1,97 @@
+---
+code: 3.11
+title: Rates of Change
+---
+
+<div class="c"><div class="h">Year 12 Mathematics Advanced<span>Episode 11</span></div><div class="b">
+<div class="title">3.11 – Rates of Change</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 11 · Rates of change</span></div><div class="b">
+<div class="rule">Rates of change of a quantity $Q$ at time $t$
+<div class="m">$\dfrac{dQ}{dt}$ is the rate of change of $Q$.</div>
+<div class="m">$\dfrac{d^{2}Q}{dt^{2}}$ is the rate of change of $\dfrac{dQ}{dt}$.</div></div>
+<div class="key">Differentiate to go from $Q$ to a rate. Integrate, with an initial condition, to go back.</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 11 · Rates of change</span></div><div class="b">
+<div class="rule">The sign of a rate
+<div class="m">$\dfrac{dQ}{dt}>0$: $Q$ is increasing. $\quad\dfrac{dQ}{dt}\lt 0$: $Q$ is decreasing.</div>
+<div class="m">$\dfrac{d^{2}Q}{dt^{2}}>0$: the rate is increasing. $\quad\dfrac{d^{2}Q}{dt^{2}}\lt 0$: the rate is decreasing.</div></div>
+</div></div>
+<div class="c"><div class="h">I Do 1<span>Episode 11 · Rates of change</span></div><div class="b" style="min-height:460px">
+Find the volume of water in a tank, and the rate at which the flow rate is changing, when $t=1$, given that the flow rate is $\dfrac{dV}{dt}=3t^{2}-18t$ litres per minute for $0\leq t\leq 6$ and the tank holds $200$ litres when $t=0$.
+<div class="ws">Volume from a rate: integrate.<br/>
+$V=\int(3t^{2}-18t)\,dt$<br/>
+$\phantom{V}=t^{3}-9t^{2}+c$<br/>
+Use the initial condition to find $c$.<br/>
+When $t=0$, $V=200$, so $c=200$.<br/>
+$V=t^{3}-9t^{2}+200$<br/>
+When $t=1$: $V=1-9+200=192$<br/>
+Rate of change of the flow rate: differentiate $\dfrac{dV}{dt}$.<br/>
+$\dfrac{d^{2}V}{dt^{2}}=6t-18$<br/>
+When $t=1$: $\dfrac{d^{2}V}{dt^{2}}=-12$<br/>
+Read the signs: when $t=1$, $\dfrac{dV}{dt}=-15\lt 0$, so water is leaving the tank.<br/>
+The volume is $192$ litres. The flow rate is decreasing by $12$ litres per minute each minute.</div>
+</div></div>
+<div class="c"><div class="h">We Do 1<span>Episode 11 · Rates of change</span></div><div class="b" style="min-height:420px">
+Find the volume of water in a tank, and the rate at which the flow rate is changing, when $t=5$, given that water flows in at $\dfrac{dV}{dt}=24t-3t^{2}$ litres per minute for $0\leq t\leq 8$ and the tank holds $40$ litres when $t=0$.
+<div class="ws">Volume from a rate: integrate.<br/>
+$V=\int(24t-3t^{2})\,dt=12t^{2}-t^{3}+c$<br/>
+When $t=0$, $V=40$, so $c=40$.<br/>
+When $t=5$: $V=300-125+40=215$<br/>
+Rate of change of the flow rate: differentiate $\dfrac{dV}{dt}$.<br/>
+$\dfrac{d^{2}V}{dt^{2}}=24-6t$<br/>
+When $t=5$: $\dfrac{d^{2}V}{dt^{2}}=-6$<br/>
+The volume is $215$ litres. The flow rate is decreasing by $6$ litres per minute each minute.</div>
+</div></div>
+<div class="c"><div class="h">We Do 2<span>Episode 11 · Rates of change</span></div><div class="b" style="min-height:460px">
+Water flows into a tank at $\dfrac{dV}{dt}=12t-2t^{2}$ litres per minute for $0\leq t\leq 6$. The tank holds $15$ litres when $t=0$.
+<div style="margin:18px 0 0 20px">(a) Find the time when the flow rate is greatest. (2 marks)
+<div class="ws">Greatest flow rate: the derivative of $\dfrac{dV}{dt}$ is zero.<br/>
+$\dfrac{d^{2}V}{dt^{2}}=12-4t$<br/>
+$12-4t=0$, so $t=3$.<br/>
+$\dfrac{d^{2}V}{dt^{2}}>0$ for $t\lt 3$ and $\dfrac{d^{2}V}{dt^{2}}\lt 0$ for $t>3$, so it is a maximum.<br/>
+The flow rate is greatest when $t=3$ minutes.</div></div>
+<div style="margin:18px 0 0 20px">(b) Find the volume of water in the tank at that time. (2 marks)
+<div class="ws">Integrate, then use the initial condition.<br/>
+$V=6t^{2}-\dfrac{2t^{3}}{3}+c$<br/>
+When $t=0$, $V=15$, so $c=15$.<br/>
+When $t=3$: $V=54-18+15=51$<br/>
+The volume is $51$ litres.</div></div>
+</div></div>
+<div class="c"><div class="h">We Do 3<span>Episode 11 · Rates of change</span></div><div class="b" style="min-height:520px">
+The mass $M$ grams of a substance changes at $\dfrac{dM}{dt}=-6e^{-\frac{t}{3}}$ grams per day, where $t\geq 0$. The initial mass is $25$ grams.
+<div style="margin:18px 0 0 20px">(a) Find $M$ in terms of $t$. (2 marks)
+<div class="ws">Mass from a rate: integrate.<br/>
+$M=\int -6e^{-\frac{t}{3}}\,dt=18e^{-\frac{t}{3}}+c$<br/>
+When $t=0$, $M=25$, so $25=18+c$ and $c=7$.<br/>
+$M=18e^{-\frac{t}{3}}+7$</div></div>
+<div style="margin:18px 0 0 20px">(b) Find the exact time when the mass is $13$ grams. (2 marks)
+<div class="ws">$18e^{-\frac{t}{3}}+7=13$<br/>
+$e^{-\frac{t}{3}}=\dfrac{1}{3}$<br/>
+Take logs of both sides: $-\dfrac{t}{3}=\ln\left(\dfrac{1}{3}\right)$<br/>
+$t=3\ln 3$ days</div></div>
+<div style="margin:18px 0 0 20px">(c) Explain what happens to the mass as $t$ becomes large. (1 mark)
+<div class="ws">$\dfrac{dM}{dt}\lt 0$, so the mass is always decreasing.<br/>
+$e^{-\frac{t}{3}}\to 0$, so the mass approaches $7$ grams.</div></div>
+</div></div>
+<div class="c"><div class="h">We Do 4<span>Episode 11 · Rates of change</span></div><div class="b" style="min-height:520px">
+The volume $V$ litres of water in a tank changes at $\dfrac{dV}{dt}=3t^{2}-30t+48$ litres per minute for $0\leq t\leq 9$. The tank holds $100$ litres when $t=0$.
+<div style="margin:18px 0 0 20px">(a) Show that the volume is decreasing for $2\lt t\lt 8$. (2 marks)
+<div class="ws">Decreasing means $\dfrac{dV}{dt}\lt 0$.<br/>
+$\dfrac{dV}{dt}=3(t-2)(t-8)$<br/>
+For $2\lt t\lt 8$, $t-2>0$ and $t-8\lt 0$.<br/>
+So $\dfrac{dV}{dt}\lt 0$ and the volume is decreasing.</div></div>
+<div style="margin:18px 0 0 20px">(b) Show that the tank is never empty. (3 marks)
+<div class="ws">$V=t^{3}-15t^{2}+48t+c$<br/>
+When $t=0$, $V=100$, so $c=100$.<br/>
+The least volume is at an endpoint or where $\dfrac{dV}{dt}$ changes from negative to positive.<br/>
+When $t=0$: $V=100$<br/>
+When $t=8$: $V=512-960+384+100=36$<br/>
+When $t=9$: $V=729-1215+432+100=46$<br/>
+The least volume is $36$ litres, which is more than zero, so the tank is never empty.</div></div>
+<div style="margin:18px 0 0 20px">(c) Find the greatest rate at which water leaves the tank. (2 marks)
+<div class="ws">Differentiate the rate: $\dfrac{d^{2}V}{dt^{2}}=6t-30$<br/>
+$\dfrac{d^{2}V}{dt^{2}}$ changes from negative to positive at $t=5$, so $\dfrac{dV}{dt}$ is least there.<br/>
+When $t=5$: $\dfrac{dV}{dt}=75-150+48=-27$<br/>
+The greatest rate is $27$ litres per minute.</div></div>
+</div></div>
