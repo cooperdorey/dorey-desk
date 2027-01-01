@@ -1,0 +1,91 @@
+---
+code: 5.02
+title: Expected Value and Variance
+---
+
+<div class="c"><div class="h">Year 12 Mathematics Advanced<span>Episode 2</span></div><div class="b">
+<div class="title">5.02 – Expected Value and Variance</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 2 · Expected value, variance</span></div><div class="b">
+<div class="rule">Expected value, or mean
+<div class="m">$E(X)=\mu=\Sigma xP(x)$</div></div>
+<div class="key">Multiply each value by its probability, then add.</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 2 · Expected value, variance</span></div><div class="b">
+<div class="rule">Variance
+<div class="m">$\text{Var}(X)=\sigma^{2}=\Sigma(x-\mu)^{2}P(x)=\Sigma x^{2}P(x)-\mu^{2}$</div></div>
+<div class="key">The standard deviation $\sigma$ is the square root of the variance.</div>
+</div></div>
+<div class="c"><div class="h">I Do 1<span>Episode 2 · Expected value, variance</span></div><div class="b" style="min-height:420px">
+Find $E(X)$, $\text{Var}(X)$ and the standard deviation, correct to 2 decimal places, given that $X$ takes the values $2,\,3,\,4,\,9$ with probabilities $0.3,\ 0.4,\ 0.2,\ 0.1$ respectively.
+<div class="ws">Multiply each value by its probability, then add.<br/>
+$E(X)=\Sigma xP(x)$<br/>
+$\phantom{E(X)}=2\times 0.3+3\times 0.4+4\times 0.2+9\times 0.1$<br/>
+$\phantom{E(X)}=3.5$<br/>
+For the variance, square each value first, not the probability.<br/>
+$\Sigma x^{2}P(x)=4\times 0.3+9\times 0.4+16\times 0.2+81\times 0.1$<br/>
+$\phantom{\Sigma x^{2}P(x)}=16.1$<br/>
+Subtract the square of the mean.<br/>
+$\text{Var}(X)=\Sigma x^{2}P(x)-\mu^{2}$<br/>
+$\phantom{\text{Var}(X)}=16.1-3.5^{2}$<br/>
+$\phantom{\text{Var}(X)}=3.85$<br/>
+The standard deviation is the square root of the variance.<br/>
+$\sigma=\sqrt{3.85}$<br/>
+$\phantom{\sigma}\approx 1.96$</div>
+</div></div>
+<div class="c"><div class="h">We Do 1<span>Episode 2 · Expected value, variance</span></div><div class="b" style="min-height:400px">
+Find $E(X)$, $\text{Var}(X)$ and the standard deviation, correct to 2 decimal places, given that $X$ takes the values $1,\,2,\,5,\,7$ with probabilities $0.2,\ 0.4,\ 0.3,\ 0.1$ respectively.
+<div class="ws">$E(X)=\Sigma xP(x)$<br/>
+$\phantom{E(X)}=1\times 0.2+2\times 0.4+5\times 0.3+7\times 0.1$<br/>
+$\phantom{E(X)}=3.2$<br/>
+$\Sigma x^{2}P(x)=1\times 0.2+4\times 0.4+25\times 0.3+49\times 0.1=14.2$<br/>
+$\text{Var}(X)=\Sigma x^{2}P(x)-\mu^{2}$<br/>
+$\phantom{\text{Var}(X)}=14.2-3.2^{2}=3.96$<br/>
+The standard deviation is the square root of the variance.<br/>
+$\sigma=\sqrt{3.96}\approx 1.99$</div>
+</div></div>
+<div class="c"><div class="h">We Do 2<span>Episode 2 · Expected value, variance</span></div><div class="b" style="min-height:460px">
+The random variable $X$ has this probability distribution, and $E(X)=3.4$.
+<div class="g" style="grid-template-columns:repeat(5,1fr);gap:14px 10px;text-align:center;margin:14px 0"><div>$x$</div><div>$0$</div><div>$2$</div><div>$4$</div><div>$6$</div><div>$P(x)$</div><div>$0.1$</div><div>$a$</div><div>$b$</div><div>$0.2$</div></div>
+Find the values of $a$ and $b$, and hence find the standard deviation.
+<div class="ws">Two unknowns, so two equations are needed.<br/>
+Probabilities add to $1$: $a+b=0.7$<br/>
+$E(X)=3.4$: $2a+4b+1.2=3.4$, so $a+2b=1.1$<br/>
+Subtract the equations: $b=0.4$, so $a=0.3$.<br/>
+$\Sigma x^{2}P(x)=4\times 0.3+16\times 0.4+36\times 0.2=14.8$<br/>
+$\text{Var}(X)=14.8-3.4^{2}=3.24$<br/>
+$\sigma=\sqrt{3.24}=1.8$</div>
+</div></div>
+<div class="c"><div class="h">We Do 3<span>Episode 2 · Expected value, variance</span></div><div class="b" style="min-height:520px">
+In a game, the prize $X$, in dollars, has this probability distribution. Each game costs 4 dollars.
+<div class="g" style="grid-template-columns:repeat(5,1fr);gap:14px 10px;text-align:center;margin:14px 0"><div>$x$</div><div>$0$</div><div>$2$</div><div>$5$</div><div>$15$</div><div>$P(x)$</div><div>$0.4$</div><div>$0.3$</div><div>$0.2$</div><div>$0.1$</div></div>
+<div style="margin:18px 0 0 20px">(a) Find the expected prize.
+<div class="ws">$E(X)=0\times 0.4+2\times 0.3+5\times 0.2+15\times 0.1$<br/>
+$\phantom{E(X)}=3.1$<br/>
+The expected prize is 3.10 dollars.</div></div>
+<div style="margin:18px 0 0 20px">(b) Find the standard deviation of the prize, correct to 2 decimal places.
+<div class="ws">$\Sigma x^{2}P(x)=4\times 0.3+25\times 0.2+225\times 0.1=28.7$<br/>
+$\text{Var}(X)=28.7-3.1^{2}=19.09$<br/>
+$\sigma=\sqrt{19.09}\approx 4.37$ dollars</div></div>
+<div style="margin:18px 0 0 20px">(c) Explain whether a player should expect to gain or lose money over many games.
+<div class="ws">Compare the expected prize with the cost of one game.<br/>
+$3.1-4=-0.9$<br/>
+Over many games, a player should expect to lose about 90 cents per game.</div></div>
+</div></div>
+<div class="c"><div class="h">We Do 4<span>Episode 2 · Expected value, variance</span></div><div class="b" style="min-height:520px">
+The random variable $X$ takes the values $1,\,3,\,5$ with probabilities $p,\ 1-2p,\ p$ respectively, where $0\lt p\lt \dfrac{1}{2}$.
+<div style="margin:18px 0 0 20px">(a) Show that $\text{Var}(X)=8p$.
+<div class="ws">The mean is needed first.<br/>
+$E(X)=p+3(1-2p)+5p$<br/>
+$\phantom{E(X)}=3$<br/>
+$\Sigma x^{2}P(x)=p+9(1-2p)+25p$<br/>
+$\phantom{\Sigma x^{2}P(x)}=9+8p$<br/>
+$\text{Var}(X)=\Sigma x^{2}P(x)-\mu^{2}$<br/>
+$\phantom{\text{Var}(X)}=9+8p-9$<br/>
+$\phantom{\text{Var}(X)}=8p$</div></div>
+<div style="margin:18px 0 0 20px">(b) Hence find the value of $p$, given that the standard deviation is $1.2$.
+<div class="ws">Square the standard deviation to get the variance.<br/>
+From (a), $8p=1.2^{2}$<br/>
+$8p=1.44$<br/>
+$p=0.18$, which satisfies $0\lt p\lt \dfrac{1}{2}$.</div></div>
+</div></div>
