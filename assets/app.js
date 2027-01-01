@@ -47,6 +47,30 @@ function math(el){
   if (window.MATH_OUT === 'html') plainBrackets(el);
   renderMathInElement(el,{delimiters:[{left:'$',right:'$',display:false}],output:window.MATH_OUT||'mathml',throwOnError:false});
   evenBrackets(el);
+  thinSpaces(el);
+  unclip(el);
+}
+// KaTeX writes \, (the thousands separator) as a bare space character, which MathML ignores.
+const SPACES = {'\u200A':'.0556em', '\u2009':'.1667em', '\u205F':'.2222em', '\u2005':'.2778em'};
+function thinSpaces(el){
+  el.querySelectorAll('math mrow, math mstyle').forEach(row=>[...row.childNodes].forEach(n=>{
+    if (n.nodeType !== 3 || !SPACES[n.data]) return;
+    const sp = document.createElementNS('http://www.w3.org/1998/Math/MathML','mspace');
+    sp.setAttribute('width', SPACES[n.data]); n.replaceWith(sp);
+  }));
+}
+// Grow a diagram's viewBox to take in any label drawn past its edge. Transformed labels are left alone.
+function unclip(el){
+  el.querySelectorAll('.b svg[viewBox]').forEach(s=>{
+    if (s.closest('.katex')) return;
+    const [x,y,w,h] = s.getAttribute('viewBox').trim().split(/[\s,]+/).map(Number);
+    let l=x, t=y, r=x+w, b=y+h;
+    s.querySelectorAll('text').forEach(n=>{
+      const box = !n.closest('[transform]') && n.getBBox();
+      if (box && box.width){ l=Math.min(l,box.x); t=Math.min(t,box.y); r=Math.max(r,box.x+box.width); b=Math.max(b,box.y+box.height) }
+    });
+    if (l<x || t<y || r>x+w || b>y+h) s.setAttribute('viewBox', [l,t,r-l,b-t].join(' '));
+  });
 }
 // \left( … \right) brackets stretch to the tallest thing inside, so a power inside makes
 // them oversized and lopsided next to ordinary brackets. Only let them stretch when they
