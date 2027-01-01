@@ -44,6 +44,7 @@ Integral calculus: 2.10 35,36,37,38; 2.11 39,40; 2.12 14,44; 2.13 7,34,38,43,44,
 Applications of calculus: 3.01 1,2; 3.02 3; 3.03 4; 3.04 5,6,7; 3.05 8; 3.20 3,4,8,9,12,14,23,24; 3.21 4,8,13,14,15,23
 Applications of calculus: 3.06 9; 3.07 10; 3.08 11,12; 3.09 13; 3.10 14,15; 3.11 16,17; 3.12 18,19,20,21,22,23; 3.13 24,25; 3.14 25
 Further graph transformations and modelling: 4.20 2,4,5; 4.21 3,4,5
+Further graph transformations and modelling: 4.01 1,2; 4.02 1,2; 4.03 1,2; 4.04 3; 4.05 4; 4.06 5; 4.07 6,7
 Random variables: 5.20 9,16,17,31,37,38; 5.21 12,16,17,18,20,30,31,37,38,39
 Sequences and series: 6.20 8,10,11,12,14; 6.21 11,12,19
 Financial mathematics: 7.20 4,5; 7.21 1,3,5,7
