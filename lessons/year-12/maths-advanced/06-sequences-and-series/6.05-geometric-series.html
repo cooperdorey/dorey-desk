@@ -1,0 +1,78 @@
+---
+code: 6.05
+title: Geometric Series
+---
+
+<div class="c"><div class="h">Year 12 Mathematics Advanced<span>Episode 5</span></div><div class="b">
+<div class="title">6.05 – Geometric Series</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 5 · Geometric series</span></div><div class="b">
+<div class="rule">The difference of powers identity
+<div class="m">$(x-1)(x^{n-1}+x^{n-2}+\dots+x+1)=x^{n}-1$</div></div>
+<div class="key">True for every whole number $n\geq 1$.</div>
+</div></div>
+<div class="c"><div class="h">Proof<span>Episode 5 · Geometric series</span></div><div class="b">
+<div class="rule"><div style="margin:16px 0">$(x-1)(x^{n-1}+\dots+x+1)$</div><div style="margin:16px 0">$=x(x^{n-1}+\dots+x+1)-(x^{n-1}+\dots+x+1)$ (expand)</div><div style="margin:16px 0">$=(x^{n}+x^{n-1}+\dots+x)-(x^{n-1}+\dots+x+1)$</div><div style="margin:16px 0">$=x^{n}-1$ (middle terms cancel)</div></div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 5 · Geometric series</span></div><div class="b">
+<div class="rule">Sum of the first $n$ terms of a geometric sequence
+<div class="m">$S_{n}=\dfrac{a(1-r^{n})}{1-r}=\dfrac{a(r^{n}-1)}{r-1},\quad r\neq 1$</div></div>
+<div class="key">$n$ is the number of terms, not the last term.</div>
+</div></div>
+<div class="c"><div class="h">Proof<span>Episode 5 · Geometric series</span></div><div class="b">
+<div class="rule"><div style="margin:16px 0">$S_{n}=a+ar+ar^{2}+\dots+ar^{n-1}$</div><div style="margin:16px 0">$S_{n}=a(1+r+r^{2}+\dots+r^{n-1})$ (common factor $a$)</div><div style="margin:16px 0">$(r-1)S_{n}=a(r^{n}-1)$ (identity with $x=r$)</div><div style="margin:16px 0">$S_{n}=\dfrac{a(r^{n}-1)}{r-1},\quad r\neq 1$</div><div style="margin:16px 0">$S_{n}=\dfrac{a(1-r^{n})}{1-r}$ (multiply top and bottom by $-1$)</div></div>
+</div></div>
+<div class="c"><div class="h">I Do 1<span>Episode 5 · Geometric series</span></div><div class="b" style="min-height:460px">
+Find the sum of the geometric series $3+6+12+\dots+1536$.
+<div class="ws">Geometric: $a=3$ and $r=2$.<br/>
+The number of terms is unknown, so find it from the last term.<br/>
+$3\times 2^{n-1}=1536$<br/>
+$2^{n-1}=512$<br/>
+$n-1=9$<br/>
+$n=10$<br/>
+$S_{n}=\dfrac{a(r^{n}-1)}{r-1}$<br/>
+$S_{10}=\dfrac{3(2^{10}-1)}{2-1}$<br/>
+$\phantom{S_{10}}=3069$<br/>
+Check with the identity: $(2-1)(2^{9}+2^{8}+\dots+2+1)=2^{10}-1=1023$, and $3\times 1023=3069$.</div>
+</div></div>
+<div class="c"><div class="h">We Do 1<span>Episode 5 · Geometric series</span></div><div class="b" style="min-height:360px">
+Find the sum of the geometric series $5+15+45+\dots+10\,935$.
+<div class="ws">Geometric: $a=5$, $r=3$. Find $n$ from the last term.<br/>
+$5\times 3^{n-1}=10\,935$<br/>
+$3^{n-1}=2187$, so $n=8$.<br/>
+$S_{8}=\dfrac{5(3^{8}-1)}{3-1}$<br/>
+$\phantom{S_{8}}=16\,400$</div>
+</div></div>
+<div class="c"><div class="h">We Do 2<span>Episode 5 · Geometric series</span></div><div class="b" style="min-height:360px">
+Find the sum of the first $10$ terms of the geometric series $96-48+24-\dots$.
+<div class="ws">Geometric: $a=96$, $r=-\tfrac12$, $n=10$.<br/>
+$S_{10}=\dfrac{96\left[1-\left(-\dfrac{1}{2}\right)^{10}\right]}{1-\left(-\dfrac{1}{2}\right)}$<br/>
+$\phantom{S_{10}}=64\left(1-\dfrac{1}{1024}\right)$<br/>
+$\phantom{S_{10}}=\dfrac{1023}{16}$</div>
+</div></div>
+<div class="c"><div class="h">We Do 3<span>Episode 5 · Geometric series</span></div><div class="b" style="min-height:460px">
+<div>(a) Show that the sum of the first $n$ terms of $2+6+18+\dots$ is $3^{n}-1$.
+<div class="ws">Geometric: $a=2$, $r=3$.<br/>
+$S_{n}=\dfrac{2(3^{n}-1)}{3-1}$<br/>
+$\phantom{S_{n}}=3^{n}-1$</div></div>
+<div style="margin-top:18px">(b) Hence find the least number of terms with a sum greater than $100\,000$.
+<div class="ws">From (a), $3^{n}-1>100\,000$<br/>
+$3^{n}>100\,001$<br/>
+Take $\ln$ of both sides. $\ln 3>0$, so the sign stays.<br/>
+$n>\dfrac{\ln 100\,001}{\ln 3}=10.47\dots$<br/>
+$n$ is a positive integer, so $n=11$.</div></div>
+</div></div>
+<div class="c"><div class="h">We Do 4<span>Episode 5 · Geometric series</span></div><div class="b" style="min-height:520px">
+A geometric series has common ratio $r$, where $r\neq 1$ and $r\neq -1$.
+<div style="margin:18px 0 0 20px">(a) Show that $\dfrac{S_{6}}{S_{3}}=1+r^{3}$.
+<div class="ws">Write both sums with the same formula.<br/>
+$\dfrac{S_{6}}{S_{3}}=\dfrac{a(1-r^{6})}{1-r}\div\dfrac{a(1-r^{3})}{1-r}$<br/>
+$\phantom{\dfrac{S_{6}}{S_{3}}}=\dfrac{1-r^{6}}{1-r^{3}}$<br/>
+Difference of two squares: $1-r^{6}=(1-r^{3})(1+r^{3})$.<br/>
+$\phantom{\dfrac{S_{6}}{S_{3}}}=1+r^{3}$</div></div>
+<div style="margin:18px 0 0 20px">(b) Hence find the sum of the first $10$ terms, given $S_{3}=14$ and $S_{6}=126$.
+<div class="ws">From (a), $1+r^{3}=\dfrac{126}{14}=9$.<br/>
+$r^{3}=8$, so $r=2$.<br/>
+$S_{3}=7a=14$, so $a=2$.<br/>
+$S_{10}=\dfrac{2(2^{10}-1)}{2-1}=2046$</div></div>
+</div></div>
