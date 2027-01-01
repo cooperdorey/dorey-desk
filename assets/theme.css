@@ -1,22 +1,35 @@
-/* Dorey Desk shared look: warm paper, Fraunces headings, Inter text, amber-on-charcoal dark mode, gentle motion.
+/* Dorey Desk shared look: a ruled exercise book (cream ruled paper, red margin, blue-ink Fraunces headings, Inter text, navy side bar),
+   ruled navy pages in dark mode, gentle motion.
    Loaded after each page's own styles, so it only has to redefine the shared variables. Lesson CARDS keep their own typeface (--card). */
 @font-face{font-family:"Fraunces";src:url(fonts/fraunces-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Inter";src:url(fonts/inter-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{--display:"Fraunces",Georgia,"Times New Roman",serif;--ui:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){
-  --paper:#F4F1EA;--sheet:#FFFDF8;--panel:#FFFDF8;--ink:#1F2A24;--muted:#5E635A;--line:#E2DBCB;--brand:#1F5E4B;--brand-ink:#FFFFFF;--tint:#E3EEE8;--course-tint:#ECE6D8}}
+  --paper:#FFFEF8;--sheet:#FFFFFF;--panel:#FFFFFF;--ink:#14254A;--muted:#55637F;--line:#CBD8EE;--brand:#1D4ED8;--brand-ink:#FFFFFF;--tint:#E6EEFB;--course-tint:#EAF0FA;--rule:#D3E0F5;--margin:#E8737A;--nav:#1E3A6E}}
 :root[data-theme="light"]{
-  --paper:#F4F1EA;--sheet:#FFFDF8;--panel:#FFFDF8;--ink:#1F2A24;--muted:#5E635A;--line:#E2DBCB;--brand:#1F5E4B;--brand-ink:#FFFFFF;--tint:#E3EEE8;--course-tint:#ECE6D8;color-scheme:light}
+  --paper:#FFFEF8;--sheet:#FFFFFF;--panel:#FFFFFF;--ink:#14254A;--muted:#55637F;--line:#CBD8EE;--brand:#1D4ED8;--brand-ink:#FFFFFF;--tint:#E6EEFB;--course-tint:#EAF0FA;--rule:#D3E0F5;--margin:#E8737A;--nav:#1E3A6E;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --paper:#0E1014;--sheet:#161A22;--panel:#161A22;--ink:#E8EAEE;--muted:#A4ABB8;--line:#252A36;--brand:#E9B44C;--brand-ink:#14110A;--tint:#2B2616;--course-tint:#1B1F29;color-scheme:dark}}
+  --paper:#0E1830;--sheet:#17254A;--panel:#17254A;--ink:#EAF0FF;--muted:#A9B8D8;--line:#2E4270;--brand:#8FB4FF;--brand-ink:#0A1630;--tint:#1F3263;--course-tint:#1B2A52;--rule:#1D2C50;--margin:#9C4652;--nav:#0A1226;color-scheme:dark}}
 :root[data-theme="dark"]{
-  --paper:#0E1014;--sheet:#161A22;--panel:#161A22;--ink:#E8EAEE;--muted:#A4ABB8;--line:#252A36;--brand:#E9B44C;--brand-ink:#14110A;--tint:#2B2616;--course-tint:#1B1F29;color-scheme:dark}
+  --paper:#0E1830;--sheet:#17254A;--panel:#17254A;--ink:#EAF0FF;--muted:#A9B8D8;--line:#2E4270;--brand:#8FB4FF;--brand-ink:#0A1630;--tint:#1F3263;--course-tint:#1B2A52;--rule:#1D2C50;--margin:#9C4652;--nav:#0A1226;color-scheme:dark}
 body{font-family:var(--ui);font-feature-settings:"cv11","ss03";-webkit-font-smoothing:antialiased}
 /* headings and the name in Fraunces; anything inside the lesson deck keeps the card typeface */
 h1,h2,.brand,.home,.wordmark,.side-home,.choice .big,.side-head{font-family:var(--display)}
 #deck h1,#deck h2,#deck .c *{font-family:inherit}
+.prompt,.drb-head h1{font-family:var(--display)}
 h1,.choice .big{letter-spacing:-.02em;font-weight:500}
 .brand,.home,.wordmark,.side-home{font-weight:600}
+/* ruled paper: the margin line is left off narrow screens, where it would run through the text */
+html body,html body [data-card="soft"]{background:var(--paper) repeating-linear-gradient(transparent 0 27px,var(--rule) 27px 28px)}
+@media (min-width:901px){html body{background-image:linear-gradient(90deg,transparent 88px,var(--margin) 88px 90px,transparent 90px),repeating-linear-gradient(transparent 0 27px,var(--rule) 27px 28px)}}
+html body [data-card="soft"]{background:transparent}
+/* the site side bar (styled by nav.js) */
+html #ddnav{background:var(--nav);border-right:0;border-radius:0;max-height:none;align-self:stretch}
+html #ddnav .dd-logo{color:#fff}
+html #ddnav a,html #ddnav .dfolder,html #ddnav .dfolder b,html #ddnav .dfolder button{color:#fff}
+html #ddnav nav a:hover{background:rgba(255,255,255,.14);color:#fff}
+html #ddnav nav a[aria-current]{background:#fff;color:#1E3A6E;border-color:#fff}
+@media print{html body,html body [data-card="soft"]{background:#fff}}
 /* motion */
 @keyframes ddUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes ddFade{from{opacity:0}to{opacity:1}}
