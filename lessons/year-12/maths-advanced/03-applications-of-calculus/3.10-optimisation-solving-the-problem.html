@@ -1,0 +1,83 @@
+---
+code: 3.10
+title: Optimisation: Solving the Problem
+---
+
+<div class="c"><div class="h">Year 12 Mathematics Advanced<span>Episode 10</span></div><div class="b">
+<div class="title">3.10 – Optimisation: Solving the Problem</div>
+</div></div>
+<div class="c"><div class="h">Fact<span>Episode 10 · Solving optimisation</span></div><div class="b">
+<div class="rule">Only one stationary point, at $x=a$, for a differentiable function on an interval
+<div class="m">$f''(a)>0$: global minimum at $x=a$.</div>
+<div class="m">$f''(a)\lt 0$: global maximum at $x=a$.</div></div>
+<div class="key">State that it is the only stationary point in the domain.</div>
+</div></div>
+<div class="c"><div class="h">I Do 1<span>Episode 10 · Solving optimisation</span></div><div class="b" style="min-height:460px">
+Find the value of $x$ that gives the minimum surface area, and that minimum area, for an open-topped box whose surface area in square centimetres is $S=x^{2}+\dfrac{16\,000}{x}$, where $x>0$.
+<div class="ws">Write the fraction as a power before differentiating.<br/>
+$S=x^{2}+16\,000x^{-1}$<br/>
+$\dfrac{dS}{dx}=2x-\dfrac{16\,000}{x^{2}}$<br/>
+Stationary points occur where $\dfrac{dS}{dx}=0$.<br/>
+$2x=\dfrac{16\,000}{x^{2}}$<br/>
+$x^{3}=8000$<br/>
+$x=20$<br/>
+This is the only stationary point in the domain.<br/>
+Use the second derivative to justify the minimum.<br/>
+$\dfrac{d^{2}S}{dx^{2}}=2+\dfrac{32\,000}{x^{3}}$<br/>
+At $x=20$, $\dfrac{d^{2}S}{dx^{2}}=6>0$, so the area is a global minimum.<br/>
+$S=400+800=1200$<br/>
+The minimum area is $1200$ square centimetres, when $x=20$.</div>
+</div></div>
+<div class="c"><div class="h">We Do 1<span>Episode 10 · Solving optimisation</span></div><div class="b" style="min-height:420px">
+Find the radius that gives the minimum surface area, and that minimum area, for a closed cylindrical can whose surface area in square centimetres is $S=2\pi r^{2}+\dfrac{500\pi}{r}$, where $r$ centimetres is the radius and $r>0$.
+<div class="ws">$\dfrac{dS}{dr}=4\pi r-\dfrac{500\pi}{r^{2}}$<br/>
+Stationary points occur where $\dfrac{dS}{dr}=0$.<br/>
+$r^{3}=125$, so $r=5$<br/>
+This is the only stationary point in the domain.<br/>
+$\dfrac{d^{2}S}{dr^{2}}=4\pi+\dfrac{1000\pi}{r^{3}}$<br/>
+At $r=5$, $\dfrac{d^{2}S}{dr^{2}}=12\pi>0$, so the area is a global minimum.<br/>
+$S=50\pi+100\pi=150\pi$<br/>
+The radius is $5$ centimetres and the minimum area is $150\pi$ square centimetres.</div>
+</div></div>
+<div class="c"><div class="h">We Do 2<span>Episode 10 · Solving optimisation</span></div><div class="b" style="min-height:420px">
+Find the value of $x$ that gives the maximum volume, and that maximum volume, for a box whose volume in cubic centimetres is $V=x(24-2x)^{2}$, where $0\lt x\lt 12$.
+<div class="ws">Expand before differentiating.<br/>
+$V=4x^{3}-96x^{2}+576x$<br/>
+$\dfrac{dV}{dx}=12x^{2}-192x+576=12(x-4)(x-12)$<br/>
+$x=12$ is outside the domain, so $x=4$ is the only stationary point.<br/>
+$\dfrac{d^{2}V}{dx^{2}}=24x-192$<br/>
+At $x=4$, $\dfrac{d^{2}V}{dx^{2}}=-96\lt 0$, so the volume is a global maximum.<br/>
+$V=4\times 16^{2}=1024$<br/>
+The maximum volume is $1024$ cubic centimetres, when $x=4$.</div>
+</div></div>
+<div class="c"><div class="h">We Do 3<span>Episode 10 · Solving optimisation</span></div><div class="b" style="min-height:460px">
+The area of a window, in square metres, is $A=12r-2r^{2}-\dfrac{\pi r^{2}}{2}$, where $0\lt r\lt\dfrac{12}{2+\pi}$. Find the maximum area of the window, as an exact value.
+<div class="ws">$\dfrac{dA}{dr}=12-4r-\pi r$<br/>
+$\dfrac{dA}{dr}=0$ gives $r=\dfrac{12}{4+\pi}$.<br/>
+$4+\pi>2+\pi$, so this value is in the domain.<br/>
+It is the only stationary point.<br/>
+$\dfrac{d^{2}A}{dr^{2}}=-4-\pi\lt 0$, so the area is a global maximum.<br/>
+$A=12r-\dfrac{(4+\pi)r^{2}}{2}$<br/>
+$\phantom{A}=\dfrac{144}{4+\pi}-\dfrac{72}{4+\pi}=\dfrac{72}{4+\pi}$<br/>
+The maximum area is $\dfrac{72}{4+\pi}$ square metres.</div>
+</div></div>
+<div class="c"><div class="h">We Do 4<span>Episode 10 · Solving optimisation</span></div><div class="b" style="min-height:520px">
+A wire $20$ metres long is cut into two pieces. One piece, of length $x$ metres, is bent into a square. The other is bent into a circle. Here $0\leq x\leq 20$, where an end value means the wire is not cut.
+<div style="margin:18px 0 0 20px">a) Show that the total area, in square metres, is $A=\dfrac{x^{2}}{16}+\dfrac{(20-x)^{2}}{4\pi}$.
+<div class="ws">The square has side $\dfrac{x}{4}$.<br/>
+The circle has circumference $2\pi r=20-x$, so $r=\dfrac{20-x}{2\pi}$.<br/>
+$A=\left(\dfrac{x}{4}\right)^{2}+\pi\left(\dfrac{20-x}{2\pi}\right)^{2}$<br/>
+$\phantom{A}=\dfrac{x^{2}}{16}+\dfrac{(20-x)^{2}}{4\pi}$</div></div>
+<div style="margin:18px 0 0 20px">b) Find the value of $x$ that gives the minimum total area.
+<div class="ws">$\dfrac{dA}{dx}=\dfrac{x}{8}-\dfrac{20-x}{2\pi}$<br/>
+$\dfrac{dA}{dx}=0$ gives $\pi x=4(20-x)$.<br/>
+$x=\dfrac{80}{\pi+4}$, the only stationary point in the domain.<br/>
+$\dfrac{d^{2}A}{dx^{2}}=\dfrac{1}{8}+\dfrac{1}{2\pi}>0$<br/>
+The total area is a minimum when $x=\dfrac{80}{\pi+4}$.</div></div>
+<div style="margin:18px 0 0 20px">c) Find the maximum total area.
+<div class="ws">The only stationary point is a minimum, so check the endpoints.<br/>
+$x=0$ gives $A=\dfrac{100}{\pi}$.<br/>
+$x=20$ gives $A=25$.<br/>
+$\pi\lt 4$, so $\dfrac{100}{\pi}>25$.<br/>
+The maximum total area is $\dfrac{100}{\pi}$ square metres.</div></div>
+</div></div>
